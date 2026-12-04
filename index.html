@@ -125,6 +125,7 @@ input[type=date]{color-scheme:dark}
 </style>
 <div id="toast" class="toast" hidden></div>
 
+<script src="vendor/supabase.js"></script>
 <script>
 {
 const svg=(p,s=26,c='currentColor',w=2.2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -166,17 +167,20 @@ const JOBS=[
   {id:'j2',c:'Lone Star Expedite',m:'LS',t:'Expedited',a:'Houston',b:'Charlotte',pay:'Team pay per mile + sign-on bonus',home:'Home every 2 weeks · Pets OK'},
   {id:'j3',c:'Prairie Line Carriers',m:'PL',t:'Coast to coast',a:'Omaha',b:'Sacramento',pay:'Team pay per mile',home:'Home monthly'}
 ];
-const fresh=()=>({v:'welcome',me:{name:'',city:'',truck:0,home:0,run:0,smoke:0,pets:0,gender:0},ver:{cdl:0,selfie:0,record:0},passed:[],with:null,chats:{},driving:false,trial:null,applied:[],tab:'matches',co:{name:'',city:'',freight:0,hm:0,trucks:2,pets:0,haz:0,minYrs:1,dot:'',mc:'',auth:false},cver:0,posts:[],offers:{},cchats:{},cwith:null,cpick:null,ctab:'teams',cteam:null});
+const fresh=()=>({v:'welcome',me:{name:'',city:'',truck:0,home:0,run:0,smoke:0,pets:0,gender:0},ver:{cdl:0,selfie:0,record:0},passed:[],with:null,chats:{},driving:false,trial:null,applied:[],tab:'matches',co:{name:'',city:'',freight:0,hm:0,trucks:2,pets:0,haz:0,minYrs:1,dot:'',mc:'',auth:false},cver:0,posts:[],offers:{},cchats:{},cwith:null,cpick:null,ctab:'teams',cteam:null,real:[]});
 let S;
 try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem('ss-app3'))||{})}catch(e){S=fresh()}
 const save=()=>{try{localStorage.setItem('ss-app3',JSON.stringify(S))}catch(e){}};
+const SB_URL='https://rsffywvecqheojszwems.supabase.co',SB_KEY='sb_publishable_8dUU8IdObxV4So6T5sd-lA_ISkLdHCF';
+let sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}
+let ME=null,AU={mode:'up'},RP={};const CH={},FILES={};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const toast=t=>{const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,2200)};
 const go=v=>{S.v=v;save();$('toast').hidden=true;draw();window.scrollTo(0,0)};
 const first=d=>d.name.split(' ')[0];
 const plate=(t,sub)=>`<div class="plate">${sub?`<small>${sub}</small>`:''}<h1>${t}</h1></div>`;
-const av=(d,s=64)=>`<div class="av ${d.verified?'v':''}" style="width:${s}px;height:${s}px;font-size:${s*.36}px">${d.name[0]}${d.name.split(' ')[1][0]}${d.verified?`<span class="vb">${svg(P.check,14,'#160800',3.4)}</span>`:''}</div>`;
+const av=(d,s=64)=>`<div class="av ${d.verified?'v':''}" style="width:${s}px;height:${s}px;font-size:${s*.36}px">${d.name[0]||'?'}${(d.name.split(' ')[1]||'')[0]||''}${d.verified?`<span class="vb">${svg(P.check,14,'#160800',3.4)}</span>`:''}</div>`;
 const meAv=(s=64)=>`<div class="av v" style="width:${s}px;height:${s}px;font-size:${s*.36}px">${esc((S.me.name||'You')[0].toUpperCase())}</div>`;
 
 function fit(d){
@@ -211,7 +215,8 @@ function cdlErr(){const e={};
   return e}
 const review=(k,ms,msg)=>{S.ver[k]='rev';save();go('verify');setTimeout(()=>{S.ver[k]=1;save();if(S.v==='verify')draw();toast(msg)},ms)};
 for(const k in S.ver)if(S.ver[k]==='rev')S.ver[k]=1;
-const genderOk=d=>S.me.gender===0||S.me.gender===d.sex;
+const genderOk=d=>d.real||S.me.gender===0||S.me.gender===d.sex;
+for(const r of (S.real||[]))if(!DRIVERS.some(d=>d.id===r.id))DRIVERS.unshift(r);
 const drv=id=>DRIVERS.find(d=>d.id===id);
 const replies=["10-4. Sounds good.","What lanes you running?","Call me at my next stop.","Want to do a 14-day shakedown run?","Send me your schedule."];
 
@@ -224,7 +229,7 @@ function gauge(score){
 }
 
 function tabs(){
-  const n=Object.keys(S.chats).length;
+  const n=Object.keys(S.chats).filter(drv).length;
   return `<nav class="tabs" aria-label="Main">${['matches','chat','jobs','me'].map(t=>`<button class="tab ${S.tab===t?'on':''}" data-tab="${t}">${svg(P[t])}${{matches:'MATCHES',chat:'CB CHAT',jobs:'TEAM JOBS',me:'MY RIG'}[t]}${t==='chat'&&n?`<em>${n}</em>`:''}</button>`).join('')}</nav>`;
 }
 
@@ -298,7 +303,7 @@ welcome:()=>`<div class="pg home">${SCENE}
     <div class="perk"><i>${svg(P.star,24,'#ff6a13')}</i>Rated by drivers who've run with them</div>
     <div class="perk"><i>${svg(P.road,24,'#ff6a13')}</i>14-day Shakedown Run before you lock in</div>
   </div>
-  <button class="btn" data-go="setup">${svg(P.truck,24,'#160800')} I'm a driver</button>
+  <button class="btn" data-driver>${svg(P.truck,24,'#160800')} I'm a driver</button>
   <button class="btn ghost" data-carrier>I'm a carrier — hire teams</button>
   <p class="mute sm" style="text-align:center;margin:0">Free for drivers. Always.</p></div>`,
 
@@ -339,7 +344,7 @@ vcdl:()=>{const e=D.tried?cdlErr():{},E=k=>`<div class="err" data-e="${k}">${e[k
   <div class="fl"><span class="lbl">Class</span><div class="row">${['A','B','C'].map(c=>`<button class="pill ${D.cls===c?'on':''}" data-cls="${c}">Class ${c}</button>`).join('')}</div></div>
   <div class="fl"><span class="lbl">Endorsements</span><div class="row" style="flex-wrap:wrap">${ENDS.map(([c,l])=>`<button class="pill ${D.end.includes(c)?'on':''}" style="flex:1 1 30%" data-end="${c}">${c} · ${l}</button>`).join('')}</div></div>
   <div class="row">${fld('exp','Expires','date')}${fld('dob','Date of birth','date')}</div>
-  <p class="mute sm" style="margin:0">Your CDL number and photos stay on this phone in this demo. Partners never see them.</p>
+  <p class="mute sm" style="margin:0">Only our review team sees your photos. Partners never see your CDL.</p>
   <button class="btn" data-subcdl>Submit CDL</button></div>`},
 
 vselfie:()=>`<div class="pg">
@@ -374,11 +379,11 @@ matches:()=>{
   if(!list.length)return `<div class="pg">${plate('Matches')}<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">End of the road.</div><p class="mute">You've seen everyone nearby. New drivers sign up every day.</p><button class="btn ghost" data-reset-pass>Show passed drivers</button></div></div>`;
   const {d,score,why}=list[0];
   return `<div class="pg">
-  ${plate('Matches',`${list.length} DRIVERS FIT · SAMPLE DRIVERS`)}
+  ${plate('Matches',`${list.length} DRIVERS FIT${list.some(x=>x.d.real)?' · REAL + SAMPLE':' · SAMPLE DRIVERS'}`)}
   <div class="card swipe" id="sw" data-id="${d.id}">
     <span class="stamp l">PASS</span><span class="stamp r">LOOK</span>
     <div style="display:flex;gap:14px;align-items:center">${av(d,74)}
-      <div style="flex:1"><div style="font:700 26px/1.1 Oswald;text-transform:uppercase">${d.name} <span class="mute" style="font-weight:500">${d.age}</span></div><div class="mute sm" style="display:flex;gap:4px;align-items:center">${svg(P.pin,16)}${d.home} · ${d.mi} mi</div><div class="mute sm">${d.cdl}</div></div></div>
+      <div style="flex:1"><div style="font:700 26px/1.1 Oswald;text-transform:uppercase">${d.name} <span class="mute" style="font-weight:500">${d.age}</span></div><div class="mute sm" style="display:flex;gap:4px;align-items:center">${svg(P.pin,16)}${d.home}${d.mi!=null?' · '+d.mi+' mi':''}</div><div class="mute sm">${d.cdl}</div></div></div>
     <div style="display:flex;align-items:center;gap:12px">${gauge(score)}
       <div style="flex:1">${d.verified?`<span class="tag g">${svg(P.check,14,'#4ade80',3)}Verified CDL</span>`:''}${d.clean?`<span class="tag g">Clean record</span>`:''}${d.past?`<span class="tag y">★ ${d.stars.toFixed(1)} · ${d.past} co-drivers</span>`:'<span class="tag y">No reviews yet</span>'}</div></div>
     <div class="why">${why.map(([g,t])=>`<div style="--c:${g?'#4ade80':'#f05252'}"><span class="${g?'':'bad'}">${t}</span></div>`).join('')}</div>
@@ -386,7 +391,7 @@ matches:()=>{
   </div>
   <p class="mute sm" style="text-align:center;margin:0">Swipe left to pass · right to look closer</p></div>`},
 
-profile:()=>{const d=drv(S.with),me=S.me,{score}=fit(d);
+profile:()=>{const d=drv(S.with);if(!d){S.v='app';S.tab='matches';return V.matches()}const me=S.me,{score}=fit(d);
   const L=(k,i)=>A(i).map(x=>Q.find(q=>q[0]===k)[2][x]).join(' / ');
   const rows=[['Truck',L('truck',me.truck),d.truck?'Needs one':'Has one',me.truck!==d.truck],['Home',L('home',me.home),L('home',d.hm),A(me.home).includes(d.hm)],['Pace',L('run',me.run),L('run',d.run),A(me.run).includes(d.run)],['Smoke',L('smoke',me.smoke),L('smoke',d.smoke),sOk(me.smoke,d.smoke)],['Pets',L('pets',me.pets),['None','Has a dog','OK'][d.pets],!(me.pets===0&&d.pets===1)&&!(d.pets===0&&me.pets===1)]];
   return `<div class="pg">
@@ -395,12 +400,13 @@ profile:()=>{const d=drv(S.with),me=S.me,{score}=fit(d);
   <div style="text-align:center;font:700 26px Oswald;text-transform:uppercase">You & ${first(d)} · <span style="color:var(--org)">${score}%</span></div>
   <div class="cmp"><div class="k"></div><div class="k" style="text-align:center">You</div><div class="k" style="text-align:center">${first(d)}</div>
   ${rows.map(r=>`<div class="k">${r[0]}</div><div class="${r[3]?'y':'n'}">${r[1]}</div><div class="${r[3]?'y':'n'}">${r[2]}</div>`).join('')}</div></div>
-  ${d.review?`<div class="card" style="border-left:4px solid var(--org)"><div style="color:var(--org);font-size:20px;letter-spacing:3px">${'★'.repeat(Math.round(d.stars))}</div><div style="font-size:19px;font-weight:700">"${d.review}"</div><span class="mute sm">Sample review from a past co-driver</span></div>`:'<div class="card"><span class="mute">No co-driver reviews yet.</span></div>'}
-  <div class="row"><button class="btn ghost" data-msg="${d.id}">Message</button><button class="btn" data-trial="${d.id}">Start shakedown</button></div></div>`},
+  ${d.review?`<div class="card" style="border-left:4px solid var(--org)"><div style="color:var(--org);font-size:20px;letter-spacing:3px">${'★'.repeat(Math.round(d.stars))}</div><div style="font-size:19px;font-weight:700">"${d.review}"</div><span class="mute sm">Sample review from a past co-driver</span></div>`:`<div class="card"><span class="mute">${d.real?'New on Shotgun Sitter. No co-driver reviews yet.':'No co-driver reviews yet.'}</span></div>`}
+  <div class="row"><button class="btn ghost" data-msg="${d.id}">Message</button><button class="btn" data-trial="${d.id}">Start shakedown</button></div>
+  ${d.real?`<div class="row"><button class="btn ghost" data-block="${d.id}">Block</button><button class="btn ghost" data-report="${d.id}">Report</button></div>`:''}</div>`},
 
 chat:()=>{
-  const ids=Object.keys(S.chats);
-  if(!S.with||!S.chats[S.with]){
+  const ids=Object.keys(S.chats).filter(drv);
+  if(!S.with||!S.chats[S.with]||!drv(S.with)){
     return `<div class="pg">${plate('CB Chat')}${ids.length?ids.map(id=>{const d=drv(id),last=S.chats[id].slice(-1)[0];return `<button class="card" style="flex-direction:row;align-items:center;text-align:left;color:inherit;font:inherit;cursor:pointer" data-msg="${id}">${av(d,52)}<div style="flex:1"><div class="lbl">${d.name}</div><div class="mute sm">${last?esc(last.t):'Break the ice'}</div></div></button>`}).join(''):'<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">Radio silence.</div><p class="mute">Open a match and hit Message.</p></div>'}</div>`;
   }
   const d=drv(S.with),m=S.chats[S.with];
@@ -415,7 +421,7 @@ chat:()=>{
 
 trial:()=>{const t=S.trial;
   if(!t)return `<div class="pg">${plate('Shakedown Run')}<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">Nothing on the road.</div><p class="mute">Open a match and hit Start shakedown.</p></div></div>`;
-  const d=drv(t.with);
+  const d=drv(t.with);if(!d){S.trial=null;save();return V.trial()}
   if(t.done)return `<div class="pg">${plate(t.done==='keep'?'Team locked in':'Cut loose',`YOU + ${d.name.toUpperCase()}`)}<div class="card" style="align-items:center;text-align:center;gap:18px"><div class="vs">${meAv(84)}<b>+</b>${av(d,84)}</div>${t.done==='keep'?'<div class="locked">TEAM</div>':''}<p style="margin:0;font-size:19px;font-weight:700">${t.done==='keep'?`You and ${first(d)} are running together.`:'No harm done. You are back on the board today.'}</p></div><div class="spacer"></div><button class="btn" data-tabgo="${t.done==='keep'?'jobs':'matches'}">${t.done==='keep'?'Find a carrier for your team':'Back to matches'}</button><button class="btn ghost" data-endtrial>Clear</button></div>`;
   const pos=i=>6+i*(88/13);
   return `<div class="pg">
@@ -449,7 +455,28 @@ me:()=>`<div class="pg">
   <button class="btn ghost" data-tabgo="trial">Shakedown Run</button>
   <button class="btn ghost" data-role="carrier">Switch to carrier side</button>
   <button class="btn ghost" data-go="welcome">Back to start screen</button>
-  <button class="btn ghost" data-wipe style="color:var(--bad)">Start over</button></div>`
+  ${ME?`<button class="btn ghost" data-logout>Log out</button><button class="btn ghost" data-delacct style="color:var(--bad)">Delete my account</button>`:`<button class="btn ghost" data-wipe style="color:var(--bad)">Start over</button>`}</div>`,
+
+auth:()=>`<div class="pg">
+  ${backBtn('data-go="welcome"','Back')}
+  ${plate(AU.mode==='in'?'Log in':'Make your account','DRIVERS · FREE')}
+  <label class="fl"><span class="lbl">Email</span><input type="email" data-a="email" value="${esc(AU.email||'')}" autocomplete="email" inputmode="email" autocapitalize="off"></label>
+  <label class="fl"><span class="lbl">Password</span><input type="password" data-a="pw" value="${esc(AU.pw||'')}" autocomplete="${AU.mode==='in'?'current-password':'new-password'}" placeholder="At least 8 characters"></label>
+  <div class="err">${esc(AU.err||'')}</div>
+  ${AU.note?`<div class="card" style="border-left:4px solid var(--ok);font-weight:700">${esc(AU.note)}</div>`:''}
+  <button class="btn" data-auth ${AU.busy?'disabled':''}>${AU.busy?'One sec…':AU.mode==='in'?'Log in':'Create account'}</button>
+  <button class="btn ghost" data-authmode>${AU.mode==='in'?'New here? Make an account':'Already have an account? Log in'}</button>
+  <p class="mute sm" style="text-align:center;margin:0">Free for drivers. Always.</p></div>`,
+
+report:()=>{const d=drv(S.with);if(!d){S.v='app';S.tab='matches';return V.matches()}
+  return `<div class="pg">
+  ${backBtn('data-open="'+d.id+'"','Back')}
+  ${plate('Report '+first(d),'WE REVIEW EVERY REPORT')}
+  <div class="fl"><span class="lbl">What happened?</span><div class="row" style="flex-wrap:wrap">${['Harassment','Fake profile','Scam or spam','Unsafe','Other'].map(r=>`<button class="pill ${RP.r===r?'on':''}" style="flex:1 1 45%" data-rr="${r}">${r}</button>`).join('')}</div>${RP.tried&&!RP.r?'<div class="err">Pick one</div>':''}</div>
+  <label class="fl"><span class="lbl">Details (optional)</span><textarea data-rp="t" rows="4" maxlength="1000" style="font:inherit;padding:12px;border-radius:12px">${esc(RP.t||'')}</textarea></label>
+  <p class="mute sm" style="margin:0">We'll also block ${esc(first(d))} so they can't message you.</p>
+  <div class="spacer"></div>
+  <button class="btn" data-sendreport ${RP.busy?'disabled':''}>${RP.busy?'Sending…':'Send report'}</button></div>`}
 };
 
 const HM=['Weekly','Every 2 wks','Monthly'];
@@ -617,23 +644,33 @@ function swipe(c){
   c.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;x0=e.clientX;c.classList.add('drag');c.setPointerCapture(e.pointerId)});
   c.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`;l.style.opacity=Math.min(1,-dx/90);r.style.opacity=Math.min(1,dx/90)});
   const end=()=>{if(x0===null)return;x0=null;c.classList.remove('drag');
-    if(dx<-100){c.style.transform='translateX(-140%) rotate(-16deg)';setTimeout(()=>{S.passed.push(c.dataset.id);save();draw()},220)}
+    if(dx<-100){c.style.transform='translateX(-140%) rotate(-16deg)';setTimeout(()=>{S.passed.push(c.dataset.id);cPass(c.dataset.id);save();draw()},220)}
     else if(dx>100){c.style.transform='translateX(140%) rotate(16deg)';setTimeout(()=>{S.with=c.dataset.id;go('profile')},220)}
     else{c.style.transform='';l.style.opacity=0;r.style.opacity=0}dx=0};
   c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
 }
 function sendMsg(t){
   t=t.trim();if(!t)return;
+  if(realSend(t))return;
   const id=S.with;(S.chats[id]=S.chats[id]||[]).push({me:1,t});S.typing=id;save();draw();
   setTimeout(()=>{S.typing=null;(S.chats[id]=S.chats[id]||[]).push({me:0,t:replies[S.chats[id].length%replies.length]});save();if(S.tab==='chat'&&S.with===id)draw()},1400);
 }
 $('app').addEventListener('click',e=>{
   const b=e.target.closest('button,[data-msg],[data-drive]');if(!b)return;const ds=b.dataset;
+  if('driver' in ds)return driverStart();
+  if('auth' in ds)return doAuth();
+  if('authmode' in ds){AU={mode:AU.mode==='in'?'up':'in',email:AU.email};return draw()}
+  if('logout' in ds)return logOut();
+  if('delacct' in ds)return delAcct();
+  if(ds.block)return blockUser(ds.block);
+  if(ds.report){S.with=ds.report;RP={};return go('report')}
+  if(ds.rr){RP.r=ds.rr;return draw()}
+  if('sendreport' in ds)return sendReport();
   if(ds.go)return go(ds.go);
   if(ds.go2){S.tab=ds.go2;return go('app')}
   if('carrier' in ds)return go(S.co.name?'capp':'csetup');
   if(ds.role==='carrier')return go(S.co.name?'capp':'csetup');
-  if(ds.role==='driver'){S.tab='matches';return go(S.me.name?'app':'setup')}
+  if(ds.role==='driver')return driverStart();
   if(ds.cq){CMULTI.includes(ds.cq)?tog(S.co,ds.cq,+ds.i):S.co[ds.cq]=+ds.i;save();return draw()}
   if(ds.cp){CP[ds.cp]=+ds.i;return draw()}
   if('cnext' in ds){CD.stried=1;if(Object.keys(csErr()).length)return draw();return go(S.cver===1?'capp':'cverify')}
@@ -651,20 +688,20 @@ $('app').addEventListener('click',e=>{
   if('cchatlist' in ds){S.cwith=null;save();return draw()}
   if(ds.cquick)return csendMsg(ds.cquick);
   if(ds.q){MULTI.includes(ds.q)?tog(S.me,ds.q,+ds.i):S.me[ds.q]=+ds.i;S.me.name=$('nm').value;S.me.city=$('ct').value;save();return draw()}
-  if('next' in ds){S.me.name=$('nm').value.trim();S.me.city=$('ct').value.trim();return go('verify')}
+  if('next' in ds){S.me.name=$('nm').value.trim();S.me.city=$('ct').value.trim();pushProfile();return go('verify')}
   if(ds.cls){D.cls=ds.cls;return draw()}
   if(ds.end){D.end=D.end.includes(ds.end)?D.end.filter(x=>x!==ds.end):[...D.end,ds.end];return draw()}
   if('subcdl' in ds){D.tried=1;const e=cdlErr();if(Object.keys(e).length){draw();const f=document.querySelector('.err');if(f)f.scrollIntoView({block:'center'});return}
-    const n=D.num.replace(/[^A-Z0-9]/gi,'').toUpperCase();S.cdl={cls:D.cls,end:D.end.slice(),st:D.st,last4:n.slice(-4),name:D.name.trim()};if(!S.me.name)S.me.name=D.name.trim().split(/\s+/)[0];return review('cdl',2500,'CDL verified')}
+    const n=D.num.replace(/[^A-Z0-9]/gi,'').toUpperCase();S.cdl={cls:D.cls,end:D.end.slice(),st:D.st,last4:n.slice(-4),name:D.name.trim()};if(!S.me.name)S.me.name=D.name.trim().split(/\s+/)[0];if(ME)return sendCdl();return review('cdl',2500,'CDL verified')}
   if('subself' in ds){D.selfTried=1;if(!IMG.selfie)return draw();return review('selfie',3000,'Selfie matches your CDL')}
   if('subrec' in ds){D.recTried=1;const ok=D.agree&&(D.sig||'').trim().toLowerCase()===S.cdl.name.toLowerCase();if(!ok)return draw();return review('record',3500,'Record checked: clean')}
   if(ds.tab){S.tab=ds.tab;if(ds.tab==='chat')S.with=null;S.v='app';save();return draw()}
   if(ds.tabgo){S.tab=ds.tabgo;return go('app')}
-  if(ds.pass){S.passed.push(ds.pass);save();return draw()}
+  if(ds.pass){S.passed.push(ds.pass);cPass(ds.pass);save();return draw()}
   if('resetPass' in ds){S.passed=[];save();return draw()}
   if(ds.open){S.with=ds.open;return go('profile')}
   if('back' in ds){S.tab='matches';return go('app')}
-  if(ds.msg){S.with=ds.msg;S.chats[ds.msg]=S.chats[ds.msg]||[];S.tab='chat';return go('app')}
+  if(ds.msg){S.with=ds.msg;S.chats[ds.msg]=S.chats[ds.msg]||[];S.tab='chat';go('app');const dd=drv(ds.msg);if(dd&&dd.real)openChat(ds.msg);return}
   if('drive' in ds){S.driving=!S.driving;save();return draw()}
   if('chatlist' in ds){S.with=null;save();return draw()}
   if(ds.quick)return sendMsg(ds.quick);
@@ -678,9 +715,136 @@ $('app').addEventListener('click',e=>{
   if('wipe' in ds){S=fresh();save();return go('welcome')}
 });
 $('app').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&'drive' in e.target.dataset){e.preventDefault();e.target.click()}});
-$('app').addEventListener('input',e=>{const t0=e.target;if(t0.dataset.c){S.co[t0.dataset.c]=t0.type==='checkbox'?t0.checked:t0.value;save();return}if(t0.dataset.p){CP[t0.dataset.p]=t0.value;return}const f=e.target.dataset.f;if(!f)return;D[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(D.tried&&S.v==='vcdl'){const er=cdlErr();document.querySelectorAll('[data-e]').forEach(el=>el.textContent=er[el.dataset.e]||'')}});
-$('app').addEventListener('change',e=>{const t=e.target;if(t.dataset.c==='auth')return draw();if(t.dataset.f==='agree'){D.agree=t.checked;return draw()}if(t.dataset.img&&t.files&&t.files[0]){if(IMG[t.dataset.img])URL.revokeObjectURL(IMG[t.dataset.img]);IMG[t.dataset.img]=URL.createObjectURL(t.files[0]);draw()}});
+$('app').addEventListener('input',e=>{const t0=e.target;if(t0.dataset.a){AU[t0.dataset.a]=t0.value;return}if(t0.dataset.rp){RP[t0.dataset.rp]=t0.value;return}if(t0.dataset.c){S.co[t0.dataset.c]=t0.type==='checkbox'?t0.checked:t0.value;save();return}if(t0.dataset.p){CP[t0.dataset.p]=t0.value;return}const f=e.target.dataset.f;if(!f)return;D[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(D.tried&&S.v==='vcdl'){const er=cdlErr();document.querySelectorAll('[data-e]').forEach(el=>el.textContent=er[el.dataset.e]||'')}});
+$('app').addEventListener('change',e=>{const t=e.target;if(t.dataset.c==='auth')return draw();if(t.dataset.f==='agree'){D.agree=t.checked;return draw()}if(t.dataset.img&&t.files&&t.files[0]){if(IMG[t.dataset.img])URL.revokeObjectURL(IMG[t.dataset.img]);IMG[t.dataset.img]=URL.createObjectURL(t.files[0]);FILES[t.dataset.img]=t.files[0];draw()}});
 $('app').addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='csend')return csendMsg($('ctxt').value);sendMsg($('txt').value)});
+/* ---------- Supabase: real accounts, profiles, matches, chat ---------- */
+const clean=x=>String(x==null?'':x).replace(/<[^>]*>/g,'').replace(/[<>&"'`]/g,'').trim().slice(0,40);
+const f1=x=>{const v=A(x==null?0:x)[0];return typeof v==='number'?v:0};
+const friendly=m=>/invalid login/i.test(m)?'Wrong email or password':/already registered/i.test(m)?'That email already has an account. Tap "Log in" below.':/rate limit/i.test(m)?'Too many tries. Wait a minute and try again.':/not confirmed/i.test(m)?'Confirm your email first. Check your inbox for the link.':/fetch|network/i.test(m)?'No connection. Check your signal and try again.':m;
+function driverStart(){S.tab='matches';if(sb&&!ME){AU={mode:'up'};return go('auth')}return go(S.me.name?'app':'setup')}
+async function doAuth(){
+  AU.err='';AU.note='';const email=(AU.email||'').trim(),pw=AU.pw||'';
+  if(!/^\S+@\S+\.\S+$/.test(email)){AU.err='Enter a real email address';return draw()}
+  if(pw.length<8){AU.err='Password needs at least 8 characters';return draw()}
+  AU.busy=1;draw();let r;
+  try{r=AU.mode==='in'?await sb.auth.signInWithPassword({email,password:pw}):await sb.auth.signUp({email,password:pw,options:{data:{role:'driver'},emailRedirectTo:location.origin}})}
+  catch(e){r={error:{message:'network'}}}
+  AU.busy=0;
+  if(r.error){AU.err=friendly(r.error.message||'Something went wrong');return draw()}
+  if(!r.data.session){AU={mode:'in',email,note:'Almost done. Check your email and tap the link to confirm, then come back here and log in.'};return draw()}
+  AU={mode:'in'};await afterLogin(r.data.session.user.id,true);
+}
+async function afterLogin(uid,nav){
+  if(ME&&ME!==uid){S=fresh();save()}
+  ME=uid;
+  const {data:p}=await sb.from('profiles').select('name,city,answers,cdl_status').eq('id',uid).maybeSingle();
+  if(p){const a=p.answers||{};
+    if(p.name){S.me=Object.assign({},S.me,a.me||{},{name:p.name,city:p.city||''});if(a.cdl&&!S.cdl)S.cdl=a.cdl}
+    S.ver.cdl=p.cdl_status==='approved'?1:p.cdl_status==='pending'?'rev':0;
+    save()}
+  if(nav){S.tab='matches';go(p&&p.name?'app':'setup')}else draw();
+  loadDrivers();loadPasses();loadChats();listen();
+}
+async function pushProfile(){
+  if(!ME)return;const a={me:S.me};if(S.cdl)a.cdl={cls:S.cdl.cls,end:S.cdl.end,st:S.cdl.st,name:S.cdl.name,last4:S.cdl.last4};
+  const {error}=await sb.from('profiles').update({name:clean(S.me.name),city:clean(S.me.city),answers:a,looking:true}).eq('id',ME);
+  if(error)toast("Couldn't save your profile. Check your signal.");
+}
+async function loadDrivers(){
+  if(!ME)return;
+  const {data,error}=await sb.from('profiles').select('id,name,city,years_exp,answers,cdl_status').eq('role','driver').eq('looking',true).neq('id',ME).neq('name','').order('updated_at',{ascending:false}).limit(200);
+  if(error||!data)return;
+  const real=data.map(p=>{const a=(p.answers&&p.answers.me)||{},c=(p.answers&&p.answers.cdl)||null;
+    return {id:p.id,real:1,name:clean(p.name)||'Driver',age:'',sex:0,home:clean(p.city)||'Home city not set',mi:null,
+      cdl:c?`CDL-${clean(c.cls)}${p.years_exp?' · '+p.years_exp+' yrs':''}${c.end&&c.end.length?' · '+A(c.end).map(clean).join(''):''}`:'CDL not added yet',
+      truck:f1(a.truck),hm:f1(a.home),run:f1(a.run),smoke:f1(a.smoke),pets:f1(a.pets),stars:0,past:0,verified:p.cdl_status==='approved'?1:0,clean:0,review:''}});
+  for(let i=DRIVERS.length-1;i>=0;i--)if(DRIVERS[i].real)DRIVERS.splice(i,1);
+  DRIVERS.unshift(...real);S.real=real;save();
+  if(S.v==='app'||S.v==='profile')draw();
+}
+async function loadPasses(){
+  if(!ME)return;const {data}=await sb.from('passes').select('target');
+  if(data){for(const r of data)if(!S.passed.includes(r.target))S.passed.push(r.target);save();if(S.v==='app'&&S.tab==='matches')draw()}
+}
+function cPass(id){const d=drv(id);if(ME&&d&&d.real)sb.from('passes').insert({user_id:ME,target:id}).then(()=>{})}
+async function loadChats(){
+  if(!ME)return;const {data:cs}=await sb.from('conversations').select('id,user_a,user_b');if(!cs||!cs.length)return;
+  const by={};for(const c of cs){const o=c.user_a===ME?c.user_b:c.user_a;CH[o]=c.id;by[c.id]=o}
+  const {data:ms}=await sb.from('messages').select('conversation_id,sender,body,created_at').in('conversation_id',cs.map(c=>c.id)).order('created_at').limit(2000);
+  for(const o of Object.values(by))S.chats[o]=[];
+  for(const m of (ms||[]))S.chats[by[m.conversation_id]].push({me:m.sender===ME?1:0,t:m.body});
+  for(const o of Object.values(by))if(!S.chats[o].length&&S.with!==o)delete S.chats[o];
+  save();if(S.v==='app'&&S.tab==='chat')draw();
+}
+async function openChat(id){
+  const {data:cid,error}=await sb.rpc('start_chat',{other:id});
+  if(error){toast(/blocked/.test(error.message)?"You can't message this driver":"Couldn't open chat. Check your signal.");return}
+  CH[id]=cid;
+  const {data:ms}=await sb.from('messages').select('sender,body,created_at').eq('conversation_id',cid).order('created_at').limit(500);
+  S.chats[id]=(ms||[]).map(m=>({me:m.sender===ME?1:0,t:m.body}));save();
+  if(S.v==='app'&&S.tab==='chat'&&S.with===id)draw();
+}
+function realSend(t){
+  const id=S.with,d=drv(id);if(!d||!d.real)return false;
+  if(!ME){toast('Log in to message real drivers');return true}
+  const cid=CH[id];if(!cid){toast('Chat is still loading. Try again.');openChat(id);return true}
+  const m={me:1,t:t.slice(0,2000)};(S.chats[id]=S.chats[id]||[]).push(m);save();draw();
+  sb.from('messages').insert({conversation_id:cid,sender:ME,body:m.t}).then(({error})=>{if(error){m.t+='  ⚠ not sent';save();if(S.tab==='chat'&&S.with===id)draw();toast("Message didn't send. Check your signal.")}});
+  return true;
+}
+let chan=null;
+function listen(){
+  if(!ME||chan)return;
+  chan=sb.channel('msgs-'+ME).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},({new:m})=>{
+    if(!m||m.sender===ME)return;
+    let o=Object.keys(CH).find(k=>CH[k]===m.conversation_id);
+    if(!o){loadChats();loadDrivers();return}
+    (S.chats[o]=S.chats[o]||[]).push({me:0,t:m.body});save();
+    if(S.v==='app'&&S.tab==='chat')draw();else{const d=drv(o);toast((d?first(d):'A driver')+' sent you a message')}
+  }).subscribe();
+}
+async function sendCdl(){
+  S.ver.cdl='rev';save();go('verify');
+  try{
+    for(const k of ['front','back']){const f=FILES[k];if(!f)continue;
+      const {error}=await sb.storage.from('cdl').upload(`${ME}/${k}-${Date.now()}.jpg`,f,{contentType:f.type||'image/jpeg'});if(error)throw error}
+    const {error}=await sb.from('profiles').update({cdl_status:'pending'}).eq('id',ME);if(error)throw error;
+    pushProfile();toast('CDL sent. We review it by hand, usually within a day.');
+  }catch(e){S.ver.cdl=0;save();if(S.v==='verify')draw();toast("CDL didn't upload. Check your signal and try again.")}
+}
+async function blockUser(id){
+  const d=drv(id);if(!ME||!d)return;
+  if(!confirm(`Block ${first(d)}? They won't be able to see you or message you.`))return;
+  const {error}=await sb.from('blocks').insert({blocker:ME,blocked:id});
+  if(error&&!/duplicate/i.test(error.message)){toast("Couldn't block. Check your signal.");return}
+  dropDriver(id);toast(first(d)+' is blocked');S.tab='matches';go('app');
+}
+function dropDriver(id){const i=DRIVERS.findIndex(x=>x.id===id);if(i>=0)DRIVERS.splice(i,1);S.real=(S.real||[]).filter(x=>x.id!==id);delete S.chats[id];delete CH[id];if(S.with===id)S.with=null;if(S.trial&&S.trial.with===id)S.trial=null;save()}
+async function sendReport(){
+  RP.tried=1;if(!RP.r)return draw();const id=S.with;if(!ME)return;
+  RP.busy=1;draw();
+  const {error}=await sb.from('reports').insert({reporter:ME,target:id,reason:RP.r,details:(RP.t||'').slice(0,1000)});
+  RP.busy=0;if(error){draw();return toast("Report didn't send. Check your signal.")}
+  await sb.from('blocks').insert({blocker:ME,blocked:id});
+  dropDriver(id);RP={};toast('Report sent. Thanks for keeping the road safe.');S.tab='matches';go('app');
+}
+async function logOut(){
+  try{await sb.auth.signOut()}catch(e){}
+  if(chan){sb.removeChannel(chan);chan=null}ME=null;for(const k in CH)delete CH[k];
+  for(let i=DRIVERS.length-1;i>=0;i--)if(DRIVERS[i].real)DRIVERS.splice(i,1);
+  S=fresh();save();go('welcome');
+}
+async function delAcct(){
+  if(!confirm('Delete your account for good? Your profile, matches and chats will be erased. This cannot be undone.'))return;
+  const {error}=await sb.rpc('delete_my_account');
+  if(error)return toast("Couldn't delete your account. Check your signal and try again.");
+  await logOut();toast('Your account was deleted');
+}
+if(sb){
+  sb.auth.getSession().then(({data})=>{const s=data&&data.session;if(s)afterLogin(s.user.id,false)}).catch(()=>{});
+  sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')ME=null});
+}
 draw();
 }
 </script>
