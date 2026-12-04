@@ -8,4 +8,9 @@ Live on Supabase (driver side): email sign-up / log-in, profiles, real drivers i
 passes, real-time CB Chat, CDL photo upload for manual review (bucket `cdl`, status `pending`), block, report,
 log out, delete account (`delete_my_account()`).
 
-Still demo-only: selfie + driving record steps, Shakedown Run, Team Jobs, carrier side.
+Owner tools (profiles.is_admin): My Rig → Owner review — approve/reject CDLs, handle reports (ban = profiles.banned),
+read Contact us messages (table support_messages). Terms: terms.html, Privacy: privacy.html. Sign-up requires agreeing to Terms.
+
+Shown as "Coming soon" (not faked): selfie check, driving record check, carrier side, team jobs (examples only).
+Sample drivers appear only when no real drivers exist, labeled "Example profile", and can't be messaged.
+Shakedown Run is a private on-device tracker.
