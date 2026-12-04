@@ -476,7 +476,7 @@ auth:()=>`<div class="pg">
 contact:()=>`<div class="pg">
   ${backBtn('data-tabgo="me"','Back')}
   ${plate('Contact us','WE READ EVERY MESSAGE')}
-  ${CT.sent?`<div class="card" style="border-left:4px solid var(--ok);font-weight:700">Got it. We'll reply here in the app or by email.</div>`:`
+  ${CT.sent?`<div class="card" style="border-left:4px solid var(--ok);font-weight:700">Got it. We'll reply to the email on your account.</div>`:`
   <label class="fl"><span class="lbl">Your message</span><textarea data-ct="t" rows="6" maxlength="2000" style="font:inherit;padding:12px;border-radius:12px" placeholder="Question, problem, or idea">${esc(CT.t||'')}</textarea></label>
   ${CT.tried&&!(CT.t||'').trim()?'<div class="err">Type a message first</div>':''}
   <p class="mute sm" style="margin:0">To report a driver, open their profile and tap Report.</p>
@@ -508,7 +508,7 @@ admin:()=>{if(!S.admin){S.v='app';S.tab='me';return V.me()}
     <p class="mute sm" style="margin:0">Apple expects you to act within 24 hours. "Remove from app" hides them from everyone.</p>
     <div class="row"><button class="btn ghost" data-adm="close" data-id="${x.id}">Close, no action</button><button class="btn" data-adm="ban" data-id="${x.id}">Remove from app</button></div></div>`).join(''):'<div class="card"><span class="mute">No open reports.</span></div>'}
   ${sec('Contact messages',m.length)}
-  ${m.length?m.map(x=>`<div class="card"><div><b>${esc(x.from)}</b> · ${ago(x.at)}</div><div>${esc(x.body)}</div><button class="btn ghost" data-adm="done" data-id="${x.id}">Mark handled</button></div>`).join(''):'<div class="card"><span class="mute">No messages.</span></div>'}
+  ${m.length?m.map(x=>`<div class="card"><div><b>${esc(x.from)}</b> · ${ago(x.at)}</div><div>${esc(x.body)}</div>${x.email?`<a class="btn" href="mailto:${encodeURIComponent(x.email)}?subject=${encodeURIComponent('Shotgun Sitter support')}" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Reply by email</a>`:''}<button class="btn ghost" data-adm="done" data-id="${x.id}">Mark handled</button></div>`).join(''):'<div class="card"><span class="mute">No messages.</span></div>'}
   <button class="btn ghost" data-adm="reload">Refresh</button></div>`},
 
 report:()=>{const d=drv(S.with);if(!d){S.v='app';S.tab='matches';return V.matches()}
@@ -892,11 +892,11 @@ async function loadAdmin(){
       cdls.push({id:p.id,name:p.name,city:p.city,at:p.updated_at,cdl:(p.answers&&p.answers.cdl)||{},urls});
     }
     const {data:rs}=await sb.from('reports').select('id,reporter,target,reason,details,created_at').eq('status','open').order('created_at');
-    const {data:ms}=await sb.from('support_messages').select('id,user_id,body,created_at').eq('status','open').order('created_at');
+    const {data:ms}=await sb.from('support_messages').select('id,user_id,email,body,created_at').eq('status','open').order('created_at');
     const names=await nm([...new Set([...(rs||[]).flatMap(r=>[r.reporter,r.target]),...(ms||[]).map(m=>m.user_id)])]);
     ADM.cdls=cdls;
     ADM.reps=(rs||[]).map(r=>({id:r.id,tid:r.target,reporter:names[r.reporter]||'(deleted)',target:names[r.target]||'(deleted)',reason:r.reason,details:r.details,at:r.created_at}));
-    ADM.msgs=(ms||[]).map(m=>({id:m.id,from:names[m.user_id]||'(deleted)',body:m.body,at:m.created_at}));
+    ADM.msgs=(ms||[]).map(m=>({id:m.id,from:names[m.user_id]||'(deleted)',email:m.email||'',body:m.body,at:m.created_at}));
   }catch(e){ADM.err="Couldn't load. Check your signal and tap Refresh."}
   ADM.busy=0;ADM.loaded=1;if(S.v==='admin')draw();
 }
