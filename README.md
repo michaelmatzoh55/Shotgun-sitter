@@ -14,6 +14,8 @@ read Contact us messages (table support_messages). Terms: terms.html, Privacy: p
 Carrier side is real: carriers sign up as carriers, add their company, send USDOT, MC and an insurance photo for a hand check by the owner (Owner review screen), post team jobs, see applicants, message them and mark them interview, hired or declined.
 Team jobs are real: drivers only see jobs from carriers the owner has checked, and can apply alone or with a driver they already chat with, see their status and withdraw.
 
+Support email: shotgunsitterapp@gmail.com (also the sender for sign-up emails, through Brevo).
+
 Shown as "Coming soon" (not faked): selfie check, driving record check.
 Sample drivers appear only when no real drivers exist, labeled "Example profile", and can't be messaged.
 Shakedown Run is a private on-device tracker.

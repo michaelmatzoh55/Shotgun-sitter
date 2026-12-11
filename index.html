@@ -487,7 +487,8 @@ contact:()=>`<div class="pg">
   ${CT.sent?`<div class="card" style="border-left:4px solid var(--ok);font-weight:700">Got it. We'll reply to the email on your account.</div>`:`
   <label class="fl"><span class="lbl">Your message</span><textarea data-ct="t" rows="6" maxlength="2000" style="font:inherit;padding:12px;border-radius:12px" placeholder="Question, problem, or idea">${esc(CT.t||'')}</textarea></label>
   ${CT.tried&&!(CT.t||'').trim()?'<div class="err">Type a message first</div>':''}
-  <p class="mute sm" style="margin:0">To report a driver, open their profile and tap Report.</p>
+  <p class="mute sm" style="margin:0">To report someone, open their profile or chat and tap Report.</p>
+  <p class="mute sm" style="margin:0">Or email us at <a href="mailto:shotgunsitterapp@gmail.com" style="color:inherit">shotgunsitterapp@gmail.com</a></p>
   <div class="spacer"></div>
   <button class="btn" data-sendcontact ${CT.busy?'disabled':''}>${CT.busy?'Sending…':'Send'}</button>`}</div>`,
 
