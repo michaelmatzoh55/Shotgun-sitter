@@ -21,3 +21,6 @@ Shakedown Run is real: it counts actual days from the start date and saves to yo
 Shown as "Coming soon" (not faked): selfie check, driving record check.
 Sample drivers appear only when no real drivers exist, labeled "Example profile", and can't be messaged.
 Shakedown Run is a private on-device tracker.
+
+## iPhone app
+The App Store build wraps this same site with Capacitor (`ios/`, app ID com.shotgunsitter.app). See `appstore/build-on-mac.md` to build it. The site itself still deploys to Vercel with no build step (`.vercelignore` keeps the iPhone files out). Inside the app, sign-up email links and Terms/Privacy open the website.

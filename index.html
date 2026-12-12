@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Shotgun Sitter</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Saira+Stencil+One&family=Barlow:wght@500;600;700&display=swap">
 <style>
@@ -21,7 +23,7 @@ html{overscroll-behavior:none}
 <body>
 <style>
 .ph{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background-color:#131518;background-image:repeating-linear-gradient(45deg,#ffffff06 0 3px,transparent 3px 14px),repeating-linear-gradient(-45deg,#00000040 0 3px,transparent 3px 14px);box-shadow:0 0 80px #000}
-.pg{flex:1;padding:18px 14px 22px;display:flex;flex-direction:column;gap:14px;animation:in .2s ease-out}
+.pg{flex:1;padding:max(18px,calc(env(safe-area-inset-top) + 8px)) 14px 22px;display:flex;flex-direction:column;gap:14px;animation:in .2s ease-out}
 @keyframes in{from{opacity:0}}
 .plate{position:relative;padding:12px 18px;border-radius:4px;background:linear-gradient(180deg,#4a5159,#2a2f35 55%,#23272c);border:1px solid #5a626b;box-shadow:inset 0 1px 0 #ffffff30,0 6px 18px #000a}
 .plate::before,.plate::after{content:"";position:absolute;top:7px;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d7dce1,#6b737c 60%,#2a2f35)}
@@ -168,6 +170,9 @@ try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem('ss-app3'))||{})}cat
 const save=()=>{try{localStorage.setItem('ss-app3',JSON.stringify(S))}catch(e){}};
 const SB_URL='https://rsffywvecqheojszwems.supabase.co',SB_KEY='sb_publishable_8dUU8IdObxV4So6T5sd-lA_ISkLdHCF';
 let sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}
+/* inside the iPhone app (Capacitor): email links and Terms/Privacy go to the website */
+const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),SITE='https://shotgun-sitter.vercel.app';
+if(NATIVE)document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(!a)return;const h=a.getAttribute('href')||'';if(/^[a-z]+:/i.test(h))return;e.preventDefault();window.open(SITE+'/'+h.replace(/^\.?\//,''),'_blank')},true);
 let ME=null,AU={mode:'up'},RP={},CT={},ADM={};const CH={},FILES={};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -775,7 +780,7 @@ async function doAuth(){
   if(pw.length<8){AU.err='Password needs at least 8 characters';return draw()}
   if(AU.mode!=='in'&&!AU.agree){AU.err='Check the box to agree to the Terms';return draw()}
   AU.busy=1;draw();let r;
-  try{r=AU.mode==='in'?await sb.auth.signInWithPassword({email,password:pw}):await sb.auth.signUp({email,password:pw,options:{data:{role:AU.role==='carrier'?'carrier':'driver'},emailRedirectTo:location.origin}})}
+  try{r=AU.mode==='in'?await sb.auth.signInWithPassword({email,password:pw}):await sb.auth.signUp({email,password:pw,options:{data:{role:AU.role==='carrier'?'carrier':'driver'},emailRedirectTo:NATIVE?SITE:location.origin}})}
   catch(e){r={error:{message:'network'}}}
   AU.busy=0;
   if(r.error){AU.err=friendly(r.error.message||'Something went wrong');return draw()}

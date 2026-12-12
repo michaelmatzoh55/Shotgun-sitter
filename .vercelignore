@@ -1,0 +1,8 @@
+ios
+www
+node_modules
+scripts
+appstore
+package.json
+package-lock.json
+capacitor.config.json

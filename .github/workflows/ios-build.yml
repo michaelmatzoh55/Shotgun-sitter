@@ -1,0 +1,74 @@
+# Builds the iPhone app in the cloud (no Mac needed) and, once the App Store Connect key is set up,
+# uploads it to App Store Connect. It never submits for review.
+name: iPhone build
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Upload to App Store Connect (needs the ASC_KEY secret)"
+        type: boolean
+        default: true
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      ASC_KEY: ${{ secrets.ASC_KEY }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || vars.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || vars.ASC_ISSUER_ID }}
+      BUNDLE_ID: com.shotgunsitter.app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Pick the newest Xcode
+        run: |
+          X=$(ls -d /Applications/Xcode*.app | sort -V | tail -1); sudo xcode-select -s "$X"; xcodebuild -version
+      - name: Build the web part and sync it into the iPhone project
+        run: npm ci && npm run ios
+      - name: Set up the App Store Connect key
+        id: key
+        run: |
+          if [ -z "$ASC_KEY" ] || [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ "${{ inputs.upload }}" != "true" ]; then
+            echo "No key yet (or upload off): this run only checks that the app builds."; echo "ready=no" >> $GITHUB_OUTPUT; exit 0; fi
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s\n' "$ASC_KEY" > ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
+          pip3 install -q --break-system-packages pyjwt cryptography 2>/dev/null || pip3 install -q pyjwt cryptography
+          TEAM=$(python3 scripts/asc.py team "$BUNDLE_ID" 2>/dev/null || echo 8F3MUYPB57)
+          echo "Team: $TEAM"; echo "team=$TEAM" >> $GITHUB_OUTPUT; echo "ready=yes" >> $GITHUB_OUTPUT
+          echo "build=$(python3 scripts/asc.py nextbuild "$BUNDLE_ID")" >> $GITHUB_OUTPUT
+      - name: Build check (no key yet)
+        if: steps.key.outputs.ready != 'yes'
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/App.xcarchive archive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO | tail -40
+          test -d $RUNNER_TEMP/App.xcarchive/Products/Applications/App.app && echo "BUILD OK"
+      - name: Build, sign and upload to App Store Connect
+        if: steps.key.outputs.ready == 'yes'
+        env:
+          TEAM: ${{ steps.key.outputs.team }}
+          BUILD: ${{ steps.key.outputs.build }}
+        run: |
+          K=~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
+          AUTH="-allowProvisioningUpdates -authenticationKeyPath $K -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID"
+          echo "Build number $BUILD"
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/App.xcarchive archive \
+            DEVELOPMENT_TEAM=$TEAM CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=$BUILD $AUTH | tail -40
+          cat > $RUNNER_TEMP/export.plist <<PL
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>method</key><string>app-store-connect</string>
+          <key>destination</key><string>upload</string>
+          <key>teamID</key><string>$TEAM</string>
+          <key>signingStyle</key><string>automatic</string>
+          <key>uploadSymbols</key><true/>
+          <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PL
+          xcodebuild -exportArchive -archivePath $RUNNER_TEMP/App.xcarchive \
+            -exportOptionsPlist $RUNNER_TEMP/export.plist -exportPath $RUNNER_TEMP/out $AUTH
+          echo "UPLOADED build $BUILD"

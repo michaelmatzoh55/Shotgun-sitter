@@ -1,0 +1,10 @@
+{
+  "appId": "com.shotgunsitter.app",
+  "appName": "Shotgun Sitter",
+  "webDir": "www",
+  "backgroundColor": "#070808",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#070808"
+  }
+}
