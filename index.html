@@ -174,6 +174,26 @@ const SB_URL='https://rsffywvecqheojszwems.supabase.co',SB_KEY='sb_publishable_8
 let sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}
 /* inside the iPhone app (Capacitor): email links and Terms/Privacy go to the website */
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),SITE='https://shotgun-sitter.vercel.app';
+/* message alerts (iPhone app only). The server only sends once Apple's key is added to Supabase. */
+const PLUG=n=>NATIVE&&CAP.Plugins?CAP.Plugins[n]:null;let PUSHTOK=null,PUSHON=false,PUSHST='',PUSHGO=null;
+function notify(kind,id){try{if(sb&&ME&&id!=null)sb.functions.invoke('notify',{body:{kind,id}}).catch(()=>{})}catch(e){}}
+async function pushInit(){const P=PLUG('PushNotifications');if(!P||!ME)return;
+  if(!PUSHON){PUSHON=true;
+    P.addListener('registration',t=>{PUSHTOK=t.value;if(ME)sb.rpc('save_push_token',{t:t.value}).then(()=>{})});
+    P.addListener('pushNotificationActionPerformed',a=>{PUSHGO=(a&&a.notification&&a.notification.data)||{};pushGo()})}
+  try{const r=await P.checkPermissions();PUSHST=r.receive;if(r.receive==='granted')await P.register()}catch(e){}}
+async function askPush(force){const P=PLUG('PushNotifications');if(!P||!ME)return;
+  try{let r=await P.checkPermissions();PUSHST=r.receive;
+    if(r.receive==='granted'){await P.register();if(force){toast('Alerts are on');draw()}return}
+    if(r.receive==='denied'){if(force)toast('Turn alerts on in iPhone Settings, then Shotgun Sitter, then Notifications');return}
+    if(!force&&S.pushAsked)return;S.pushAsked=1;save();
+    if(!force&&!confirm('Get an alert when someone messages you or answers an application?'))return;
+    r=await P.requestPermissions();PUSHST=r.receive;if(r.receive==='granted')await P.register();draw()}catch(e){}}
+function pushGo(){const g=PUSHGO;if(!g||!ME)return;PUSHGO=null;
+  if(g.kind==='msg'&&g.from){if(who(g.from))return openMsg(g.from);if(S.role==='carrier'){S.ctab='chat';go('capp')}else{S.tab='chat';go('app')}return}
+  if(S.role==='carrier'){S.ctab=g.kind==='apply'?'apps':'jobs';return go('capp')}
+  S.tab='jobs';JL.loaded=0;go('app')}
+const alertRow=()=>!NATIVE||!ME?'':PUSHST==='granted'?`<p class="mute sm" style="text-align:center;margin:0">Alerts are on for messages and applications.</p>`:`<button class="btn ghost" data-pushon>${PUSHST==='denied'?'Alerts are off: how to turn on':'Turn on alerts'}</button>`;
 if(NATIVE)document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(!a)return;const h=a.getAttribute('href')||'';if(/^[a-z]+:/i.test(h))return;e.preventDefault();window.open(SITE+'/'+h.replace(/^\.?\//,''),'_blank')},true);
 let ME=null,AU={mode:'up'},RP={},CT={},ADM={};const CH={},FILES={};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -472,6 +492,7 @@ me:()=>`<div class="pg">
   <div class="row"><button class="btn ghost" data-go="setup">Edit</button><button class="btn ghost" data-go="verify">Verify</button></div>
   <button class="btn ghost" data-tabgo="trial">Shakedown Run</button>
   ${S.admin?`<button class="btn" data-go="admin">Owner: review CDLs &amp; reports</button>`:''}
+  ${alertRow()}
   ${ME?`<button class="btn ghost" data-go="contact">Contact us</button>`:''}
   <button class="btn ghost" data-go="welcome">Back to start screen</button>
   <p class="mute sm" style="text-align:center;margin:0"><a href="terms.html" target="_blank" style="color:inherit">Terms</a> · <a href="privacy.html" target="_blank" style="color:inherit">Privacy</a></p>
@@ -677,6 +698,7 @@ cco:()=>{const c=S.co;return `<div class="pg">
   <div class="card">${CQ.map(([k,l,o])=>`<div style="display:flex;justify-content:space-between;gap:8px"><span class="mute">${l}</span><b>${A(c[k]).map(i=>o[i]).join(' / ')}</b></div>`).join('')}</div>
   <div class="row"><button class="btn ghost" data-go="csetup">Edit</button><button class="btn ghost" data-go="cverify">Verify</button></div>
   ${S.admin?`<button class="btn" data-go="admin">Owner: review CDLs &amp; reports</button>`:''}
+  ${alertRow()}
   <button class="btn ghost" data-go="contact">Contact us</button>
   <p class="mute sm" style="text-align:center;margin:0"><a href="terms.html" target="_blank" style="color:inherit">Terms</a> · <a href="privacy.html" target="_blank" style="color:inherit">Privacy</a></p>
   <button class="btn ghost" data-logout>Log out</button><button class="btn ghost" data-delacct style="color:var(--bad)">Delete my account</button></div>`}
@@ -717,6 +739,7 @@ $('app').addEventListener('click',e=>{
   if(ds.adm)return admAct(ds.adm,ds.id);
   if('logout' in ds)return logOut();
   if('delacct' in ds)return delAcct();
+  if('pushon' in ds)return askPush(true);
   if(ds.block)return blockUser(ds.block);
   if(ds.report){S.with=ds.report;RP={};return go('report')}
   if(ds.rr){RP.r=ds.rr;return draw()}
@@ -799,13 +822,13 @@ async function afterLogin(uid,nav){
     S.co=Object.assign({},S.co,a.co||{},{name:p.company||p.name||'',city:p.city||''});S.co.saved=!!(p.company||p.name);
     S.cver=p.carrier_status==='approved'?1:p.carrier_status==='pending'?'rev':0;S.cRej=p.carrier_status==='rejected';save();
     if(nav){S.ctab='jobs';go(S.co.saved?'capp':'csetup')}else{if(!CVIEWS.includes(S.v)&&!['contact','admin','report','welcome'].includes(S.v)){S.v='capp'}draw()}
-    CL.loaded=0;loadCarrier();loadChats();listen();return}
+    CL.loaded=0;loadCarrier();loadChats();listen();pushInit();return}
   if(p){const a=p.answers||{};
     if(p.name){S.me=Object.assign({},S.me,a.me||{},{name:p.name,city:p.city||''});if(a.cdl&&!S.cdl)S.cdl=a.cdl}
     S.ver.cdl=p.cdl_status==='approved'?1:p.cdl_status==='pending'?'rev':0;S.cdlRej=p.cdl_status==='rejected';S.admin=!!p.is_admin;
     save()}
   if(nav){S.tab='matches';go(p&&p.name?'app':'setup')}else{if(CVIEWS.includes(S.v))S.v='app';draw()}
-  JL.loaded=0;loadDrivers();loadPasses();loadChats();listen();loadTrial();
+  JL.loaded=0;loadDrivers();loadPasses();loadChats();listen();loadTrial();pushInit();
 }
 async function pushProfile(){
   if(!ME)return;const a={me:S.me};if(S.cdl)a.cdl={cls:S.cdl.cls,end:S.cdl.end,st:S.cdl.st,name:S.cdl.name,last4:S.cdl.last4};
@@ -853,7 +876,7 @@ function realSend(t){
   if(!ME){toast('Log in to message real drivers');return true}
   const cid=CH[id];if(!cid){toast('Chat is still loading. Try again.');openChat(id);return true}
   const m={me:1,t:t.slice(0,2000)};(S.chats[id]=S.chats[id]||[]).push(m);save();draw();
-  sb.from('messages').insert({conversation_id:cid,sender:ME,body:m.t}).then(({error})=>{if(error){m.t+='  ⚠ not sent';save();if(S.with===id)draw();toast("Message didn't send. Check your signal.")}});
+  sb.from('messages').insert({conversation_id:cid,sender:ME,body:m.t}).select('id').single().then(({data,error})=>{if(!error){notify('msg',data&&data.id);askPush()}if(error){m.t+='  ⚠ not sent';save();if(S.with===id)draw();toast("Message didn't send. Check your signal.")}});
   return true;
 }
 let chan=null;
@@ -943,6 +966,7 @@ async function admAct(a,id){
   ADM.loaded=0;draw();
 }
 async function logOut(){
+  if(PUSHTOK&&ME){try{await sb.from('push_tokens').delete().eq('token',PUSHTOK)}catch(e){}PUSHTOK=null}
   try{await sb.auth.signOut()}catch(e){}
   if(chan){sb.removeChannel(chan);chan=null}ME=null;for(const k in CH)delete CH[k];
   for(let i=DRIVERS.length-1;i>=0;i--)if(DRIVERS[i].real)DRIVERS.splice(i,1);
@@ -1016,7 +1040,7 @@ async function postJob(){
   CP.busy=1;draw();
   const {error}=await sb.from('jobs').insert({carrier_id:ME,title:`${a} to ${b}`,lanes:`${a} to ${b}`,equipment:CQ[0][2][CP.freight]||'',pay:pay?`$${pay}/mi team`:'',home_time:HM[CP.hm]||'',details:det,info,active:true});
   CP.busy=0;if(error){draw();return toast("Job didn't post. Check your signal and try again.")}
-  CP={};toast(S.cver===1?'Job posted. Drivers can see it now.':'Job saved. Drivers see it once your company is checked.');S.ctab='jobs';CL.loaded=0;go('capp')}
+  CP={};askPush();toast(S.cver===1?'Job posted. Drivers can see it now.':'Job saved. Drivers see it once your company is checked.');S.ctab='jobs';CL.loaded=0;go('capp')}
 async function jobActive(id){const j=CJ.find(x=>x.id===id);if(!j)return;
   const {error}=await sb.from('jobs').update({active:!j.active}).eq('id',id);if(error)return toast("Didn't save. Check your signal.");
   j.active=!j.active;toast(j.active?'Job reopened':'Job closed. Drivers no longer see it.');draw()}
@@ -1026,7 +1050,7 @@ async function jobDel(id){if(!confirm('Delete this job? Its applications are del
 async function setAppStatus(id,st){const a=CA.find(x=>x.id===id);if(!a)return;
   if(st==='hired'&&!confirm('Mark this driver as hired? They will see "Hired" on this job.'))return;
   const {error}=await sb.from('applications').update({status:st}).eq('id',id);if(error)return toast("Didn't save. Check your signal.");
-  a.status=st;toast({hired:'Marked hired',interview:'Marked for interview',declined:'Declined',viewed:'Undone'}[st]||'Saved');draw()}
+  a.status=st;if(['interview','hired','declined'].includes(st))notify('status',id);toast({hired:'Marked hired',interview:'Marked for interview',declined:'Declined',viewed:'Undone'}[st]||'Saved');draw()}
 async function loadJobs(){
   if(!ME||JL.busy)return;JL.busy=1;JL.err='';
   try{
@@ -1042,7 +1066,7 @@ async function applyJob(jid){
   const pb=JA.with||null;JA.busy=1;draw();
   const {data,error}=await sb.from('applications').insert({job_id:jid,driver_a:ME,driver_b:pb}).select('id,job_id,driver_a,driver_b,status').single();
   JA={};if(error){draw();return toast(/duplicate/i.test(error.message)?'You already applied to this job':"Application didn't send. Check your signal.")}
-  MYAPPS[jid]=data||{job_id:jid,driver_a:ME,driver_b:pb,status:'sent'};toast(pb?'Applied for both of you':'Applied. The carrier can see your profile now.');draw()}
+  MYAPPS[jid]=data||{job_id:jid,driver_a:ME,driver_b:pb,status:'sent'};if(data)notify('apply',data.id);askPush();toast(pb?'Applied for both of you':'Applied. The carrier can see your profile now.');draw()}
 async function withdrawApp(id,jid){if(!confirm('Withdraw this application?'))return;
   const {error}=await sb.from('applications').delete().eq('id',id);if(error)return toast("Couldn't withdraw. Check your signal.");
   delete MYAPPS[jid];toast('Application withdrawn');draw()}
