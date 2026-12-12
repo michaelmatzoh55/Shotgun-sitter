@@ -417,21 +417,21 @@ chat:()=>{
 
 trial:()=>{const t=S.trial;
   if(!t)return `<div class="pg">${plate('Shakedown Run')}<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">Nothing on the road.</div><p class="mute">Open a match and hit Start shakedown.</p></div></div>`;
-  const d=drv(t.with);if(!d){S.trial=null;save();return V.trial()}
+  const d=who(t.with);if(!d){S.trial=null;save();return V.trial()}
+  const day=tDay(t);
   if(t.done)return `<div class="pg">${plate(t.done==='keep'?'Team locked in':'Cut loose',`YOU + ${d.name.toUpperCase()}`)}<div class="card" style="align-items:center;text-align:center;gap:18px"><div class="vs">${meAv(84)}<b>+</b>${av(d,84)}</div>${t.done==='keep'?'<div class="locked">TEAM</div>':''}<p style="margin:0;font-size:19px;font-weight:700">${t.done==='keep'?`You and ${first(d)} are running together.`:'No harm done. You are back on the board today.'}</p></div><div class="spacer"></div><button class="btn" data-tabgo="${t.done==='keep'?'jobs':'matches'}">${t.done==='keep'?'Find a carrier for your team':'Back to matches'}</button><button class="btn ghost" data-endtrial>Clear</button></div>`;
   const pos=i=>6+i*(88/13);
   return `<div class="pg">
-  ${plate(`Day ${t.day} of 14`,`SHAKEDOWN RUN · ${d.name.toUpperCase()}`)}
-  <p class="mute sm" style="margin:0">Your private tracker. Only you see it.</p>
-  <div class="road" role="img" aria-label="Day ${t.day} of 14">
-   ${Array.from({length:14},(_,i)=>`<div class="mk ${i<t.day?'':'off'}" style="left:${pos(i)}%">${i+1}</div>`).join('')}
-   <div class="ln"></div><div class="done" style="width:${pos(t.day-1)}%"></div>
-   <div class="trk" style="left:${pos(t.day-1)}%">${svg(P.truck,52,'#ff6a13',1.8)}</div></div>
-  <div class="row" style="align-items:center">${meAv(48)}<div style="flex:4;font:600 17px Oswald;letter-spacing:1px;text-transform:uppercase;text-align:center">You + ${d.name}</div>${av(d,48)}</div>
-  <button class="btn ghost" data-day>+1 day (demo)</button>
-  ${t.day>=7?`<div class="card" style="border-left:4px solid var(--org)"><div class="lbl" style="font-size:18px">How's ${first(d)} working out?</div><div class="row">${['Solid','So-so','Not working'].map((a,i)=>`<button class="pill ${t.feel===i?'on':''}" data-feel="${i}">${a}</button>`).join('')}</div><span class="mute sm">Private. ${first(d)} never sees this.</span></div>`:`<p class="mute" style="margin:0">Private check-in opens on day 7.</p>`}
+  ${plate(`Day ${day} of 14`,`SHAKEDOWN RUN · ${esc(d.name.toUpperCase())}`)}
+  <p class="mute sm" style="margin:0">Your private tracker. Only you see it. Started ${new Date(t.start).toLocaleDateString(undefined,{month:'short',day:'numeric'})}, and the day goes up on its own.</p>
+  <div class="road" role="img" aria-label="Day ${day} of 14">
+   ${Array.from({length:14},(_,i)=>`<div class="mk ${i<day?'':'off'}" style="left:${pos(i)}%">${i+1}</div>`).join('')}
+   <div class="ln"></div><div class="done" style="width:${pos(day-1)}%"></div>
+   <div class="trk" style="left:${pos(day-1)}%">${svg(P.truck,52,'#ff6a13',1.8)}</div></div>
+  <div class="row" style="align-items:center">${meAv(48)}<div style="flex:4;font:600 17px Oswald;letter-spacing:1px;text-transform:uppercase;text-align:center">You + ${esc(d.name)}</div>${av(d,48)}</div>
+  ${day>=7?`<div class="card" style="border-left:4px solid var(--org)"><div class="lbl" style="font-size:18px">How's ${first(d)} working out?</div><div class="row">${['Solid','So-so','Not working'].map((a,i)=>`<button class="pill ${t.feel===i?'on':''}" data-feel="${i}">${a}</button>`).join('')}</div><span class="mute sm">Private. ${first(d)} never sees this.</span></div>`:`<p class="mute" style="margin:0">Private check-in opens on day 7.</p>`}
   <div class="spacer"></div>
-  <button class="btn" data-keep ${t.day<14?'disabled':''}>${t.day<14?'Decide on day 14':'Lock in the team'}</button>
+  <button class="btn" data-keep ${day<14?'disabled':''}>${day<14?'Decide on day 14':'Lock in the team'}</button>
   <button class="btn ghost" data-part>Cut loose — part ways</button></div>`},
 
 jobs:()=>{
@@ -750,12 +750,11 @@ $('app').addEventListener('click',e=>{
   if('drive' in ds){S.driving=!S.driving;save();return draw()}
   if('chatlist' in ds){S.with=null;save();return draw()}
   if(ds.quick)return sendMsg(ds.quick);
-  if(ds.trial){S.trial={with:ds.trial,day:1,feel:null,done:null};S.tab='trial';toast('Shakedown Run started');return go('app')}
-  if('day' in ds){S.trial.day=Math.min(14,S.trial.day+1);save();return draw()}
-  if(ds.feel){S.trial.feel=+ds.feel;save();return draw()}
-  if('keep' in ds){S.trial.done='keep';save();return draw()}
-  if('part' in ds){S.passed.push(S.trial.with);S.trial.done='part';save();return draw()}
-  if('endtrial' in ds){S.trial=null;save();return draw()}
+  if(ds.trial)return startTrial(ds.trial);
+  if(ds.feel){S.trial.feel=+ds.feel;save();trialSave({feel_a:+ds.feel+1});return draw()}
+  if('keep' in ds){S.trial.done='keep';save();trialSave({status:'kept'});return draw()}
+  if('part' in ds){if(!confirm('Part ways? They drop off your matches.'))return;const id=S.trial.with;if(!S.passed.includes(id))S.passed.push(id);cPass(id);S.trial.done='part';save();trialSave({status:'parted'});return draw()}
+  if('endtrial' in ds){const t=S.trial;S.trial=null;save();if(ME&&t&&t.id)sb.from('trials').delete().eq('id',t.id).then(()=>{});return draw()}
   if('wipe' in ds){S=fresh();save();return go('welcome')}
 });
 $('app').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&'drive' in e.target.dataset){e.preventDefault();e.target.click()}});
@@ -798,7 +797,7 @@ async function afterLogin(uid,nav){
     S.ver.cdl=p.cdl_status==='approved'?1:p.cdl_status==='pending'?'rev':0;S.cdlRej=p.cdl_status==='rejected';S.admin=!!p.is_admin;
     save()}
   if(nav){S.tab='matches';go(p&&p.name?'app':'setup')}else{if(CVIEWS.includes(S.v))S.v='app';draw()}
-  JL.loaded=0;loadDrivers();loadPasses();loadChats();listen();
+  JL.loaded=0;loadDrivers();loadPasses();loadChats();listen();loadTrial();
 }
 async function pushProfile(){
   if(!ME)return;const a={me:S.me};if(S.cdl)a.cdl={cls:S.cdl.cls,end:S.cdl.end,st:S.cdl.st,name:S.cdl.name,last4:S.cdl.last4};
@@ -949,6 +948,27 @@ async function delAcct(){
   if(error)return toast("Couldn't delete your account. Check your signal and try again.");
   await logOut();toast('Your account was deleted');
 }
+/* ---------- Shakedown Run (private, saved to your account) ---------- */
+const tDay=t=>{const st=new Date(t.start||Date.now());st.setHours(0,0,0,0);const now=new Date();now.setHours(0,0,0,0);return Math.max(1,Math.min(14,Math.round((now-st)/86400000)+1))};
+async function startTrial(id){
+  if(S.trial&&!S.trial.done&&S.trial.with!==id&&!confirm('End your current Shakedown Run and start a new one?'))return;
+  if(S.trial&&S.trial.with===id&&!S.trial.done){S.tab='trial';return go('app')}
+  const old=S.trial;S.trial={with:id,start:new Date().toISOString(),feel:null,done:null};S.tab='trial';save();go('app');
+  if(!ME||!sb)return toast('Shakedown Run started');
+  if(old&&old.id)await sb.from('trials').delete().eq('id',old.id);
+  const {data,error}=await sb.from('trials').insert({user_a:ME,user_b:id}).select('id,started_at').single();
+  if(error||!data)return toast("Started, but it didn't save to your account. Check your signal.");
+  if(S.trial&&S.trial.with===id){S.trial.id=data.id;S.trial.start=data.started_at;save()}
+  toast('Shakedown Run started')}
+function trialSave(ch){const t=S.trial;if(ME&&sb&&t&&t.id)sb.from('trials').update(ch).eq('id',t.id).then(({error})=>{if(error)toast("Didn't save. Check your signal.")})}
+async function loadTrial(){
+  if(!ME)return;
+  const {data,error}=await sb.from('trials').select('id,user_b,started_at,feel_a,status').eq('user_a',ME).order('started_at',{ascending:false}).limit(1);
+  if(error)return;const r=(data||[])[0];
+  if(!r){if(S.trial&&S.trial.id){S.trial=null;save()}if(S.trial&&!S.trial.id&&who(S.trial.with)&&who(S.trial.with).real){const t=S.trial;const {data:n}=await sb.from('trials').insert({user_a:ME,user_b:t.with,started_at:t.start||new Date().toISOString()}).select('id').single();if(n){t.id=n.id;save()}}return}
+  if(!who(r.user_b)){const {data:p}=await sb.from('profiles').select('id,role,name,city,cdl_status,answers').eq('id',r.user_b).maybeSingle();if(p)addPerson(p);else return}
+  S.trial={id:r.id,with:r.user_b,start:r.started_at,feel:r.feel_a?r.feel_a-1:null,done:r.status==='kept'?'keep':r.status==='parted'?'part':null};save();
+  if(S.v==='app'&&S.tab==='trial')draw()}
 /* ---------- Carriers: company, jobs, applicants ---------- */
 function coAnswers(){const c=S.co;return {co:{freight:A(c.freight),hm:c.hm,trucks:c.trucks,pets:c.pets,haz:c.haz,minYrs:c.minYrs,dot:(c.dot||'').replace(/\D/g,''),mc:(c.mc||'').replace(/\D/g,'')}}}
 async function saveCo(extra){

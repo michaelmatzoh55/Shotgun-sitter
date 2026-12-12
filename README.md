@@ -16,6 +16,8 @@ Team jobs are real: drivers only see jobs from carriers the owner has checked, a
 
 Support email: shotgunsitterapp@gmail.com (also the sender for sign-up emails, through Brevo).
 
+Shakedown Run is real: it counts actual days from the start date and saves to your account (private: your partner never sees it).
+
 Shown as "Coming soon" (not faked): selfie check, driving record check.
 Sample drivers appear only when no real drivers exist, labeled "Example profile", and can't be messaged.
 Shakedown Run is a private on-device tracker.
