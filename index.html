@@ -156,6 +156,8 @@ const Q=[
   ['run','How hard you run',['Max miles','Steady','Easy']],
   ['smoke','Smoke / vape',['None','Smokes','Vapes','Outside only']],
   ['pets','Pets',['No pets','I have one','Pets OK']],
+  ['sleep','Your driving shift',['Days','Nights','Either']],
+  ['music','Music in the cab',['Loud is fine','Keep it low','Quiet cab']],
   ['gender','Partner',['Anyone','Male','Female']]
 ];
 const DRIVERS=[
@@ -166,7 +168,7 @@ const DRIVERS=[
   {id:'carl',name:'Carl B.',age:47,sex:1,home:'Waco, TX',mi:95,cdl:'CDL-A · 15 yrs',truck:1,hm:2,run:0,smoke:1,pets:0,stars:0,past:0,verified:0,clean:0,review:''},
   {id:'mo',name:'Mo A.',age:33,sex:1,home:'Oklahoma City, OK',mi:200,cdl:'CDL-A · 5 yrs · Doubles',truck:0,hm:0,run:0,smoke:2,pets:0,stars:4.7,past:2,verified:1,clean:1,review:'On time every shift.'}
 ];
-const fresh=()=>({v:'welcome',me:{name:'',city:'',truck:0,home:0,run:0,smoke:0,pets:0,gender:0},ver:{cdl:0,selfie:0,record:0},passed:[],with:null,chats:{},driving:false,trial:null,tab:'matches',role:null,co:{name:'',city:'',freight:[0],hm:0,trucks:2,pets:0,haz:0,minYrs:0,dot:'',mc:'',auth:false},cver:0,cRej:false,ctab:'jobs',real:[]});
+const fresh=()=>({v:'welcome',me:{name:'',city:'',truck:0,home:0,run:0,smoke:0,pets:0,sleep:2,music:1,gender:0},ver:{cdl:0,selfie:0,record:0},passed:[],with:null,chats:{},driving:false,trial:null,tab:'matches',role:null,co:{name:'',city:'',freight:[0],hm:0,trucks:2,pets:0,haz:0,minYrs:0,dot:'',mc:'',auth:false},cver:0,cRej:false,ctab:'jobs',real:[]});
 let S;
 try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem('ss-app3'))||{})}catch(e){S=fresh()}
 const save=()=>{try{localStorage.setItem('ss-app3',JSON.stringify(S))}catch(e){}};
@@ -192,6 +194,7 @@ async function askPush(force){const P=PLUG('PushNotifications');if(!P||!ME)retur
 function pushGo(){const g=PUSHGO;if(!g||!ME)return;PUSHGO=null;
   if(g.kind==='msg'&&g.from){if(who(g.from))return openMsg(g.from);if(S.role==='carrier'){S.ctab='chat';go('capp')}else{S.tab='chat';go('app')}return}
   if(S.role==='carrier'){S.ctab=g.kind==='apply'?'apps':'jobs';return go('capp')}
+  if(g.kind==='trial'){S.tab='trial';TR.busy=0;loadTrial();return go('app')}
   S.tab='jobs';JL.loaded=0;go('app')}
 const alertRow=()=>!NATIVE||!ME?'':PUSHST==='granted'?`<p class="mute sm" style="text-align:center;margin:0">Alerts are on for messages and applications.</p>`:`<button class="btn ghost" data-pushon>${PUSHST==='denied'?'Alerts are off: how to turn on':'Turn on alerts'}</button>`;
 if(NATIVE)document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(!a)return;const h=a.getAttribute('href')||'';if(/^[a-z]+:/i.test(h))return;e.preventDefault();window.open(SITE+'/'+h.replace(/^\.?\//,''),'_blank')},true);
@@ -216,10 +219,15 @@ function fit(d){
   say(smokeOk,smokeOk?'Smoke / vape: no problem':(d.smoke===1||d.smoke===2?`${habit[d.smoke]} in the cab — you don't`:`Doesn't want ${A(me.smoke).includes(1)?'smoke':'vaping'} in the cab`),25);
   const petOk=!(me.pets===0&&d.pets===1)&&!(d.pets===0&&me.pets===1);
   say(petOk,petOk?'Pets: no problem':(d.pets===1?'Rides with a dog — you said no pets':"No pets allowed — you have one"),20);
+  const sh=shiftOk(me.sleep,d.sleep);if(sh!==null)say(sh,sh?(me.sleep===2||d.sleep===2?'Shifts can work':'Shifts fit: one days, one nights'):`You both want ${me.sleep===0?'days':'nights'}, and someone has to take the other shift`,15);
+  const mu=musicOk(me.music,d.music);if(mu!==null)say(mu,mu?'Music in the cab: no problem':(d.music===0?'Likes the radio loud, you want quiet':'Wants a quiet cab, you like it loud'),10);
   if(!d.verified){s-=10;why.push([false,'Not verified yet'])}
   return {score:Math.max(5,s),why};
 }
-const A=x=>[].concat(x);const MULTI=['home','run','smoke'],CMULTI=['freight'];
+const A=x=>[].concat(x);
+const has=x=>typeof x==='number';
+const shiftOk=(a,b)=>!has(a)||!has(b)?null:!(a===b&&a!==2);
+const musicOk=(a,b)=>!has(a)||!has(b)?null:!((a===0&&b===2)||(a===2&&b===0));const MULTI=['home','run','smoke'],CMULTI=['freight'];
 const sOk=(a,b)=>{const M=A(a);return M.includes(b)||((b===0||b===3)&&M.every(x=>x===0||x===3))};
 const tog=(o,k,i)=>{const v=A(o[k]);o[k]=v.includes(i)?(v.length>1?v.filter(x=>x!==i):v):[...v,i].sort()};
 const STATES='AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
@@ -337,7 +345,7 @@ setup:()=>`<div class="pg">
   ${plate('Your deal-breakers','STEP 1 · 2 MINUTES')}
   <div class="row"><input id="nm" placeholder="First name" value="${esc(S.me.name)}" aria-label="First name"><input id="ct" placeholder="Home city" value="${esc(S.me.city)}" aria-label="Home city"></div>
   ${Q.map(([k,l,o])=>`<div style="display:flex;flex-direction:column;gap:7px"><span class="lbl">${l}${MULTI.includes(k)?' <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· pick all that fit</span>':''}</span><div class="row">${o.map((t,i)=>`<button class="pill ${A(S.me[k]).includes(i)?'on':''}" data-q="${k}" data-i="${i}">${t}</button>`).join('')}</div></div>`).join('')}
-  <button class="btn" data-next>Next: Get verified</button></div>`,
+  <button class="btn" data-next>${S.ver.cdl?'Save':'Next: Get verified'}</button></div>`,
 
 verify:()=>{const v=S.ver,c=v.cdl;
   const right=c===1?svg(P.check,30,'#4ade80',3):c==='rev'?'<span class="spin" aria-label="In review"></span>':`<button class="pill on" style="padding:0 16px" data-go="vcdl">Start</button>`;
@@ -403,6 +411,8 @@ matches:()=>{
   const {d,score,why}=list[0];
   return `<div class="pg">
   ${plate('Matches',anyReal?`${list.length} DRIVERS FIT`:'EXAMPLE PROFILES')}
+  ${(()=>{const n=incoming().length;return n?`<div class="card" style="border-left:4px solid var(--org);flex-direction:row;align-items:center;gap:10px"><div style="flex:1;font-weight:700">${n===1?esc(first(who(tOther(incoming()[0]))))+' invited you':'You have '+n+' invites'} to a Shakedown Run.</div><button class="pill on" style="padding:0 16px" data-tabgo="trial">View</button></div>`:''})()}
+  ${!has(S.me.sleep)||!has(S.me.music)?`<div class="card" style="border-left:4px solid var(--org);flex-direction:row;align-items:center;gap:10px"><div style="flex:1;font-weight:700">Two new questions: your driving shift and music in the cab. Answer them for better matches.</div><button class="pill on" style="padding:0 16px" data-go="setup">Answer</button></div>`:''}
   ${anyReal?'':`<div class="card" style="border-left:4px solid var(--org);font-weight:700">No drivers near you yet. These are examples so you can see how matching works. Real drivers show up here as they join.</div>`}
   <div class="card swipe" id="sw" data-id="${d.id}">
     <span class="stamp l">PASS</span><span class="stamp r">LOOK</span>
@@ -417,15 +427,15 @@ matches:()=>{
 
 profile:()=>{const d=drv(S.with);if(!d){S.v='app';S.tab='matches';return V.matches()}const me=S.me,{score}=fit(d);
   const L=(k,i)=>A(i).map(x=>Q.find(q=>q[0]===k)[2][x]).join(' / ');
-  const rows=[['Truck',L('truck',me.truck),d.truck?'Needs one':'Has one',me.truck!==d.truck],['Home',L('home',me.home),L('home',d.hm),A(me.home).includes(d.hm)],['Pace',L('run',me.run),L('run',d.run),A(me.run).includes(d.run)],['Smoke',L('smoke',me.smoke),L('smoke',d.smoke),sOk(me.smoke,d.smoke)],['Pets',L('pets',me.pets),['None','Has a dog','OK'][d.pets],!(me.pets===0&&d.pets===1)&&!(d.pets===0&&me.pets===1)]];
+  const rows=[['Truck',L('truck',me.truck),d.truck?'Needs one':'Has one',me.truck!==d.truck],['Home',L('home',me.home),L('home',d.hm),A(me.home).includes(d.hm)],['Pace',L('run',me.run),L('run',d.run),A(me.run).includes(d.run)],['Smoke',L('smoke',me.smoke),L('smoke',d.smoke),sOk(me.smoke,d.smoke)],['Pets',L('pets',me.pets),['None','Has a dog','OK'][d.pets],!(me.pets===0&&d.pets===1)&&!(d.pets===0&&me.pets===1)],...(has(me.sleep)&&has(d.sleep)?[['Shift',L('sleep',me.sleep),L('sleep',d.sleep),shiftOk(me.sleep,d.sleep)]]:[]),...(has(me.music)&&has(d.music)?[['Music',L('music',me.music),L('music',d.music),musicOk(me.music,d.music)]]:[])];
   return `<div class="pg">
   <button class="pill" style="align-self:flex-start;padding:0 16px;display:flex;align-items:center;gap:4px" data-back>${svg(P.back,20)}Matches</button>
   <div class="card"><div class="vs">${meAv(72)}<b>VS</b>${av(d,72)}</div>
   <div style="text-align:center;font:700 26px Oswald;text-transform:uppercase">You & ${first(d)} · <span style="color:var(--org)">${score}%</span></div>
   <div class="cmp"><div class="k"></div><div class="k" style="text-align:center">You</div><div class="k" style="text-align:center">${first(d)}</div>
   ${rows.map(r=>`<div class="k">${r[0]}</div><div class="${r[3]?'y':'n'}">${r[1]}</div><div class="${r[3]?'y':'n'}">${r[2]}</div>`).join('')}</div></div>
-  ${d.review?`<div class="card" style="border-left:4px solid var(--org)"><div style="color:var(--org);font-size:20px;letter-spacing:3px">${'★'.repeat(Math.round(d.stars))}</div><div style="font-size:19px;font-weight:700">"${d.review}"</div><span class="mute sm">Sample review from a past co-driver</span></div>`:`<div class="card"><span class="mute">${d.real?'New on Shotgun Sitter. No co-driver reviews yet.':'No co-driver reviews yet.'}</span></div>`}
-  ${d.real?`<div class="row"><button class="btn ghost" data-msg="${d.id}">Message</button><button class="btn" data-trial="${d.id}">Start shakedown</button></div>`:`<div class="card" style="border-left:4px solid var(--org);font-weight:700">This is an example profile, so you can't message it. Real drivers show up in Matches as they join.</div>`}
+  ${revCard(d)}
+  ${d.real?`<div class="row"><button class="btn ghost" data-msg="${d.id}">Message</button>${(()=>{const c=curTrial();return c&&tOther(c)===d.id?'<button class="btn" data-tabgo="trial">View Shakedown Run</button>':`<button class="btn" data-trial="${d.id}">Start shakedown</button>`})()}</div>`:`<div class="card" style="border-left:4px solid var(--org);font-weight:700">This is an example profile, so you can't message it. Real drivers show up in Matches as they join.</div>`}
   ${d.real?`<div class="row"><button class="btn ghost" data-block="${d.id}">Block</button><button class="btn ghost" data-report="${d.id}">Report</button></div>`:''}</div>`},
 
 chat:()=>{
@@ -443,25 +453,41 @@ chat:()=>{
   <form id="send" style="display:flex;gap:8px"><input id="txt" placeholder="Type a message" autocomplete="off" aria-label="Message"><button class="btn" style="width:auto;flex:none;padding:0 20px">Send</button></form>`}
   </div>`},
 
-trial:()=>{const t=S.trial;
-  if(!t)return `<div class="pg">${plate('Shakedown Run')}<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">Nothing on the road.</div><p class="mute">Open a match and hit Start shakedown.</p></div></div>`;
-  const d=who(t.with);if(!d){S.trial=null;save();return V.trial()}
-  const day=tDay(t);
-  if(t.done)return `<div class="pg">${plate(t.done==='keep'?'Team locked in':'Cut loose',`YOU + ${d.name.toUpperCase()}`)}<div class="card" style="align-items:center;text-align:center;gap:18px"><div class="vs">${meAv(84)}<b>+</b>${av(d,84)}</div>${t.done==='keep'?'<div class="locked">TEAM</div>':''}<p style="margin:0;font-size:19px;font-weight:700">${t.done==='keep'?`You and ${first(d)} are running together.`:'No harm done. You are back on the board today.'}</p></div><div class="spacer"></div><button class="btn" data-tabgo="${t.done==='keep'?'jobs':'matches'}">${t.done==='keep'?'Find a carrier for your team':'Back to matches'}</button><button class="btn ghost" data-endtrial>Clear</button></div>`;
-  const pos=i=>6+i*(88/13);
+trial:()=>{
+  if(!ME)return `<div class="pg">${plate('Shakedown Run')}${note('Log in to start a Shakedown Run with a driver you matched with.')}<button class="btn" data-driver>Log in</button></div>`;
+  if(!TR.busy&&Date.now()-(TR.at||0)>30000)setTimeout(loadTrial,0);
+  if(!TR.loaded)return `<div class="pg">${plate('Shakedown Run')}${spinCard('Loading…')}</div>`;
+  const inc=incoming(),cur=curTrial(),rv=toReview();
+  const how=`<div class="card"><div class="lbl">How a Shakedown Run works</div><div class="mute" style="display:flex;flex-direction:column;gap:6px"><span>1. Invite a driver from their profile.</span><span>2. Once they accept, you both see the same 14-day run.</span><span>3. Run some loads together. When it works, you each tap Lock in.</span><span>4. Once you both lock in, you're a ready team and checked carriers can invite you to jobs.</span><span>Either of you can part ways at any time.</span></div></div>`;
+  const incCards=inc.map(t=>{const d=who(tOther(t));return `<div class="card" style="border-left:4px solid var(--org)"><div style="display:flex;gap:12px;align-items:center">${av(d,48)}<div style="flex:1;font-size:19px;font-weight:700">${esc(first(d))} invited you to a Shakedown Run</div></div><span class="mute sm">You both see the same 14-day run. Accepting cancels any other invites.</span>${drv(d.id)?`<button class="pill" style="align-self:flex-start;padding:0 14px" data-open="${d.id}">View ${esc(first(d))}</button>`:''}<div class="row"><button class="btn ghost" data-tans="0" data-tid="${t.id}">No thanks</button><button class="btn" data-tans="1" data-tid="${t.id}">Accept</button></div></div>`}).join('');
+  const rvCards=rv.map(t=>{const d=who(tOther(t)),f=TRF[t.id]||{};return `<div class="card"><div class="lbl" style="font-size:18px">How was running with ${esc(first(d))}?</div>
+   <div class="row" role="group" aria-label="Stars">${[1,2,3,4,5].map(n=>`<button class="pill ${f.s===n?'on':''}" data-rstar="${n}" data-tid="${t.id}" aria-label="${n} star${n>1?'s':''}">${n} ★</button>`).join('')}</div>
+   <textarea data-rw="${t.id}" rows="2" maxlength="200" style="font:inherit;padding:12px;border-radius:12px" placeholder="A few words (optional)">${esc(f.w||'')}</textarea>
+   <span class="mute sm">Other drivers and checked carriers see your stars and words on ${esc(first(d))}'s profile.</span>
+   <button class="btn" data-rsend="${t.id}" ${!f.s||f.busy?'disabled':''}>${f.busy?'Sending…':'Send review'}</button></div>`}).join('');
+  const refresh=`<button class="btn ghost" data-trefresh>Refresh</button>`;
+  if(!cur)return `<div class="pg">${plate('Shakedown Run')}${incCards}${rvCards}${inc.length?'':`<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">Nothing on the road.</div><p class="mute">Open a match and tap Start shakedown.</p></div>`}${how}<button class="btn" data-tabgo="matches">Find a co-driver</button>${refresh}</div>`;
+  const d=who(tOther(cur)),nm=esc(first(d));
+  if(cur.status==='invited')return `<div class="pg">${plate('Invite sent',`SHAKEDOWN RUN · ${esc(d.name.toUpperCase())}`)}${incCards}${rvCards}<div class="card" style="align-items:center;text-align:center;gap:14px"><div class="vs">${meAv(72)}<b>+</b>${av(d,72)}</div><p style="margin:0;font-size:19px;font-weight:700">Waiting for ${nm} to accept.</p><span class="mute sm">The 14 days start when ${nm} accepts.</span></div>${how}<button class="btn ghost" data-tpart="${cur.id}">Cancel invite</button>${refresh}</div>`;
+  if(cur.status==='team')return `<div class="pg">${plate('Ready team',`YOU + ${esc(d.name.toUpperCase())}`)}${rvCards}<div class="card" style="align-items:center;text-align:center;gap:14px"><div class="vs">${meAv(84)}<b>+</b>${av(d,84)}</div><div class="locked">TEAM</div><p style="margin:0;font-size:19px;font-weight:700">You and ${nm} are a ready team.</p></div>
+   <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-weight:700">Show our team to carriers</div><span class="mute sm">${cur.listed?'Checked carriers can see you and invite you to jobs.':'Hidden. Carriers can\'t see your team.'}</span></div><button class="pill ${cur.listed?'on':''}" style="padding:0 16px;flex:none" data-tlist="${cur.id}">${cur.listed?'On':'Off'}</button></div></div>
+   <div class="spacer"></div><button class="btn" data-tabgo="jobs">Find a carrier for your team</button><button class="btn ghost" data-tpart="${cur.id}">Part ways</button></div>`;
+  const day=tDay(cur),pos=i=>6+i*(88/13),mine=cur.user_a===ME?cur.lock_a:cur.lock_b,theirs=cur.user_a===ME?cur.lock_b:cur.lock_a;
+  const lk=(b,who_)=>`<div style="display:flex;justify-content:space-between;gap:8px"><span class="mute">${who_}</span>${b?`<span class="ok">${svg(P.check,16,'#4ade80',3)} Locked in</span>`:'<b>Not yet</b>'}</div>`;
   return `<div class="pg">
   ${plate(`Day ${day} of 14`,`SHAKEDOWN RUN · ${esc(d.name.toUpperCase())}`)}
-  <p class="mute sm" style="margin:0">Your private tracker. Only you see it. Started ${new Date(t.start).toLocaleDateString(undefined,{month:'short',day:'numeric'})}, and the day goes up on its own.</p>
+  ${incCards}${rvCards}
+  <p class="mute sm" style="margin:0">You and ${nm} both see this. Started ${new Date(cur.accepted_at).toLocaleDateString(undefined,{month:'short',day:'numeric'})}. Run some loads together, then decide.</p>
   <div class="road" role="img" aria-label="Day ${day} of 14">
    ${Array.from({length:14},(_,i)=>`<div class="mk ${i<day?'':'off'}" style="left:${pos(i)}%">${i+1}</div>`).join('')}
    <div class="ln"></div><div class="done" style="width:${pos(day-1)}%"></div>
    <div class="trk" style="left:${pos(day-1)}%">${svg(P.truck,52,'#ff6a13',1.8)}</div></div>
   <div class="row" style="align-items:center">${meAv(48)}<div style="flex:4;font:600 17px Oswald;letter-spacing:1px;text-transform:uppercase;text-align:center">You + ${esc(d.name)}</div>${av(d,48)}</div>
-  ${day>=7?`<div class="card" style="border-left:4px solid var(--org)"><div class="lbl" style="font-size:18px">How's ${first(d)} working out?</div><div class="row">${['Solid','So-so','Not working'].map((a,i)=>`<button class="pill ${t.feel===i?'on':''}" data-feel="${i}">${a}</button>`).join('')}</div><span class="mute sm">Private. ${first(d)} never sees this.</span></div>`:`<p class="mute" style="margin:0">Private check-in opens on day 7.</p>`}
+  <div class="card">${lk(mine,'You')}${lk(theirs,nm)}<span class="mute sm">When you both lock in, you become a ready team that checked carriers can invite to jobs.</span></div>
   <div class="spacer"></div>
-  <button class="btn" data-keep ${day<14?'disabled':''}>${day<14?'Decide on day 14':'Lock in the team'}</button>
-  <button class="btn ghost" data-part>Cut loose — part ways</button></div>`},
-
+  <button class="btn" data-tlock="${cur.id}" ${mine?'disabled':''}>${mine?`Waiting on ${nm} to lock in`:'Lock in as a team'}</button>
+  <button class="btn ghost" data-msg="${d.id}">Message ${nm}</button>
+  <button class="btn ghost" data-tpart="${cur.id}">Part ways</button></div>`},
 jobs:()=>{
   if(!ME)return `<div class="pg">${plate('Team jobs')}${note('Log in to see team jobs from checked carriers.')}<button class="btn" data-driver>Log in</button></div>`;
   if(!JL.loaded&&!JL.busy)setTimeout(loadJobs,0);
@@ -470,6 +496,7 @@ jobs:()=>{
   ${plate('Team jobs',JB.length?`${JB.length} OPEN · CHECKED CARRIERS`:'CHECKED CARRIERS ONLY')}
   ${JL.busy&&!JL.loaded?spinCard('Loading jobs…'):''}
   ${JL.err?`<div class="err">${esc(JL.err)}</div>`:''}
+  ${(()=>{const t=myTeam();if(!t)return '';const o=who(tOther(t));return INV.filter(v=>v.trial_id===t.id&&!MYAPPS[v.job_id]).map(v=>{const j=JB.find(x=>x.id===v.job_id);if(!j)return '';const i=j.info||{},c=PEOPLE[j.carrier_id];return `<div class="card" style="border-left:4px solid var(--org)"><div style="font-size:19px;font-weight:700">${esc(c.name)} invited your team to apply</div>${route(i.a||j.title,i.b||'')}<span class="mute sm">You and ${esc(first(o))} would apply together.</span><div class="row"><button class="btn ghost" data-invdel="${v.id}">Dismiss</button><button class="btn" data-invapply="${j.id}" ${JA.busy?'disabled':''}>Apply as a team</button></div></div>`}).join('')})()}
   ${JL.loaded&&!JB.length?'<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">No team jobs yet.</div><p class="mute">Carriers post team jobs here once we have checked their company. Check back soon.</p></div>':''}
   ${JB.map(j=>{const i=j.info||{},c=PEOPLE[j.carrier_id],ap=MYAPPS[j.id],why=jobFit(i);
    return `<div class="card">
@@ -480,7 +507,7 @@ jobs:()=>{
    <div class="why">${why.map(([g,t])=>`<div style="--c:${g?'#4ade80':'#f05252'}"><span class="${g?'':'bad'}">${t}</span></div>`).join('')}</div>
    ${ap?`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${statTag(ap.status)}${ap.driver_b?`<span class="mute sm">Team application${ap.driver_a===ME?'':' — your co-driver added you'}</span>`:''}</div>
      <div class="row"><button class="btn ghost" data-msg="${j.carrier_id}">Message carrier</button>${ap.status==='hired'?'':`<button class="btn ghost" data-withdraw="${ap.id}" data-job="${j.id}">Withdraw</button>`}</div>`:
-    JA.job===j.id?`<div class="fl"><span class="lbl">Apply with</span><div class="row" style="flex-wrap:wrap"><button class="pill ${!JA.with?'on':''}" data-jwith="">Just me</button>${pts.map(id=>`<button class="pill ${JA.with===id?'on':''}" data-jwith="${id}">Me + ${esc(first(drv(id)))}</button>`).join('')}</div>${pts.length?'':'<span class="mute sm">Message a driver in Matches to apply as a team.</span>'}</div>
+    JA.job===j.id?`<div class="fl"><span class="lbl">Apply with</span><div class="row" style="flex-wrap:wrap"><button class="pill ${!JA.with?'on':''}" data-jwith="">Just me</button>${pts.map(id=>`<button class="pill ${JA.with===id?'on':''}" data-jwith="${id}">Me + ${esc(first(who(id)))}</button>`).join('')}</div>${pts.length?'':'<span class="mute sm">Message a driver in Matches to apply as a team.</span>'}</div>
      <div class="row"><button class="btn ghost" data-japply="">Cancel</button><button class="btn" data-jsend="${j.id}" ${JA.busy?'disabled':''}>${JA.busy?'Sending…':'Send application'}</button></div>`:
     `<div class="row"><button class="btn ghost" data-msg="${j.carrier_id}">Message</button><button class="btn" data-japply="${j.id}">Apply</button></div>`}</div>`}).join('')}
   <button class="btn ghost" data-jreload>Refresh</button></div>`},
@@ -490,7 +517,7 @@ me:()=>`<div class="pg">
   ${S.ver.cdl===1?`<span class="tag g">${svg(P.check,14,'#4ade80',3)}CDL checked</span>`:S.ver.cdl==='rev'?'<span class="tag y">CDL in review</span>':'<span class="tag y">CDL not checked yet</span>'}</div>
   ${S.cdl&&S.ver.cdl===1?`<div class="card" style="flex-direction:row;justify-content:space-between"><span class="mute">CDL</span><b>Class ${S.cdl.cls}${S.cdl.end.length?' · '+S.cdl.end.join(''):''} · ${S.cdl.st}</b></div>`:''}<div class="card">${Q.map(([k,l,o])=>`<div style="display:flex;justify-content:space-between;gap:8px"><span class="mute">${l}</span><b>${A(S.me[k]).map(i=>o[i]).join(' / ')}</b></div>`).join('')}</div>
   <div class="row"><button class="btn ghost" data-go="setup">Edit</button><button class="btn ghost" data-go="verify">Verify</button></div>
-  <button class="btn ghost" data-tabgo="trial">Shakedown Run</button>
+  <button class="btn ghost" data-tabgo="trial">${(()=>{const n=incoming().length,t=curTrial();return n?`Shakedown Run · ${n} invite${n>1?'s':''}`:t&&t.status==='team'?'My team':t&&t.status==='active'?`Shakedown Run · day ${tDay(t)}`:'Shakedown Run'})()}</button>
   ${S.admin?`<button class="btn" data-go="admin">Owner: review CDLs &amp; reports</button>`:''}
   ${alertRow()}
   ${ME?`<button class="btn ghost" data-go="contact">Contact us</button>`:''}
@@ -578,7 +605,7 @@ const CQ=[
   ['minYrs','Min. experience',['Any','2+ yrs','5+ yrs']]
 ];
 const MINY=[0,2,5];
-const CTABS=['jobs','apps','chat','co'];if(!CTABS.includes(S.ctab))S.ctab='jobs';
+const CTABS=['jobs','apps','teams','chat','co'];if(!CTABS.includes(S.ctab))S.ctab='jobs';
 const CVIEWS=['capp','csetup','cverify','cpost'];
 const PEOPLE={};let JB=[],MYAPPS={},JL={},JA={},CJ=[],CA=[],CL={};
 const who=id=>drv(id)||PEOPLE[id];
@@ -588,6 +615,7 @@ const pills=(src,key,attr,o)=>`<div class="row">${o.map((t,i)=>`<button class="p
 const spinCard=t=>`<div class="card" style="flex-direction:row;align-items:center"><span class="spin"></span><b>${t}</b></div>`;
 const note=(t,c='var(--org)')=>`<div class="card" style="border-left:4px solid ${c};font-weight:700">${t}</div>`;
 const ASTAT={sent:'Applied',viewed:'Seen by carrier',interview:'Interview',hired:'Hired',declined:'Not picked'};
+const dcard=id=>{const p=PEOPLE[id];if(!p)return '';const x=dInfo(p);return `<div style="display:flex;gap:12px;align-items:center">${av(p,48)}<div style="flex:1"><div style="font-weight:700">${esc(p.name)}</div><div class="mute sm">${esc(p.home||'Home city not set')} · ${esc(x.cdl)}</div><div class="mute sm">${x.prefs.map(esc).join(' · ')}</div>${RVW[id]!==undefined?revLine(id):''}</div>${p.verified?'<span class="tag g" style="margin:0">CDL checked</span>':'<span class="tag" style="margin:0">CDL not checked</span>'}</div>`};
 const statTag=s=>`<span class="tag ${s==='hired'?'g':s==='declined'?'':'y'}">${ASTAT[s]||s}</span>`;
 const jobTags=i=>`<div><span class="tag">${CQ[0][2][i.freight]||'Freight'}</span>${i.pay?`<span class="tag g">$${esc(i.pay)}/mi team</span>`:''}<span class="tag">Home ${(HM[i.hm]||'').toLowerCase()}</span><span class="tag">${CQ[2][2][i.trucks]==='We supply'?'Truck supplied':CQ[2][2][i.trucks]==='Owner-ops'?'Owner-ops only':'Company truck or own'}</span>${i.haz?'<span class="tag">Hazmat (H)</span>':''}${i.pets?'<span class="tag">Pets OK</span>':'<span class="tag">No pets</span>'}${MINY[i.minYrs]?`<span class="tag">${MINY[i.minYrs]}+ yrs</span>`:''}</div>`;
 const route=(a,b)=>`<div class="route">${esc(a)}<span class="ln"></span>${svg(P.truck,22,'#ff6a13')}<span class="ln"></span>${esc(b)}</div>`;
@@ -605,8 +633,8 @@ function jobFit(i){const why=[],me=S.me,end=S.cdl?A(S.cdl.end):[];
   if(me.pets===1)why.push([!!i.pets,i.pets?'Pets OK':'No pets allowed — you have one']);
   if(i.haz){const h=end.includes('H')||end.includes('X');why.push([h,h?'You have hazmat':'Needs hazmat (H) on your CDL'])}
   return why}
-const partners=()=>{const ids=Object.keys(S.chats).filter(id=>{const d=drv(id);return d&&d.real});if(S.trial&&S.trial.with&&!ids.includes(S.trial.with)){const d=drv(S.trial.with);if(d&&d.real)ids.unshift(S.trial.with)}return ids};
-const ctabs=()=>{const n=Object.keys(S.chats).filter(id=>who(id)).length;return `<nav class="tabs" aria-label="Carrier">${[['jobs','jobs','MY JOBS'],['apps','matches','APPLICANTS'],['chat','chat','CB CHAT'],['co','truck','MY CO']].map(([t,ic,l])=>`<button class="tab ${S.ctab===t&&S.v==='capp'?'on':''}" data-ctab="${t}">${svg(P[ic])}${l}${t==='chat'&&n?`<em>${n}</em>`:''}</button>`).join('')}</nav>`};
+const partners=()=>{const ids=Object.keys(S.chats).filter(id=>{const d=who(id);return d&&d.real&&d.role!=='carrier'});const t=myTeam()||curTrial();if(t&&t.status!=='invited'){const o=tOther(t);const k=ids.indexOf(o);if(k>=0)ids.splice(k,1);if(who(o))ids.unshift(o)}return ids};
+const ctabs=()=>{const n=Object.keys(S.chats).filter(id=>who(id)).length;return `<nav class="tabs" aria-label="Carrier">${[['jobs','jobs','JOBS'],['apps','matches','APPLIED'],['teams','star','TEAMS'],['chat','chat','CB CHAT'],['co','truck','MY CO']].map(([t,ic,l])=>`<button class="tab ${S.ctab===t&&S.v==='capp'?'on':''}" data-ctab="${t}">${svg(P[ic])}${l}${t==='chat'&&n?`<em>${n}</em>`:''}</button>`).join('')}</nav>`};
 const CD={};let CP={};
 const goPost=()=>{const c=S.co;CP={a:'',b:'',pay:'',freight:A(c.freight)[0]||0,hm:c.hm,trucks:c.trucks,pets:c.pets,haz:c.haz,minYrs:c.minYrs,d:''};go('cpost')};
 function csErr(){const e={};if((S.co.name||'').trim().length<2)e.name='Enter your company name';if(!(S.co.city||'').trim())e.city='Enter your home terminal city';return e}
@@ -675,7 +703,7 @@ cpost:()=>{const e=CP.tried?cpErr():{};return `<div class="pg">
 
 capps:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);else if(CL.loaded)setTimeout(markViewed,0);
   const jobOf=id=>CJ.find(j=>j.id===id),list=CA.filter(a=>PEOPLE[a.driver_a]&&jobOf(a.job_id));
-  const dcard=id=>{const p=PEOPLE[id];if(!p)return '';const x=dInfo(p);return `<div style="display:flex;gap:12px;align-items:center">${av(p,48)}<div style="flex:1"><div style="font-weight:700">${esc(p.name)}</div><div class="mute sm">${esc(p.home||'Home city not set')} · ${esc(x.cdl)}</div><div class="mute sm">${x.prefs.map(esc).join(' · ')}</div></div>${p.verified?'<span class="tag g" style="margin:0">CDL checked</span>':'<span class="tag" style="margin:0">CDL not checked</span>'}</div>`};
+  if(ME&&S.cver===1&&!RT.loaded&&!RT.busy)setTimeout(loadTeams,0);
   return `<div class="pg">
   ${plate('Applicants',`${list.length} APPLIED`)}
   ${CL.err?`<div class="err">${esc(CL.err)}</div>`:''}
@@ -684,11 +712,28 @@ capps:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);else if(CL.load
    return `<div class="card">
    <div class="mute sm">For ${esc(i.a||j.title)}${i.b?' → '+esc(i.b):''}</div>
    ${dcard(a.driver_a)}${a.driver_b?dcard(a.driver_b):''}
-   <div>${a.driver_b?'<span class="tag y">Applied as a team</span>':'<span class="tag">Solo — needs a co-driver</span>'}${statTag(a.status)}</div>
+   <div>${a.driver_b?(isTeam(a.driver_a,a.driver_b)?`<span class="tag g">${svg(P.check,14,'#4ade80',3)}Ready team</span>`:'<span class="tag y">Applied as a team</span>'):'<span class="tag">Solo — needs a co-driver</span>'}${statTag(a.status)}</div>
    <div class="row"><button class="btn ghost" data-msg="${a.driver_a}">Message${a.driver_b?' '+esc(first(PEOPLE[a.driver_a])):''}</button>${a.driver_b&&PEOPLE[a.driver_b]?`<button class="btn ghost" data-msg="${a.driver_b}">Message ${esc(first(PEOPLE[a.driver_b]))}</button>`:''}</div>
-   ${fin?`<button class="btn ghost" data-astat="viewed" data-id="${a.id}">Undo</button>`:`<div class="row"><button class="btn ghost" data-astat="declined" data-id="${a.id}" style="color:var(--bad)">Decline</button><button class="btn ghost" data-astat="interview" data-id="${a.id}" ${a.status==='interview'?'disabled':''}>Interview</button><button class="btn" data-astat="hired" data-id="${a.id}">Hire</button></div>`}</div>`}).join(''):
+   ${fin?`<button class="btn ghost" data-astat="viewed" data-id="${a.id}">Undo</button>`:`<div class="row"><button class="btn ghost" data-astat="declined" data-id="${a.id}" style="color:var(--bad)">Decline</button><button class="btn ghost" data-astat="interview" data-id="${a.id}" ${a.status==='interview'?'disabled':''}>Interview</button><button class="btn" data-astat="hired" data-id="${a.id}">${a.driver_b?'Hire both':'Hire'}</button></div>`}</div>`}).join(''):
   (CL.loaded?'<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">No applicants yet.</div><p class="mute">Drivers apply from their Team jobs board. They show up here.</p></div>':'')}
   <button class="btn ghost" data-creload>Refresh</button></div>`},
+
+cteams:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);
+  if(S.cver!==1)return `<div class="pg">${plate('Ready teams')}${note('Ready teams show here once we have checked your company. These are pairs of drivers who finished a Shakedown Run and both locked in.')}</div>`;
+  if(ME&&!RT.loaded&&!RT.busy)setTimeout(loadTeams,0);
+  const jobs=CJ.filter(j=>j.active);
+  return `<div class="pg">
+  ${plate('Ready teams',`${RT.rows.length} AVAILABLE`)}
+  <p class="mute sm" style="margin:0">Two drivers who ran a Shakedown Run together and both locked in. Invite them to a job, and they can apply as a team in one tap.</p>
+  ${RT.err?`<div class="err">${esc(RT.err)}</div>`:''}
+  ${RT.busy&&!RT.loaded?spinCard('Loading teams…'):''}
+  ${RT.rows.length?RT.rows.map(r=>`<div class="card">
+   <div><span class="tag g">${svg(P.check,14,'#4ade80',3)}Ready team</span><span class="mute sm">Since ${new Date(r.since).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span></div>
+   ${dcard(r.a)}${dcard(r.b)}
+   <div class="row"><button class="btn ghost" data-msg="${r.a}">Message ${esc(first(PEOPLE[r.a]))}</button><button class="btn ghost" data-msg="${r.b}">Message ${esc(first(PEOPLE[r.b]))}</button></div>
+   ${jobs.length?`<div class="fl"><span class="lbl">Invite to a job</span><div class="row" style="flex-wrap:wrap">${jobs.map(j=>{const i=j.info||{},on=RT.inv[j.id+':'+r.trial_id];return `<button class="pill ${on?'on':''}" style="padding:0 14px" data-tinv="${j.id}" data-tid="${r.trial_id}" ${on?'disabled':''}>${on?'Invited: ':''}${esc(i.a||j.title)}${i.b?' → '+esc(i.b):''}</button>`}).join('')}</div></div>`:'<span class="mute sm">Post a job to invite teams to it.</span>'}
+  </div>`).join(''):(RT.loaded?'<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">No ready teams yet.</div><p class="mute">Teams show here once two drivers finish a Shakedown Run and both lock in.</p></div>':'')}
+  <button class="btn ghost" data-treload>Refresh</button></div>`},
 
 cchat:()=>V.chat(),
 
@@ -759,12 +804,12 @@ $('app').addEventListener('click',e=>{
   if(ds.astat)return setAppStatus(ds.id,ds.astat);
   if('creload' in ds){CL.loaded=0;return draw()}
   if('jreload' in ds){JL.loaded=0;return draw()}
-  if('japply' in ds){JA=ds.japply?{job:ds.japply}:{};return draw()}
+  if('japply' in ds){const t=myTeam();JA=ds.japply?{job:ds.japply,with:t?tOther(t):null}:{};return draw()}
   if('jwith' in ds){JA.with=ds.jwith||null;return draw()}
   if(ds.jsend)return applyJob(ds.jsend);
   if(ds.withdraw)return withdrawApp(ds.withdraw,ds.job);
   if(ds.q){MULTI.includes(ds.q)?tog(S.me,ds.q,+ds.i):S.me[ds.q]=+ds.i;S.me.name=$('nm').value;S.me.city=$('ct').value;save();return draw()}
-  if('next' in ds){S.me.name=$('nm').value.trim();S.me.city=$('ct').value.trim();pushProfile();return go('verify')}
+  if('next' in ds){S.me.name=$('nm').value.trim();S.me.city=$('ct').value.trim();pushProfile();if(S.ver.cdl){toast('Saved');S.tab='matches';return go('app')}return go('verify')}
   if(ds.cls){D.cls=ds.cls;return draw()}
   if(ds.end){D.end=D.end.includes(ds.end)?D.end.filter(x=>x!==ds.end):[...D.end,ds.end];return draw()}
   if('subcdl' in ds){D.tried=1;const e=cdlErr();if(Object.keys(e).length){draw();const f=document.querySelector('.err');if(f)f.scrollIntoView({block:'center'});return}
@@ -782,14 +827,21 @@ $('app').addEventListener('click',e=>{
   if('chatlist' in ds){S.with=null;save();return draw()}
   if(ds.quick)return sendMsg(ds.quick);
   if(ds.trial)return startTrial(ds.trial);
-  if(ds.feel){S.trial.feel=+ds.feel;save();trialSave({feel_a:+ds.feel+1});return draw()}
-  if('keep' in ds){S.trial.done='keep';save();trialSave({status:'kept'});return draw()}
-  if('part' in ds){if(!confirm('Part ways? They drop off your matches.'))return;const id=S.trial.with;if(!S.passed.includes(id))S.passed.push(id);cPass(id);S.trial.done='part';save();trialSave({status:'parted'});return draw()}
-  if('endtrial' in ds){const t=S.trial;S.trial=null;save();if(ME&&t&&t.id)sb.from('trials').delete().eq('id',t.id).then(()=>{});return draw()}
+  if(ds.tans)return trialAnswer(ds.tid,ds.tans==='1');
+  if(ds.tlock)return trialLock(ds.tlock);
+  if(ds.tpart)return trialPart(ds.tpart);
+  if(ds.tlist)return trialListed(ds.tlist);
+  if('trefresh' in ds){TR.busy=0;return loadTrial()}
+  if(ds.rstar){(TRF[ds.tid]=TRF[ds.tid]||{}).s=+ds.rstar;return draw()}
+  if(ds.rsend)return sendReview(ds.rsend);
+  if(ds.tinv)return inviteTeam(ds.tinv,ds.tid);
+  if('treload' in ds){RT.loaded=0;CL.loaded=0;loadCarrier();return loadTeams()}
+  if(ds.invapply){const t=myTeam();if(!t)return;JA={job:ds.invapply,with:tOther(t)};return applyJob(ds.invapply)}
+  if(ds.invdel){const id=ds.invdel;INV=INV.filter(x=>x.id!==id);draw();sb.from('job_invites').delete().eq('id',id).then(()=>{});return}
   if('wipe' in ds){S=fresh();save();return go('welcome')}
 });
 $('app').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&'drive' in e.target.dataset){e.preventDefault();e.target.click()}});
-$('app').addEventListener('input',e=>{const t0=e.target;if(t0.dataset.a){AU[t0.dataset.a]=t0.value;return}if(t0.dataset.rp){RP[t0.dataset.rp]=t0.value;return}if(t0.dataset.ct){CT.t=t0.value;return}if(t0.dataset.c){S.co[t0.dataset.c]=t0.type==='checkbox'?t0.checked:t0.value;save();return}if(t0.dataset.p){CP[t0.dataset.p]=t0.value;return}const f=e.target.dataset.f;if(!f)return;D[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(D.tried&&S.v==='vcdl'){const er=cdlErr();document.querySelectorAll('[data-e]').forEach(el=>el.textContent=er[el.dataset.e]||'')}});
+$('app').addEventListener('input',e=>{const t0=e.target;if(t0.dataset.a){AU[t0.dataset.a]=t0.value;return}if(t0.dataset.rp){RP[t0.dataset.rp]=t0.value;return}if(t0.dataset.ct){CT.t=t0.value;return}if(t0.dataset.c){S.co[t0.dataset.c]=t0.type==='checkbox'?t0.checked:t0.value;save();return}if(t0.dataset.p){CP[t0.dataset.p]=t0.value;return}if(t0.dataset.rw){(TRF[t0.dataset.rw]=TRF[t0.dataset.rw]||{}).w=t0.value;return}const f=e.target.dataset.f;if(!f)return;D[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(D.tried&&S.v==='vcdl'){const er=cdlErr();document.querySelectorAll('[data-e]').forEach(el=>el.textContent=er[el.dataset.e]||'')}});
 $('app').addEventListener('change',e=>{const t=e.target;if(t.dataset.c==='auth')return draw();if(t.dataset.f==='agree'){D.agree=t.checked;return draw()}if('agree' in t.dataset){AU.agree=t.checked;return draw()}if(t.dataset.img&&t.files&&t.files[0]){if(IMG[t.dataset.img])URL.revokeObjectURL(IMG[t.dataset.img]);IMG[t.dataset.img]=URL.createObjectURL(t.files[0]);FILES[t.dataset.img]=t.files[0];draw()}});
 $('app').addEventListener('submit',e=>{e.preventDefault();sendMsg($('txt').value)});
 /* ---------- Supabase: real accounts, profiles, matches, chat ---------- */
@@ -822,7 +874,7 @@ async function afterLogin(uid,nav){
     S.co=Object.assign({},S.co,a.co||{},{name:p.company||p.name||'',city:p.city||''});S.co.saved=!!(p.company||p.name);
     S.cver=p.carrier_status==='approved'?1:p.carrier_status==='pending'?'rev':0;S.cRej=p.carrier_status==='rejected';save();
     if(nav){S.ctab='jobs';go(S.co.saved?'capp':'csetup')}else{if(!CVIEWS.includes(S.v)&&!['contact','admin','report','welcome'].includes(S.v)){S.v='capp'}draw()}
-    CL.loaded=0;loadCarrier();loadChats();listen();pushInit();return}
+    CL.loaded=0;RT.loaded=0;loadCarrier();loadChats();listen();pushInit();return}
   if(p){const a=p.answers||{};
     if(p.name){S.me=Object.assign({},S.me,a.me||{},{name:p.name,city:p.city||''});if(a.cdl&&!S.cdl)S.cdl=a.cdl}
     S.ver.cdl=p.cdl_status==='approved'?1:p.cdl_status==='pending'?'rev':0;S.cdlRej=p.cdl_status==='rejected';S.admin=!!p.is_admin;
@@ -842,7 +894,7 @@ async function loadDrivers(){
   const real=data.map(p=>{const a=(p.answers&&p.answers.me)||{},c=(p.answers&&p.answers.cdl)||null;
     return {id:p.id,real:1,name:clean(p.name)||'Driver',age:'',sex:0,home:clean(p.city)||'Home city not set',mi:null,
       cdl:c?`CDL-${clean(c.cls)}${p.years_exp?' · '+p.years_exp+' yrs':''}${c.end&&c.end.length?' · '+A(c.end).map(clean).join(''):''}`:'CDL not added yet',
-      truck:f1(a.truck),hm:f1(a.home),run:f1(a.run),smoke:f1(a.smoke),pets:f1(a.pets),stars:0,past:0,verified:p.cdl_status==='approved'?1:0,clean:0,review:''}});
+      truck:f1(a.truck),hm:f1(a.home),run:f1(a.run),smoke:f1(a.smoke),pets:f1(a.pets),sleep:a.sleep==null?null:f1(a.sleep),music:a.music==null?null:f1(a.music),stars:0,past:0,verified:p.cdl_status==='approved'?1:0,clean:0,review:''}});
   for(let i=DRIVERS.length-1;i>=0;i--)if(DRIVERS[i].real)DRIVERS.splice(i,1);
   DRIVERS.unshift(...real);S.real=real;save();
   if(S.v==='app'||S.v==='profile')draw();
@@ -907,7 +959,7 @@ async function blockUser(id){
   dropDriver(id);toast(first(d)+' is blocked');backHome();
 }
 function backHome(){if(S.role==='carrier'){S.ctab='apps';CL.loaded=0;go('capp')}else{S.tab='matches';JL.loaded=0;go('app')}}
-function dropDriver(id){const i=DRIVERS.findIndex(x=>x.id===id);if(i>=0)DRIVERS.splice(i,1);delete PEOPLE[id];S.real=(S.real||[]).filter(x=>x.id!==id);delete S.chats[id];delete CH[id];if(S.with===id)S.with=null;if(S.trial&&S.trial.with===id)S.trial=null;save()}
+function dropDriver(id){const i=DRIVERS.findIndex(x=>x.id===id);if(i>=0)DRIVERS.splice(i,1);delete PEOPLE[id];S.real=(S.real||[]).filter(x=>x.id!==id);delete S.chats[id];delete CH[id];if(S.with===id)S.with=null;TR.rows=TR.rows.filter(t=>tOther(t)!==id);save()}
 async function sendReport(){
   RP.tried=1;if(!RP.r)return draw();const id=S.with;if(!ME)return;
   RP.busy=1;draw();
@@ -970,7 +1022,7 @@ async function logOut(){
   try{await sb.auth.signOut()}catch(e){}
   if(chan){sb.removeChannel(chan);chan=null}ME=null;for(const k in CH)delete CH[k];
   for(let i=DRIVERS.length-1;i>=0;i--)if(DRIVERS[i].real)DRIVERS.splice(i,1);
-  for(const k in PEOPLE)delete PEOPLE[k];JB=[];MYAPPS={};JL={};JA={};CJ=[];CA=[];CL={};ADM={};
+  for(const k in PEOPLE)delete PEOPLE[k];JB=[];MYAPPS={};JL={};JA={};CJ=[];CA=[];CL={};ADM={};TR.rows=[];TR.loaded=0;TR.mine=new Set();RT.rows=[];RT.loaded=0;RT.inv={};RVW={};INV=[];
   S=fresh();save();go('welcome');
 }
 async function delAcct(){
@@ -980,27 +1032,79 @@ async function delAcct(){
   if(error)return toast("Couldn't delete your account. Check your signal and try again.");
   await logOut();toast('Your account was deleted');
 }
-/* ---------- Shakedown Run (private, saved to your account) ---------- */
-const tDay=t=>{const st=new Date(t.start||Date.now());st.setHours(0,0,0,0);const now=new Date();now.setHours(0,0,0,0);return Math.max(1,Math.min(14,Math.round((now-st)/86400000)+1))};
-async function startTrial(id){
-  if(S.trial&&!S.trial.done&&S.trial.with!==id&&!confirm('End your current Shakedown Run and start a new one?'))return;
-  if(S.trial&&S.trial.with===id&&!S.trial.done){S.tab='trial';return go('app')}
-  const old=S.trial;S.trial={with:id,start:new Date().toISOString(),feel:null,done:null};S.tab='trial';save();go('app');
-  if(!ME||!sb)return toast('Shakedown Run started');
-  if(old&&old.id)await sb.from('trials').delete().eq('id',old.id);
-  const {data,error}=await sb.from('trials').insert({user_a:ME,user_b:id}).select('id,started_at').single();
-  if(error||!data)return toast("Started, but it didn't save to your account. Check your signal.");
-  if(S.trial&&S.trial.with===id){S.trial.id=data.id;S.trial.start=data.started_at;save()}
-  toast('Shakedown Run started')}
-function trialSave(ch){const t=S.trial;if(ME&&sb&&t&&t.id)sb.from('trials').update(ch).eq('id',t.id).then(({error})=>{if(error)toast("Didn't save. Check your signal.")})}
+/* ---------- Shakedown Run (shared), reviews, ready teams ---------- */
+const TR={rows:[],loaded:0,busy:0,mine:new Set()},RT={rows:[],loaded:0,busy:0,inv:{}},TRF={};let RVW={},INV=[];
+const tOther=t=>t.user_a===ME?t.user_b:t.user_a;
+const curTrial=()=>TR.rows.find(t=>t.status==='active'||t.status==='team'||(t.status==='invited'&&t.user_a===ME));
+const incoming=()=>TR.rows.filter(t=>t.status==='invited'&&t.user_b===ME);
+const myTeam=()=>TR.rows.find(t=>t.status==='team');
+const toReview=()=>TR.rows.filter(t=>(t.status==='team'||t.status==='parted')&&t.accepted_at&&Date.now()-new Date(t.accepted_at)>=2*86400000&&!TR.mine.has(t.id));
+const tDay=t=>{const st=new Date(t.accepted_at||Date.now());st.setHours(0,0,0,0);const now=new Date();now.setHours(0,0,0,0);return Math.max(1,Math.min(14,Math.round((now-st)/86400000)+1))};
+const tErr=e=>{const m=(e&&e.message)||'';return /already running/.test(m)?'You already have a Shakedown Run or team going. Finish it first.':/partner busy/.test(m)?'That driver is already on a run or a team.':/blocked|not available/.test(m)?"That driver isn't available.":/too soon/.test(m)?'Reviews open two days after the run starts.':"Didn't go through. Check your signal and try again."};
 async function loadTrial(){
-  if(!ME)return;
-  const {data,error}=await sb.from('trials').select('id,user_b,started_at,feel_a,status').eq('user_a',ME).order('started_at',{ascending:false}).limit(1);
-  if(error)return;const r=(data||[])[0];
-  if(!r){if(S.trial&&S.trial.id){S.trial=null;save()}if(S.trial&&!S.trial.id&&who(S.trial.with)&&who(S.trial.with).real){const t=S.trial;const {data:n}=await sb.from('trials').insert({user_a:ME,user_b:t.with,started_at:t.start||new Date().toISOString()}).select('id').single();if(n){t.id=n.id;save()}}return}
-  if(!who(r.user_b)){const {data:p}=await sb.from('profiles').select('id,role,name,city,cdl_status,answers').eq('id',r.user_b).maybeSingle();if(p)addPerson(p);else return}
-  S.trial={id:r.id,with:r.user_b,start:r.started_at,feel:r.feel_a?r.feel_a-1:null,done:r.status==='kept'?'keep':r.status==='parted'?'part':null};save();
-  if(S.v==='app'&&S.tab==='trial')draw()}
+  if(!ME||!sb||TR.busy)return;TR.busy=1;TR.at=Date.now();
+  try{
+    const {data,error}=await sb.from('trials').select('id,user_a,user_b,status,accepted_at,lock_a,lock_b,ended_by,listed,updated_at').or(`user_a.eq.${ME},user_b.eq.${ME}`).order('updated_at',{ascending:false}).limit(30);
+    if(error)throw error;
+    const rows=(data||[]).filter(t=>t.status!=='declined');
+    const ids=[...new Set(rows.map(tOther))].filter(id=>!who(id));
+    if(ids.length){const {data:ps}=await sb.from('profiles').select('id,role,name,city,cdl_status,answers,banned').in('id',ids);for(const x of ps||[])if(!x.banned)addPerson(x)}
+    TR.rows=rows.filter(t=>who(tOther(t)));
+    const {data:rv}=await sb.from('reviews').select('trial_id').eq('reviewer',ME);
+    TR.mine=new Set((rv||[]).map(r=>r.trial_id));TR.loaded=1;
+  }catch(e){}
+  TR.busy=0;if(S.trial){S.trial=null;save()}
+  if(S.v==='app'||S.v==='profile')draw()}
+async function loadRevs(ids){ids=[...new Set(ids)].filter(Boolean);if(!ids.length||!sb)return;
+  const {data}=await sb.from('reviews').select('target,stars,words,created_at').in('target',ids).order('created_at',{ascending:false}).limit(500);
+  for(const id of ids)RVW[id]=[];for(const r of data||[])(RVW[r.target]=RVW[r.target]||[]).push(r)}
+const revSum=id=>{const r=RVW[id];if(!r||!r.length)return null;const avg=r.reduce((a,x)=>a+x.stars,0)/r.length;return {avg,n:r.length,w:(r.find(x=>x.words)||{}).words}};
+const stars=a=>{const n=Math.round(a);return '★'.repeat(n)+'☆'.repeat(5-n)};
+const revLine=id=>{const r=revSum(id);return r?`<div class="sm" style="color:var(--org)">${stars(r.avg)} <b style="color:inherit">${r.avg.toFixed(1)}</b> <span class="mute">· ${r.n} co-driver review${r.n===1?'':'s'}</span></div>`:'<div class="mute sm">No co-driver reviews yet</div>'};
+function revCard(d){
+  if(!d.real)return d.review?`<div class="card" style="border-left:4px solid var(--org)"><div style="color:var(--org);font-size:20px;letter-spacing:3px">${'★'.repeat(Math.round(d.stars))}</div><div style="font-size:19px;font-weight:700">"${d.review}"</div><span class="mute sm">Sample review from a past co-driver</span></div>`:'<div class="card"><span class="mute">No co-driver reviews yet.</span></div>';
+  if(!RVW[d.id]){RVW[d.id]=null;setTimeout(async()=>{await loadRevs([d.id]);if(S.v==='profile')draw()},0);return '<div class="card"><span class="mute">Loading reviews…</span></div>'}
+  const r=revSum(d.id);if(!r)return '<div class="card"><span class="mute">New on Shotgun Sitter. No co-driver reviews yet.</span></div>';
+  return `<div class="card" style="border-left:4px solid var(--org)"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="color:var(--org);font-size:20px;letter-spacing:3px">${stars(r.avg)}</span><b>${r.avg.toFixed(1)}</b><span class="mute sm">from ${r.n} co-driver${r.n===1?'':'s'}</span></div>${r.w?`<div style="font-size:19px;font-weight:700">"${esc(r.w)}"</div>`:''}<span class="mute sm">Reviews come from finished Shakedown Runs</span></div>`}
+async function trialDo(fn,args,tid,msg){
+  const {data,error}=await sb.rpc(fn,args);if(error){toast(tErr(error));return null}
+  notify('trial',tid||data);if(msg)toast(typeof msg==='function'?msg(data):msg);TR.busy=0;await loadTrial();return data===null?true:data}
+async function startTrial(id){
+  if(!ME||!sb)return toast('Log in to start a Shakedown Run');
+  const cur=curTrial();if(cur&&tOther(cur)===id){S.tab='trial';return go('app')}
+  if(cur)return toast(cur.status==='team'?"You're on a team already. Part ways first to start a new run.":'You already have a Shakedown Run going. Finish it first.');
+  if(incoming().length){S.tab='trial';go('app');return toast('Answer your Shakedown Run invite first.')}
+  const d=who(id);if(!confirm(`Invite ${first(d)} to a Shakedown Run?\n\nYou both see the same 14-day run. When it works, you each lock in and become a ready team that carriers can invite to jobs. Either of you can part ways at any time.`))return;
+  const r=await trialDo('trial_invite',{other:id},null,`Invite sent. The run starts when ${first(d)} accepts.`);
+  if(r){askPush();S.tab='trial';go('app')}}
+function trialAnswer(tid,yes){const t=TR.rows.find(x=>x.id===tid);if(!t)return;
+  return trialDo('trial_answer',{tid,yes},tid,yes?`Shakedown Run started with ${first(who(tOther(t)))}`:'Invite turned down')}
+function trialLock(tid){const t=TR.rows.find(x=>x.id===tid);if(!t)return;const nm=first(who(tOther(t)));
+  if(!confirm(`Lock in with ${nm}?\n\nOnce you both lock in, you're a ready team and checked carriers can see you and invite you to jobs. You can still part ways later.`))return;
+  return trialDo('trial_lock',{tid},tid,r=>r==='team'?`You and ${nm} are a ready team`:`Locked in. Waiting on ${nm}.`)}
+function trialPart(tid){const t=TR.rows.find(x=>x.id===tid);if(!t)return;const nm=first(who(tOther(t)));
+  if(!confirm(t.status==='invited'?`Cancel your invite to ${nm}?`:`Part ways with ${nm}?\n\nThis ends the run${t.status==='team'?' and the team':''} for both of you.`))return;
+  return trialDo('trial_part',{tid},tid,t.status==='invited'?'Invite canceled':'Run ended. You can start a new one any time.')}
+function trialListed(tid){const t=TR.rows.find(x=>x.id===tid);if(!t)return;
+  return trialDo('trial_listed',{tid,yes:!t.listed},'',t.listed?'Team hidden from carriers':'Carriers can see your team again')}
+async function sendReview(tid){const f=TRF[tid]||{};if(!f.s||f.busy)return;f.busy=1;draw();
+  const {error}=await sb.rpc('review_partner',{tid,s:f.s,w:String(f.w||'').replace(/[<>]/g,'').trim().slice(0,200)});
+  f.busy=0;if(error){draw();return toast(tErr(error))}
+  TR.mine.add(tid);delete TRF[tid];const t=TR.rows.find(x=>x.id===tid);if(t)delete RVW[tOther(t)];toast('Review sent. Thanks.');draw()}
+async function loadTeams(){
+  if(!ME||!sb||RT.busy)return;RT.busy=1;RT.err='';
+  try{const {data,error}=await sb.rpc('ready_teams');if(error)throw error;const rows=data||[];
+    const ids=[...new Set(rows.flatMap(r=>[r.a,r.b]))].filter(id=>!PEOPLE[id]);
+    if(ids.length){const {data:ps}=await sb.from('profiles').select('id,role,name,city,cdl_status,answers,banned').in('id',ids);for(const x of ps||[])if(!x.banned)addPerson(x)}
+    RT.rows=rows.filter(r=>PEOPLE[r.a]&&PEOPLE[r.b]);
+    await loadRevs(RT.rows.flatMap(r=>[r.a,r.b]));
+    const {data:iv}=await sb.from('job_invites').select('job_id,trial_id').eq('carrier_id',ME);RT.inv={};for(const x of iv||[])RT.inv[x.job_id+':'+x.trial_id]=1;
+  }catch(e){RT.err="Couldn't load teams. Check your signal and tap Refresh."}
+  RT.busy=0;RT.loaded=1;if(S.v==='capp')draw()}
+async function inviteTeam(job,tid){const k=job+':'+tid;if(RT.inv[k])return;
+  const {data,error}=await sb.rpc('invite_team',{job,tid});if(error)return toast(/not available/.test(error.message)?'That team is no longer available.':"Invite didn't send. Check your signal and try again.");
+  RT.inv[k]=1;notify('invite',data);toast('Invite sent. The team sees it on their Team jobs board.');draw()}
+const isTeam=(a,b)=>RT.rows.some(r=>(r.a===a&&r.b===b)||(r.a===b&&r.b===a));
 /* ---------- Carriers: company, jobs, applicants ---------- */
 function coAnswers(){const c=S.co;return {co:{freight:A(c.freight),hm:c.hm,trucks:c.trucks,pets:c.pets,haz:c.haz,minYrs:c.minYrs,dot:(c.dot||'').replace(/\D/g,''),mc:(c.mc||'').replace(/\D/g,'')}}}
 async function saveCo(extra){
@@ -1027,7 +1131,7 @@ async function loadCarrier(){
     CJ=js||[];CA=[];
     if(CJ.length){const {data:ap,error:e2}=await sb.from('applications').select('id,job_id,driver_a,driver_b,status,created_at').in('job_id',CJ.map(j=>j.id)).order('created_at',{ascending:false});if(e2)throw e2;CA=ap||[]}
     const ids=[...new Set(CA.flatMap(a=>[a.driver_a,a.driver_b]).filter(Boolean))];
-    if(ids.length){const {data:ps}=await sb.from('profiles').select('id,role,name,city,cdl_status,answers,banned').in('id',ids);for(const p of ps||[])if(!p.banned)addPerson(p)}
+    if(ids.length){const {data:ps}=await sb.from('profiles').select('id,role,name,city,cdl_status,answers,banned').in('id',ids);for(const p of ps||[])if(!p.banned)addPerson(p);await loadRevs(ids)}
   }catch(e){CL.err="Couldn't load. Check your signal and tap Refresh."}
   CL.busy=0;CL.loaded=1;if(S.v==='capp')draw()}
 function markViewed(){const ids=CA.filter(a=>a.status==='sent'&&PEOPLE[a.driver_a]).map(a=>a.id);if(!ids.length)return;
@@ -1048,7 +1152,7 @@ async function jobDel(id){if(!confirm('Delete this job? Its applications are del
   const {error}=await sb.from('jobs').delete().eq('id',id);if(error)return toast("Couldn't delete. Check your signal.");
   CJ=CJ.filter(x=>x.id!==id);CA=CA.filter(x=>x.job_id!==id);toast('Job deleted');draw()}
 async function setAppStatus(id,st){const a=CA.find(x=>x.id===id);if(!a)return;
-  if(st==='hired'&&!confirm('Mark this driver as hired? They will see "Hired" on this job.'))return;
+  if(st==='hired'&&!confirm(a.driver_b?'Mark both drivers as hired? They will see "Hired" on this job.':'Mark this driver as hired? They will see "Hired" on this job.'))return;
   const {error}=await sb.from('applications').update({status:st}).eq('id',id);if(error)return toast("Didn't save. Check your signal.");
   a.status=st;if(['interview','hired','declined'].includes(st))notify('status',id);toast({hired:'Marked hired',interview:'Marked for interview',declined:'Declined',viewed:'Undone'}[st]||'Saved');draw()}
 async function loadJobs(){
@@ -1059,6 +1163,7 @@ async function loadJobs(){
     if(cids.length){const {data:cs}=await sb.from('profiles').select('id,role,name,company,city,carrier_status').in('id',cids);for(const c of cs||[])addPerson(c)}
     const {data:ap}=await sb.from('applications').select('id,job_id,driver_a,driver_b,status');
     MYAPPS={};for(const x of ap||[])if(!MYAPPS[x.job_id]||x.driver_a===ME)MYAPPS[x.job_id]=x;
+    const {data:iv}=await sb.from('job_invites').select('id,job_id,trial_id,carrier_id,created_at').order('created_at',{ascending:false});INV=iv||[];
     JB=(js||[]).filter(j=>PEOPLE[j.carrier_id]);
   }catch(e){JL.err="Couldn't load jobs. Check your signal and tap Refresh."}
   JL.busy=0;JL.loaded=1;if(S.v==='app'&&S.tab==='jobs')draw()}

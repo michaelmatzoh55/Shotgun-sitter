@@ -24,7 +24,7 @@ Twice the miles. Half the wait.
 Shotgun Sitter helps truck drivers find a co-driver to run team. No more randoms off Facebook groups.
 
 FIND A MATCH
-Set up your rig in a minute: truck, home time, pace, smoking and pets. See drivers who fit how you run, and pass on the ones who don't.
+Set up your rig in a minute: truck, home time, pace, smoking, pets, driving shift and music. See drivers who fit how you run, and pass on the ones who don't.
 
 CDLS CHECKED BY A REAL PERSON
 Send photos of your CDL and a real person looks at them. Approved drivers get a checkmark. Other drivers see the checkmark, never your documents.
@@ -33,7 +33,7 @@ CB CHAT
 Talk it over before you share a cab. Block or report anyone, anytime. Reports are reviewed within 24 hours.
 
 SHAKEDOWN RUN
-Track your first 14 days with a new co-driver, privately. Rate how each day felt, then keep the team or part ways.
+Try a new co-driver for 14 days. You both see the same run. When it works, you both lock in and become a ready team that checked carriers can invite to jobs. After a run, you each leave a review.
 
 TEAM JOBS FROM CHECKED CARRIERS
 Carriers post team jobs after we check their USDOT number and insurance by hand. Apply alone or with your partner.

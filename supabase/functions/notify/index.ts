@@ -1,5 +1,6 @@
 // Sends Shotgun Sitter iPhone alerts through Apple (APNs).
-// The app calls this right after it sends a message, applies to a job, or a carrier answers an application.
+// The app calls this right after it sends a message, applies to a job, a carrier answers an application,
+// a Shakedown Run changes (invite, accept, lock in, part ways), or a carrier invites a ready team to a job.
 // It checks the caller really did that, sends each alert once, and does nothing until the Apple key secrets are set:
 //   APNS_KEY (the .p8 file's text), APNS_KEY_ID, APNS_TEAM_ID, and optionally APNS_TOPIC (defaults to com.shotgunsitter.app).
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -105,6 +106,33 @@ Deno.serve(async (req) => {
       if (j.carrier_id !== me || !words[a.status] || !(await once(`status:${a.id}:${a.status}`))) return json({ ok: true, sent: 0 });
       const to = [a.driver_a, a.driver_b].filter(Boolean) as string[];
       return json({ ok: true, sent: await pushTo(to, "Application update", `${first(meP)} ${words[a.status]} ${job}`, { kind: "status", job: a.job_id }) });
+    }
+    if (kind === "trial") {
+      const { data: t } = await db.from("trials").select("id,user_a,user_b,status,lock_a,lock_b,ended_by,updated_at").eq("id", id).maybeSingle();
+      if (!t || (me !== t.user_a && me !== t.user_b) || Date.now() - Date.parse(t.updated_at) > FRESH_MS) return json({ ok: true, sent: 0 });
+      const other = me === t.user_a ? t.user_b : t.user_a;
+      if (await blocked(me, other)) return json({ ok: true, sent: 0 });
+      const n = first(meP), d = { kind: "trial" };
+      let key = "", title = "Shakedown Run", text = "";
+      if (t.status === "invited" && me === t.user_a) { key = `trial:${t.id}:invited`; text = `${n} invited you to a 14-day Shakedown Run`; }
+      else if (t.status === "active" && me === t.user_b && !t.lock_a && !t.lock_b) { key = `trial:${t.id}:active`; text = `${n} accepted. Your Shakedown Run starts today.`; }
+      else if (t.status === "active" && (me === t.user_a ? t.lock_a : t.lock_b)) { key = `lock:${t.id}:${me}`; text = `${n} locked in. Lock in too to become a ready team.`; }
+      else if (t.status === "team") { key = `trial:${t.id}:team`; title = "Ready team"; text = `You and ${n} are a ready team. Checked carriers can now invite you to jobs.`; }
+      else if (t.status === "parted" && t.ended_by === me) { key = `trial:${t.id}:parted`; text = `${n} ended your Shakedown Run.`; }
+      else if (t.status === "declined" && t.ended_by === me && me === t.user_b) { key = `trial:${t.id}:declined`; text = `${n} said no thanks to the Shakedown Run.`; }
+      if (!key || !(await once(key))) return json({ ok: true, sent: 0 });
+      return json({ ok: true, sent: await pushTo([other], title, text, d) });
+    }
+
+    if (kind === "invite") {
+      const { data: v } = await db.from("job_invites").select("id,job_id,trial_id,carrier_id,created_at").eq("id", id).maybeSingle();
+      if (!v || v.carrier_id !== me || Date.now() - Date.parse(v.created_at) > FRESH_MS) return json({ ok: true, sent: 0 });
+      const { data: t } = await db.from("trials").select("user_a,user_b,status").eq("id", v.trial_id).maybeSingle();
+      const { data: j } = await db.from("jobs").select("title").eq("id", v.job_id).maybeSingle();
+      if (!t || t.status !== "team" || !j || !(await once(`invite:${v.id}`))) return json({ ok: true, sent: 0 });
+      const to: string[] = [];
+      for (const u of [t.user_a, t.user_b]) if (!(await blocked(me, u))) to.push(u);
+      return json({ ok: true, sent: await pushTo(to, "Job invite", `${first(meP)} invited your team to apply: ${cut(j.title || "a team job", 60)}`, { kind: "invite", job: v.job_id }) });
     }
     return json({ error: "bad request" }, 400);
   } catch (e) {
