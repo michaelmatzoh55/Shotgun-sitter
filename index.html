@@ -900,9 +900,13 @@ $('app').addEventListener('submit',e=>{e.preventDefault();sendMsg($('txt').value
 const clean=x=>String(x==null?'':x).replace(/<[^>]*>/g,'').replace(/[<>&"'`]/g,'').trim().slice(0,40);
 const f1=x=>{const v=A(x==null?0:x)[0];return typeof v==='number'?v:0};
 const friendly=m=>/invalid login/i.test(m)?'Wrong email or password':/already registered/i.test(m)?'That email already has an account. Tap "Log in" below.':/rate limit/i.test(m)?'Too many tries. Wait a minute and try again.':/not confirmed/i.test(m)?'Confirm your email first. Check your inbox for the link.':/fetch|network/i.test(m)?'No connection. Check your signal and try again.':m;
-function driverStart(){S.tab='matches';if(sb&&!ME){AU={mode:'up'};return go('auth')}if(ME&&S.role==='carrier'){toast('This is a carrier account. Log out to use a driver account.');S.ctab='jobs';return go('capp')}return go(S.me.name?'app':'setup')}
+function driverStart(){S.tab='matches';if(sb&&!ME){AU={mode:'up'};return go('auth')}if(ME&&S.role==='carrier')return switchRole('driver');return go(S.me.name?'app':'setup')}
+async function switchRole(role){
+  const now=role==='carrier'?'driver':'carrier';
+  if(!confirm(`You're logged in with a ${now} account.\n\nLog out and make a ${role} account? (You can log back in to your ${now} account any time.)`)){if(now==='carrier'){S.ctab='jobs';return go('capp')}S.tab='matches';return go(S.me.name?'app':'setup')}
+  await logOut();AU={mode:'up',role:role==='carrier'?'carrier':undefined};go('auth')}
 function carrierStart(){if(!sb)return toast('No connection. Check your signal and try again.');if(!ME){AU={mode:'up',role:'carrier'};return go('auth')}
-  if(S.role!=='carrier'){toast('This is a driver account. Log out to make a carrier account.');S.tab='matches';return go(S.me.name?'app':'setup')}
+  if(S.role!=='carrier')return switchRole('carrier');
   S.ctab='jobs';return go(S.co.saved?'capp':'csetup')}
 async function doAuth(){
   AU.err='';AU.note='';const email=(AU.email||'').trim(),pw=AU.pw||'';
