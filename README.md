@@ -20,6 +20,9 @@ No hand-checking by the owner:
 Flow: Match → CB chat → Team up (meet-up checklist) → both lock in = ready team → apply together →
 carrier marks Hired → 14-day Shakedown Run (applications.hired_at/shake). Either driver can split (`shake_split`) before day 14.
 Carrier sees "fee due after day 14" / "split, no fee". Reviews open 2 days into a hired run together.
+Owner-operators (answers.co.kind='oo', job info.kind='oo') post co-driver seats paid per mile or % of load; hiring one co-driver
+also starts a Shakedown Run, and either side can split. Founding Carrier: first 10 approved carriers (profiles.founding) owe no fee on
+their first team. Safety: Call 911 / Text family buttons on the meet-up and Shakedown screens.
 
 Owner tools (profiles.is_admin): My Rig → Owner review — approve/reject CDLs, handle reports (ban = profiles.banned),
 read Contact us messages (table support_messages). Terms: terms.html, Privacy: privacy.html. Sign-up requires agreeing to Terms.
