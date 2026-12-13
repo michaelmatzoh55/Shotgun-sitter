@@ -350,7 +350,7 @@ welcome:()=>`<div class="pg home">${SCENE}
   </div>
   <button class="btn" data-driver>${svg(P.truck,24,'#160800')} I'm a driver</button>
   <button class="btn ghost" data-carrier>${svg(P.jobs,24)} I'm a carrier hiring teams</button>
-  <p class="mute sm" style="text-align:center;margin:0">${countLine()}</p></div>`,
+  <p class="mute sm" style="text-align:center;margin:0">${ME?`Logged in as a ${S.role==='carrier'?'carrier':'driver'}${MYEMAIL?' ('+esc(MYEMAIL)+')':''} · <a href="#" data-logout style="color:var(--org)">Log out</a>`:countLine()}</p></div>`,
 
 setup:()=>`<div class="pg">
   ${backBtn('data-go="welcome"','Back')}
@@ -804,6 +804,7 @@ cco:()=>{const c=S.co;return `<div class="pg">
   ${S.admin?`<button class="btn" data-go="admin">Owner: reports &amp; messages</button>`:''}
   ${alertRow()}
   <button class="btn ghost" data-go="contact">Contact us</button>
+  <button class="btn ghost" data-go="welcome">Back to start screen</button>
   <p class="mute sm" style="text-align:center;margin:0"><a href="terms.html" target="_blank" style="color:inherit">Terms</a> · <a href="privacy.html" target="_blank" style="color:inherit">Privacy</a></p>
   <button class="btn ghost" data-logout>Log out</button><button class="btn ghost" data-delacct style="color:var(--bad)">Delete my account</button></div>`}
 });
@@ -835,7 +836,7 @@ function sendMsg(t){
   setTimeout(()=>{S.typing=null;(S.chats[id]=S.chats[id]||[]).push({me:0,t:replies[S.chats[id].length%replies.length]});save();if(S.tab==='chat'&&S.with===id)draw()},1400);
 }
 $('app').addEventListener('click',e=>{
-  const b=e.target.closest('button,[data-msg],[data-drive]');if(!b)return;const ds=b.dataset;
+  const b=e.target.closest('button,[data-msg],[data-drive],a[data-logout]');if(!b)return;const ds=b.dataset;if(b.tagName==='A')e.preventDefault();
   if('driver' in ds)return driverStart();
   if('auth' in ds)return doAuth();
   if('authmode' in ds){AU={mode:AU.mode==='in'?'up':'in',email:AU.email,role:AU.role};return draw()}
@@ -941,7 +942,9 @@ async function doAuth(){
   if(!r.data.session){AU={mode:'in',email,role:AU.role,note:'Almost done. Check your email and tap the link to confirm, then come back here and log in.'};return draw()}
   AU={mode:'in'};await afterLogin(r.data.session.user.id,true);
 }
+let MYEMAIL='';
 async function afterLogin(uid,nav){
+  try{const {data:us}=await sb.auth.getUser();MYEMAIL=(us&&us.user&&us.user.email)||''}catch(e){}
   if(ME&&ME!==uid){S=fresh();save()}
   ME=uid;
   const {data:p}=await sb.from('profiles').select('role,name,company,city,answers,cdl_status,carrier_status,is_admin,psp_shared,founding,id_status').eq('id',uid).maybeSingle();
