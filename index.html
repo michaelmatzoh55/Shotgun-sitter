@@ -914,6 +914,7 @@ async function doAuth(){
   catch(e){r={error:{message:'network'}}}
   AU.busy=0;
   if(r.error){AU.err=friendly(r.error.message||'Something went wrong');return draw()}
+  if(!r.data.session&&AU.mode!=='in'){const s2=await sb.auth.signInWithPassword({email,password:pw}).catch(()=>({}));if(s2&&s2.data&&s2.data.session)r=s2}
   if(!r.data.session){AU={mode:'in',email,role:AU.role,note:'Almost done. Check your email and tap the link to confirm, then come back here and log in.'};return draw()}
   AU={mode:'in'};await afterLogin(r.data.session.user.id,true);
 }
