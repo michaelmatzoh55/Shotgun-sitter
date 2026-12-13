@@ -359,7 +359,7 @@ setup:()=>`<div class="pg">
   <label class="fl"><span class="lbl">CB handle <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· what other drivers see</span></span><input id="hd" placeholder="e.g. Night Owl" maxlength="20" value="${esc(S.me.handle||'')}" aria-label="CB handle" autocapitalize="words"></label>
   <label class="fl"><span class="lbl">Real name <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· first &amp; last</span></span><input id="nm" placeholder="e.g. Mike Smith" value="${esc(S.me.name)}" aria-label="Real name" autocomplete="name"></label>
   <label class="fl"><span class="lbl">Home city</span><input id="ct" placeholder="e.g. Clearwater, FL" value="${esc(S.me.city)}" aria-label="Home city"></label>
-  <p class="mute sm" style="margin:0">Your real name stays private. Only carriers you apply to and the teammate you lock in with see it.</p>
+  <p class="mute sm" style="margin:0">Your real name stays private until you both say yes: a driver accepts your team-up, or a carrier you applied to moves you to interview.</p>
   ${Q.map(([k,l,o])=>`<div style="display:flex;flex-direction:column;gap:7px"><span class="lbl">${l}${MULTI.includes(k)?' <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· pick all that fit</span>':''}</span><div class="row">${o.map((t,i)=>`<button class="pill ${A(S.me[k]).includes(i)?'on':''}" data-q="${k}" data-i="${i}">${t}</button>`).join('')}</div></div>`).join('')}
   <button class="btn" data-next>${S.ver.cdl?'Save':'Next: Get verified'}</button></div>`,
 
@@ -465,7 +465,7 @@ profile:()=>{const d=drv(S.with);if(!d){S.v='app';S.tab='matches';return V.match
   <button class="pill" style="align-self:flex-start;padding:0 16px;display:flex;align-items:center;gap:4px" data-back>${svg(P.back,20)}Matches</button>
   <div class="card"><div class="vs">${meAv(72)}<b>VS</b>${av(d,72)}</div>
   <div style="text-align:center;font:700 26px Oswald;text-transform:uppercase">You & ${first(d)} · <span style="color:var(--org)">${score}%</span></div>
-  ${d.realName&&(TR.rows||[]).some(x=>x.status==='team'&&tOther(x)===d.id)?`<div class="mute" style="text-align:center">Real name: <b style="color:var(--txt,#fff)">${esc(d.realName)}</b> · you're a locked-in team</div>`:''}
+  ${d.realName?`<div class="mute" style="text-align:center">Real name: <b style="color:var(--txt,#fff)">${esc(d.realName)}</b> · you both said yes to teaming up</div>`:''}
   <div class="cmp"><div class="k"></div><div class="k" style="text-align:center">You</div><div class="k" style="text-align:center">${first(d)}</div>
   ${rows.map(r=>`<div class="k">${r[0]}</div><div class="${r[3]?'y':'n'}">${r[1]}</div><div class="${r[3]?'y':'n'}">${r[2]}</div>`).join('')}</div></div>
   ${revCard(d)}
@@ -568,7 +568,7 @@ jobs:()=>{
 me:()=>`<div class="pg">
   ${ME?'':`<div class="card" style="border-left:4px solid var(--org)"><div class="lbl">You're looking around as a guest</div><p class="mute" style="margin:0">Make a free account to message drivers, join Channel 19, and team up.</p><button class="btn" data-signup>Make my free account</button></div>`}
   ${ME&&!S.me.handle?`<div class="card" style="border-left:4px solid var(--org)"><div class="lbl">Pick your CB handle</div><p class="mute" style="margin:0">Other drivers see your handle, not your real name.</p><button class="btn" data-go="setup">Pick my handle</button></div>`:''}
-  <div class="card" style="align-items:center;text-align:center">${meAv(92)}<div style="font:700 28px Oswald;text-transform:uppercase">${esc(S.me.handle||S.me.name||'My rig')}</div>${S.me.handle&&S.me.name?`<span class="mute sm">Real name: ${esc(S.me.name)} · only carriers you apply to and your locked-in teammate see it</span>`:''}<span class="mute" style="display:flex;gap:4px;align-items:center">${svg(P.pin,16)}${esc(S.me.city||'Home city not set')}</span>
+  <div class="card" style="align-items:center;text-align:center">${meAv(92)}<div style="font:700 28px Oswald;text-transform:uppercase">${esc(S.me.handle||S.me.name||'My rig')}</div>${S.me.handle&&S.me.name?`<span class="mute sm">Real name: ${esc(S.me.name)} · shown only after you both say yes to teaming up or an interview</span>`:''}<span class="mute" style="display:flex;gap:4px;align-items:center">${svg(P.pin,16)}${esc(S.me.city||'Home city not set')}</span>
   <div>${S.idst==='verified'?`<span class="tag g">${svg(P.check,14,'#4ade80',3)}ID verified</span>`:''}${S.founding?'<span class="tag" style="border-color:var(--org);color:var(--org)">★ Founding Driver</span>':''}${S.ver.cdl===1?'<span class="tag">CDL info: driver-stated</span>':'<span class="tag y">CDL info not added</span>'}${S.psp?`<span class="tag g">${svg(P.shield,14,'#4ade80',2.6)}Safety history shared</span>`:''}</div></div>
   ${S.cdl&&S.ver.cdl===1?`<div class="card" style="flex-direction:row;justify-content:space-between"><span class="mute">CDL</span><b>Class ${S.cdl.cls}${S.cdl.end.length?' · '+S.cdl.end.join(''):''} · ${S.cdl.st}</b></div>`:''}<div class="card">${Q.map(([k,l,o])=>`<div style="display:flex;justify-content:space-between;gap:8px"><span class="mute">${l}</span><b>${A(S.me[k]).map(i=>o[i]).join(' / ')}</b></div>`).join('')}</div>
   <div class="row"><button class="btn ghost" data-go="setup">Edit</button><button class="btn ghost" data-go="verify">CDL &amp; record</button></div>
@@ -585,7 +585,7 @@ auth:()=>`<div class="pg">
   ${plate(AU.mode==='in'?'Log in':'Make your account',AU.role==='carrier'?'CARRIERS':'DRIVERS · FREE')}
   ${AU.why?`<div class="card" style="border-left:4px solid var(--org);font-weight:700">${esc(AU.why)}</div>`:''}
   ${AU.mode!=='in'&&AU.role!=='carrier'?`<label class="fl"><span class="lbl">CB handle <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· what other drivers see</span></span><input data-a="handle" maxlength="20" placeholder="e.g. Night Owl" value="${esc(AU.handle!=null?AU.handle:(S.me.handle||''))}" autocapitalize="words"></label>
-  <label class="fl"><span class="lbl">Real name <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· only carriers &amp; your teammate see it</span></span><input data-a="real" placeholder="First & last" autocomplete="name" value="${esc(AU.real!=null?AU.real:(S.me.name||''))}"></label>`:''}
+  <label class="fl"><span class="lbl">Real name <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· private until you both say yes</span></span><input data-a="real" placeholder="First & last" autocomplete="name" value="${esc(AU.real!=null?AU.real:(S.me.name||''))}"></label>`:''}
   <label class="fl"><span class="lbl">Email</span><input type="email" data-a="email" value="${esc(AU.email||'')}" autocomplete="email" inputmode="email" autocapitalize="off"></label>
   <label class="fl"><span class="lbl">Password</span><input type="password" data-a="pw" value="${esc(AU.pw||'')}" autocomplete="${AU.mode==='in'?'current-password':'new-password'}" placeholder="At least 8 characters"></label>
   ${AU.mode==='in'?'':`<label class="toggle ${AU.agree?'on':''}" style="text-transform:none;letter-spacing:0;font:700 15px Barlow"><span>I agree to the <a href="terms.html" target="_blank" style="color:var(--org)">Terms</a> and <a href="privacy.html" target="_blank" style="color:var(--org)">Privacy Policy</a>. No harassment, threats, hate or scams. Accounts that break this get removed.</span><input type="checkbox" data-agree ${AU.agree?'checked':''} style="width:26px;min-height:26px;accent-color:#ff6a13;flex:none"></label>`}
@@ -685,8 +685,14 @@ const feeFree=a=>a.fee_status==='free';
 const jobTags=i=>`<div>${i.kind==='oo'?'<span class="tag" style="border-color:var(--org);color:var(--org)">Owner-operator · co-driver seat</span>':''}<span class="tag">${CQ[0][2][i.freight]||'Freight'}</span>${i.pay?`<span class="tag g">${i.pt==='pct'?esc(i.pay)+'% of each load':'$'+esc(i.pay)+(i.kind==='oo'?'/mi':'/mi team')}</span>`:''}${i.bonus?`<span class="tag g">$${(+i.bonus).toLocaleString()} sign-on bonus</span>`:''}<span class="tag">Home ${(HM[i.hm]||'').toLowerCase()}</span><span class="tag">${i.kind==='oo'?'Their truck':CQ[2][2][i.trucks]==='We supply'?'Truck supplied':CQ[2][2][i.trucks]==='Owner-ops'?'Owner-ops only':'Company truck or own'}</span>${i.haz?'<span class="tag">Hazmat (H)</span>':''}${i.pets?'<span class="tag">Pets OK</span>':'<span class="tag">No pets</span>'}${MINY[i.minYrs]?`<span class="tag">${MINY[i.minYrs]}+ yrs</span>`:''}</div>`;
 const route=(a,b)=>`<div class="route">${esc(a)}<span class="ln"></span>${svg(P.truck,22,'#ff6a13')}<span class="ln"></span>${esc(b)}</div>`;
 const coLogo=(n,s=48)=>`<div class="logo2" style="width:${s}px;height:${s}px;font-size:${s*.4}px">${esc(ini(n))}</div>`;
+const NQ=new Set();let nqT=0;
+function fillNames(ids){if(!ME||!sb)return;for(const i of ids||[])if(i)NQ.add(i);clearTimeout(nqT);nqT=setTimeout(async()=>{const q=[...NQ];NQ.clear();if(!q.length)return;
+  const {data}=await sb.rpc('real_names',{ids:q});let ch=0;
+  for(const x of data||[]){const n=clean(x.name||'');if(!n)continue;const d=drv(x.id),P=PEOPLE[x.id];
+    for(const o of [d,P])if(o&&o.realName!==n){o.realName=n;ch=1;if(S.role==='carrier'&&o.role!=='carrier'&&o!==d){o.name=n;o.hd=0}}}
+  if(ch)draw()},60)}
 function addPerson(p){if(PEOPLE[p.id]&&PEOPLE[p.id].hq)return;const c=p.role==='carrier';
-  const hh=c?'':clean(p.handle||''),rn=clean(p.name||''),byReal=!c&&S.role==='carrier';
+  const hh=c?'':clean(p.handle||''),rn=clean(p.name||'')||((PEOPLE[p.id]||{}).realName)||'',byReal=!c&&S.role==='carrier'&&!!rn;setTimeout(()=>fillNames([p.id]),0);
   PEOPLE[p.id]={id:p.id,real:1,role:p.role,hd:!c&&!byReal&&!!hh?1:0,handle:hh,realName:c?'':rn,name:(c?clean(p.company||p.name):byReal?(rn||hh):(hh||rn.split(' ')[0]))||(c?'Carrier':'Driver'),home:clean(p.city),
     verified:c?(p.carrier_status==='approved'?1:0):0,hasCdl:!c&&!!(p.answers&&p.answers.cdl),founding:!!p.founding,psp:!!p.psp_shared,idv:p.id_status==='verified',answers:p.answers||{}};return PEOPLE[p.id]}
 function dInfo(p){const m=p.answers&&p.answers.me,a=m||{},c=(p.answers&&p.answers.cdl)||null;
@@ -942,7 +948,7 @@ const HRE=/^[A-Za-z0-9][A-Za-z0-9 _.'-]{1,19}$/;
 async function setupNext(){
   S.me.handle=$('hd').value.trim().replace(/\s+/g,' ');S.me.name=$('nm').value.trim();S.me.city=$('ct').value.trim();save();
   if(!HRE.test(S.me.handle))return toast('Pick a CB handle: 2 to 20 letters or numbers');
-  if(S.me.name.length<2)return toast('Add your real name. Only carriers and your teammate see it.');
+  if(S.me.name.length<2)return toast('Add your real name. It stays private until you both say yes.');
   if(sb){try{const {data:ok}=await sb.rpc('handle_free',{h:S.me.handle});if(ok===false)return toast('That handle is taken. Try another.')}catch(e){}}
   if(!ME){S.tab='matches';toast('Look around. Make a free account when you want to message or team up.');return go('app')}
   const err=await pushProfile();if(err)return;
@@ -963,7 +969,7 @@ async function doAuth(){
   const drvUp=AU.mode!=='in'&&AU.role!=='carrier';let hd='',rn='';
   if(drvUp){hd=(AU.handle!=null?AU.handle:(S.me.handle||'')).trim().replace(/\s+/g,' ');rn=(AU.real!=null?AU.real:(S.me.name||'')).trim();
     if(!HRE.test(hd)){AU.err='Pick a CB handle: 2 to 20 letters or numbers';return draw()}
-    if(rn.length<2){AU.err='Add your real name. Only carriers and your teammate see it.';return draw()}
+    if(rn.length<2){AU.err='Add your real name. It stays private until you both say yes.';return draw()}
     try{const {data:ok}=await sb.rpc('handle_free',{h:hd});if(ok===false){AU.err='That handle is taken. Try another.';return draw()}}catch(e){}
     S.me.handle=hd;S.me.name=rn;save()}
   if(AU.mode!=='in'&&!AU.agree){AU.err='Check the box to agree to the Terms';return draw()}
@@ -982,7 +988,8 @@ async function afterLogin(uid,nav){
   try{const {data:us}=await sb.auth.getUser();MYEMAIL=(us&&us.user&&us.user.email)||''}catch(e){}
   if(ME&&ME!==uid){S=fresh();save()}
   ME=uid;
-  const {data:p}=await sb.from('profiles').select('role,name,handle,company,city,answers,cdl_status,carrier_status,is_admin,psp_shared,founding,id_status').eq('id',uid).maybeSingle();
+  const {data:p}=await sb.from('profiles').select('role,handle,company,city,answers,cdl_status,carrier_status,is_admin,psp_shared,founding,id_status').eq('id',uid).maybeSingle();
+  if(p){try{const {data:pv}=await sb.rpc('me_private');p.name=(pv&&pv.name)||''}catch(e){p.name=''}}
   S.role=p?p.role:'driver';S.admin=!!(p&&p.is_admin);
   if(p&&p.role==='carrier'){const a=p.answers||{};
     S.co=Object.assign({},S.co,a.co||{},{name:p.company||p.name||'',city:p.city||''});S.co.saved=!!(p.company||p.name);
@@ -1006,14 +1013,14 @@ async function pushProfile(){
 }
 async function loadDrivers(){
   if(!ME)return;
-  const {data,error}=await sb.from('profiles').select('id,name,handle,city,years_exp,answers,cdl_status,founding,psp_shared,id_status').eq('role','driver').eq('looking',true).eq('banned',false).eq('is_admin',false).neq('id',ME).neq('name','').order('updated_at',{ascending:false}).limit(200);
+  const {data,error}=await sb.from('profiles').select('id,handle,city,years_exp,answers,cdl_status,founding,psp_shared,id_status').eq('role','driver').eq('looking',true).eq('banned',false).eq('is_admin',false).neq('id',ME).neq('name','').order('updated_at',{ascending:false}).limit(200);
   if(error||!data)return;
   const real=data.map(p=>{const a=(p.answers&&p.answers.me)||{},c=(p.answers&&p.answers.cdl)||null;
-    return {id:p.id,real:1,hd:1,name:clean(p.handle)||(clean(p.name)||'Driver').split(' ')[0],realName:clean(p.name),age:'',sex:0,home:clean(p.city)||'Home city not set',mi:null,
+    return {id:p.id,real:1,hd:1,name:clean(p.handle)||'Driver',realName:(drv(p.id)||{}).realName||'',age:'',sex:0,home:clean(p.city)||'Home city not set',mi:null,
       cdl:c?`CDL-${clean(c.cls)}${p.years_exp?' · '+p.years_exp+' yrs':''}${c.end&&c.end.length?' · '+A(c.end).map(clean).join(''):''}`:'CDL not added yet',
       truck:f1(a.truck),hm:f1(a.home),run:f1(a.run),smoke:f1(a.smoke),pets:f1(a.pets),sleep:a.sleep==null?null:f1(a.sleep),music:a.music==null?null:f1(a.music),stars:0,past:0,verified:0,hasCdl:!!c,founding:!!p.founding,psp:!!p.psp_shared,idv:p.id_status==='verified',clean:0,review:''}});
   for(let i=DRIVERS.length-1;i>=0;i--)if(DRIVERS[i].real)DRIVERS.splice(i,1);
-  DRIVERS.unshift(...real);S.real=real;save();
+  DRIVERS.unshift(...real);S.real=real;save();fillNames(real.map(x=>x.id));
   if(S.v==='app'||S.v==='profile')draw();
 }
 async function loadPasses(){
@@ -1052,7 +1059,7 @@ async function loadHQ(){
 async function loadChats(){
   if(!ME)return;const {data:cs}=await sb.from('conversations').select('id,user_a,user_b');if(!cs||!cs.length)return;
   const by={};for(const c of cs){const o=c.user_a===ME?c.user_b:c.user_a;CH[o]=c.id;by[c.id]=o}
-  const unk=Object.values(by).filter(o=>!who(o));if(unk.length){const {data:ps}=await sb.from('profiles').select('id,role,name,handle,company,city,cdl_status,carrier_status,answers').in('id',unk);for(const x of ps||[])addPerson(x)}
+  const unk=Object.values(by).filter(o=>!who(o));if(unk.length){const {data:ps}=await sb.from('profiles').select('id,role,handle,company,city,cdl_status,carrier_status,answers').in('id',unk);for(const x of ps||[])addPerson(x)}
   const {data:ms}=await sb.from('messages').select('conversation_id,sender,body,created_at').in('conversation_id',cs.map(c=>c.id)).order('created_at').limit(2000);
   for(const o of Object.values(by))S.chats[o]=[];
   for(const m of (ms||[]))S.chats[by[m.conversation_id]].push({me:m.sender===ME?1:0,t:m.body});
@@ -1154,11 +1161,11 @@ async function sendContact(){
 async function loadAdmin(){
   ADM.busy=1;ADM.err='';
   try{
-    const nm=async ids=>{if(!ids.length)return {};const {data}=await sb.from('profiles').select('id,name').in('id',ids);const o={};for(const p of data||[])o[p.id]=clean(p.name)||'(no name)';return o};
-    const {data:hid,error:e1}=await sb.from('profiles').select('id,name,city,role,company,updated_at').eq('auto_hidden',true).eq('banned',true).order('updated_at');if(e1)throw e1;
-    ADM.hid=hid||[];
+    const nm=async ids=>{if(!ids.length)return {};const {data}=await sb.rpc('real_names',{ids});const o={};for(const p of data||[])o[p.id]=clean(p.name)||'(no name)';return o};
+    const {data:hid,error:e1}=await sb.from('profiles').select('id,handle,city,role,company,updated_at').eq('auto_hidden',true).eq('banned',true).order('updated_at');if(e1)throw e1;
+    ADM.hid=hid||[];{const n0=await nm(ADM.hid.map(x=>x.id));for(const x of ADM.hid)x.name=n0[x.id]||x.handle||''}
     const {data:fl}=await sb.rpc('split_flags');ADM.flags=fl||[];
-    const {data:cps,error:e3}=await sb.from('profiles').select('id,name,company,city,answers,updated_at').eq('role','carrier').eq('carrier_status','pending').order('updated_at');if(e3)throw e3;
+    const {data:cps,error:e3}=await sb.from('profiles').select('id,handle,company,city,answers,updated_at').eq('role','carrier').eq('carrier_status','pending').order('updated_at');if(e3)throw e3;
     const cos=[];
     for(const p of cps||[]){
       const {data:files}=await sb.storage.from('cdl').list(p.id,{sortBy:{column:'created_at',order:'desc'},limit:10});
@@ -1228,15 +1235,15 @@ async function loadTrial(){
     if(error)throw error;
     const rows=(data||[]).filter(t=>t.status!=='declined');
     const ids=[...new Set(rows.map(tOther))].filter(id=>!who(id));
-    if(ids.length){const {data:ps}=await sb.from('profiles').select('id,role,name,handle,city,cdl_status,answers,banned,founding,psp_shared,id_status').in('id',ids);for(const x of ps||[])if(!x.banned)addPerson(x)}
+    if(ids.length){const {data:ps}=await sb.from('profiles').select('id,role,handle,city,cdl_status,answers,banned,founding,psp_shared,id_status').in('id',ids);for(const x of ps||[])if(!x.banned)addPerson(x)}
     TR.rows=rows.filter(t=>who(tOther(t)));
     const {data:ap}=await sb.from('applications').select('id,job_id,driver_a,driver_b,hired_at,shake,split_by,split_state,split_at').or(`driver_a.eq.${ME},driver_b.eq.${ME}`).not('hired_at','is',null).order('hired_at',{ascending:false}).limit(10);
     TR.runs=ap||[];
     const oid=[...new Set(TR.runs.filter(a=>a.driver_b).map(a=>a.driver_a===ME?a.driver_b:a.driver_a))].filter(id=>!who(id));
-    if(oid.length){const {data:ps}=await sb.from('profiles').select('id,role,name,handle,city,cdl_status,answers,banned,founding,psp_shared,id_status').in('id',oid);for(const x of ps||[])addPerson(x)}
+    if(oid.length){const {data:ps}=await sb.from('profiles').select('id,role,handle,city,cdl_status,answers,banned,founding,psp_shared,id_status').in('id',oid);for(const x of ps||[])addPerson(x)}
     const jid=TR.runs.map(a=>a.job_id).filter(j=>!TR.jobs[j]);
     if(jid.length){const {data:js}=await sb.from('jobs').select('id,title,carrier_id,info').in('id',jid);for(const j of js||[])TR.jobs[j.id]=j;
-      const cid=[...new Set((js||[]).map(j=>j.carrier_id))].filter(id=>!who(id));if(cid.length){const {data:cs}=await sb.from('profiles').select('id,role,name,handle,company,city,carrier_status,answers').in('id',cid);for(const x of cs||[])addPerson(x)}}
+      const cid=[...new Set((js||[]).map(j=>j.carrier_id))].filter(id=>!who(id));if(cid.length){const {data:cs}=await sb.from('profiles').select('id,role,handle,company,city,carrier_status,answers').in('id',cid);for(const x of cs||[])addPerson(x)}}
     TR.runs=TR.runs.filter(a=>a.driver_b||runOO(a));
     const {data:rv}=await sb.from('reviews').select('trial_id').eq('reviewer',ME);
     TR.mine=new Set((rv||[]).map(r=>r.trial_id));TR.loaded=1;
@@ -1289,7 +1296,7 @@ async function loadTeams(){
   if(!ME||!sb||RT.busy)return;RT.busy=1;RT.err='';
   try{const {data,error}=await sb.rpc('ready_teams');if(error)throw error;const rows=data||[];
     const ids=[...new Set(rows.flatMap(r=>[r.a,r.b]))].filter(id=>!PEOPLE[id]);
-    if(ids.length){const {data:ps}=await sb.from('profiles').select('id,role,name,handle,city,cdl_status,answers,banned,founding,psp_shared,id_status').in('id',ids);for(const x of ps||[])if(!x.banned)addPerson(x)}
+    if(ids.length){const {data:ps}=await sb.from('profiles').select('id,role,handle,city,cdl_status,answers,banned,founding,psp_shared,id_status').in('id',ids);for(const x of ps||[])if(!x.banned)addPerson(x)}
     RT.rows=rows.filter(r=>PEOPLE[r.a]&&PEOPLE[r.b]);
     await loadRevs(RT.rows.flatMap(r=>[r.a,r.b]));
     const {data:iv}=await sb.from('job_invites').select('job_id,trial_id').eq('carrier_id',ME);RT.inv={};for(const x of iv||[])RT.inv[x.job_id+':'+x.trial_id]=1;
@@ -1322,13 +1329,13 @@ async function sendCo(){
 async function loadCarrier(){
   if(!ME||CL.busy)return;CL.busy=1;CL.err='';
   try{
-    const {data:pr}=await sb.from('profiles').select('carrier_status,founding,card_ok,card_last4').eq('id',ME).maybeSingle();
+    const {data:pr}=await sb.from('profiles').select('carrier_status,founding').eq('id',ME).maybeSingle();if(pr){try{const {data:pv}=await sb.rpc('me_private');if(pv){pr.card_ok=pv.card_ok;pr.card_last4=pv.card_last4}}catch(e){}}
     if(pr){S.cfounding=!!pr.founding;S.card=pr.card_ok?(pr.card_last4||'card'):'';S.cver=pr.carrier_status==='approved'?1:pr.carrier_status==='pending'?'rev':0;S.cRej=pr.carrier_status==='rejected';save()}
     const {data:js,error}=await sb.from('jobs').select('id,title,pay,home_time,details,info,active,created_at').eq('carrier_id',ME).order('created_at',{ascending:false});if(error)throw error;
     CJ=js||[];CA=[];
     if(CJ.length){const {data:ap,error:e2}=await sb.from('applications').select('id,job_id,driver_a,driver_b,status,created_at,hired_at,shake,split_by,split_state,fee_status,fee_cents,rehire').in('job_id',CJ.map(j=>j.id)).order('created_at',{ascending:false});if(e2)throw e2;CA=ap||[]}
     const ids=[...new Set(CA.flatMap(a=>[a.driver_a,a.driver_b]).filter(Boolean))];
-    if(ids.length){const {data:ps}=await sb.from('profiles').select('id,role,name,handle,city,cdl_status,answers,banned,founding,psp_shared,id_status').in('id',ids);for(const p of ps||[])if(!p.banned)addPerson(p);await loadRevs(ids)}
+    if(ids.length){const {data:ps}=await sb.from('profiles').select('id,role,handle,city,cdl_status,answers,banned,founding,psp_shared,id_status').in('id',ids);for(const p of ps||[])if(!p.banned)addPerson(p);await loadRevs(ids)}
   }catch(e){CL.err="Couldn't load. Check your signal and tap Refresh."}
   CL.busy=0;CL.loaded=1;if(S.v==='capp')draw()}
 function markViewed(){const ids=CA.filter(a=>a.status==='sent'&&PEOPLE[a.driver_a]).map(a=>a.id);if(!ids.length)return;
@@ -1359,7 +1366,7 @@ async function loadJobs(){
   try{
     const {data:js,error}=await sb.from('jobs').select('id,carrier_id,title,details,info,created_at').eq('active',true).neq('carrier_id',ME).order('created_at',{ascending:false}).limit(100);if(error)throw error;
     const cids=[...new Set((js||[]).map(j=>j.carrier_id))];
-    if(cids.length){const {data:cs}=await sb.from('profiles').select('id,role,name,handle,company,city,carrier_status').in('id',cids);for(const c of cs||[])addPerson(c)}
+    if(cids.length){const {data:cs}=await sb.from('profiles').select('id,role,handle,company,city,carrier_status').in('id',cids);for(const c of cs||[])addPerson(c)}
     const {data:ap}=await sb.from('applications').select('id,job_id,driver_a,driver_b,status');
     MYAPPS={};for(const x of ap||[])if(!MYAPPS[x.job_id]||x.driver_a===ME)MYAPPS[x.job_id]=x;
     const {data:iv}=await sb.from('job_invites').select('id,job_id,trial_id,carrier_id,created_at').order('created_at',{ascending:false});INV=iv||[];
