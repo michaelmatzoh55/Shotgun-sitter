@@ -206,7 +206,7 @@ const toast=t=>{const el=$('toast');el.textContent=t;el.hidden=false;clearTimeou
 const go=v=>{S.v=v;save();$('toast').hidden=true;draw();window.scrollTo(0,0)};
 const first=d=>d.name.split(' ')[0];
 const plate=(t,sub)=>`<div class="plate">${sub?`<small>${sub}</small>`:''}<h1>${t}</h1></div>`;
-const badges=d=>`${d.founding?'<span class="tag" style="border-color:var(--org);color:var(--org)">★ Founding Driver</span>':''}${d.psp?`<span class="tag g">${svg(P.shield,14,'#4ade80',2.6)}Safety history shared</span>`:''}${d.real&&d.hasCdl?'<span class="tag">CDL info: driver-stated</span>':''}`;
+const badges=d=>`${d.idv?`<span class="tag g">${svg(P.check,14,'#4ade80',3)}ID verified</span>`:''}${d.founding?'<span class="tag" style="border-color:var(--org);color:var(--org)">★ Founding Driver</span>':''}${d.psp?`<span class="tag g">${svg(P.shield,14,'#4ade80',2.6)}Safety history shared</span>`:''}${d.real&&d.hasCdl?'<span class="tag">CDL info: driver-stated</span>':''}`;
 const av=(d,s=64)=>`<div class="av ${d.verified?'v':''}" style="width:${s}px;height:${s}px;font-size:${s*.36}px">${d.name[0]||'?'}${(d.name.split(' ')[1]||'')[0]||''}${d.verified?`<span class="vb">${svg(P.check,14,'#160800',3.4)}</span>`:''}</div>`;
 const meAv=(s=64)=>`<div class="av v" style="width:${s}px;height:${s}px;font-size:${s*.36}px">${esc((S.me.name||'You')[0].toUpperCase())}</div>`;
 
@@ -361,7 +361,12 @@ verify:()=>{const c=S.ver.cdl,psp=S.psp;
   <p class="mute" style="margin:0">Carriers confirm your CDL and driving record with official records when they hire you. That's the law. This step helps co-drivers and carriers see you're serious first.</p>
   <div class="card vstep" style="border-left:4px solid ${c===1?'var(--ok)':'var(--org)'}"><div class="ic">${svg(P.card,28,c===1?'#4ade80':'#ff6a13')}</div><div style="flex:1"><div class="lbl">CDL info</div><div class="mute sm">${c===1&&S.cdl?`Class ${esc(S.cdl.cls)}${S.cdl.end&&S.cdl.end.length?' · '+esc(S.cdl.end.join('')):''} · ${esc(S.cdl.st)} · shown as driver-stated`:'Class, endorsements, state. 1 minute.'}</div></div>${c===1?`<button class="pill" style="padding:0 16px" data-go="vcdl">Edit</button>`:`<button class="pill on" style="padding:0 16px" data-go="vcdl">Start</button>`}</div>
   <div class="card vstep" style="border-left:4px solid ${psp?'var(--ok)':'var(--org)'}"><div class="ic">${svg(P.shield,28,psp?'#4ade80':'#ff6a13')}</div><div style="flex:1"><div class="lbl">Safety history (PSP)</div><div class="mute sm">${psp?'Shared. Only carriers you apply to can open it.':'Your FMCSA crash and inspection report. $10 from FMCSA.'}</div></div>${psp?svg(P.check,30,'#4ade80',3):`<button class="pill on" style="padding:0 16px" data-go="vpsp">Start</button>`}</div>
-  ${soon(P.face,'ID + selfie check','Scan your license and a quick selfie')}
+  ${(()=>{if(IDR.ready===undefined)setTimeout(idPing,0);if(!IDR.ready)return soon(P.face,'ID + selfie check','Scan your license and a quick selfie');
+    const st=S.idst||'none',ok=st==='verified';
+    const right=ok?svg(P.check,30,'#4ade80',3):st==='pending'?`<button class="pill" style="padding:0 14px" data-idchk>${IDR.busy?'Checking…':'Check'}</button>`:`<button class="pill on" style="padding:0 16px" data-idgo>${IDR.busy?'Opening…':st==='failed'?'Try again':'Start'}</button>`;
+    const sub=ok?'Verified. Your profile shows an ID verified badge.':st==='pending'?'Finish the scan in the window that opened, then tap Check.':st==='failed'?'That one didn\'t pass. Use your real license in good light.':'Scan your license and take a quick selfie. 2 minutes, free for you.';
+    return `<div class="card vstep" style="border-left:4px solid ${ok?'var(--ok)':'var(--org)'}"><div class="ic">${svg(P.face,28,ok?'#4ade80':'#ff6a13')}</div><div style="flex:1"><div class="lbl">ID + selfie check</div><div class="mute sm">${sub}</div></div>${right}</div>`})()}
+  ${IDR.ready&&S.idst!=='verified'?'<p class="mute sm" style="margin:0">Stripe runs the ID check. Shotgun Sitter never sees or keeps your license photo or selfie, only whether it passed.</p>':''}
   <div class="spacer"></div>
   <button class="btn" data-go2="matches">${c===1?'See my matches':'Skip for now — see matches'}</button></div>`},
 
@@ -544,7 +549,7 @@ jobs:()=>{
 
 me:()=>`<div class="pg">
   <div class="card" style="align-items:center;text-align:center">${meAv(92)}<div style="font:700 28px Oswald;text-transform:uppercase">${esc(S.me.name||'My rig')}</div><span class="mute" style="display:flex;gap:4px;align-items:center">${svg(P.pin,16)}${esc(S.me.city||'Home city not set')}</span>
-  <div>${S.founding?'<span class="tag" style="border-color:var(--org);color:var(--org)">★ Founding Driver</span>':''}${S.ver.cdl===1?'<span class="tag">CDL info: driver-stated</span>':'<span class="tag y">CDL info not added</span>'}${S.psp?`<span class="tag g">${svg(P.shield,14,'#4ade80',2.6)}Safety history shared</span>`:''}</div></div>
+  <div>${S.idst==='verified'?`<span class="tag g">${svg(P.check,14,'#4ade80',3)}ID verified</span>`:''}${S.founding?'<span class="tag" style="border-color:var(--org);color:var(--org)">★ Founding Driver</span>':''}${S.ver.cdl===1?'<span class="tag">CDL info: driver-stated</span>':'<span class="tag y">CDL info not added</span>'}${S.psp?`<span class="tag g">${svg(P.shield,14,'#4ade80',2.6)}Safety history shared</span>`:''}</div></div>
   ${S.cdl&&S.ver.cdl===1?`<div class="card" style="flex-direction:row;justify-content:space-between"><span class="mute">CDL</span><b>Class ${S.cdl.cls}${S.cdl.end.length?' · '+S.cdl.end.join(''):''} · ${S.cdl.st}</b></div>`:''}<div class="card">${Q.map(([k,l,o])=>`<div style="display:flex;justify-content:space-between;gap:8px"><span class="mute">${l}</span><b>${A(S.me[k]).map(i=>o[i]).join(' / ')}</b></div>`).join('')}</div>
   <div class="row"><button class="btn ghost" data-go="setup">Edit</button><button class="btn ghost" data-go="verify">CDL &amp; record</button></div>
   <button class="btn ghost" data-tabgo="trial">${(()=>{const n=incoming().length,t=curTrial();const rn=TR.runs.find(a=>runState(a)==='running');return rn?`Shakedown Run · day ${Math.min(14,sDay(rn))} of 14`:n?`Team up · ${n} invite${n>1?'s':''}`:t&&t.status==='team'?'My team':t&&t.status==='active'?'Team up · meet-up':'Team up'})()}</button>
@@ -654,7 +659,7 @@ const route=(a,b)=>`<div class="route">${esc(a)}<span class="ln"></span>${svg(P.
 const coLogo=(n,s=48)=>`<div class="logo2" style="width:${s}px;height:${s}px;font-size:${s*.4}px">${esc(ini(n))}</div>`;
 function addPerson(p){const c=p.role==='carrier';
   PEOPLE[p.id]={id:p.id,real:1,role:p.role,name:clean(c?(p.company||p.name):p.name)||(c?'Carrier':'Driver'),home:clean(p.city),
-    verified:c?(p.carrier_status==='approved'?1:0):0,hasCdl:!c&&!!(p.answers&&p.answers.cdl),founding:!!p.founding,psp:!!p.psp_shared,answers:p.answers||{}};return PEOPLE[p.id]}
+    verified:c?(p.carrier_status==='approved'?1:0):0,hasCdl:!c&&!!(p.answers&&p.answers.cdl),founding:!!p.founding,psp:!!p.psp_shared,idv:p.id_status==='verified',answers:p.answers||{}};return PEOPLE[p.id]}
 function dInfo(p){const m=p.answers&&p.answers.me,a=m||{},c=(p.answers&&p.answers.cdl)||null;
   return {cdl:c?`CDL-${clean(c.cls)}${c.end&&c.end.length?' · '+A(c.end).map(clean).join(''):''}${c.st?' · '+clean(c.st):''}`:'CDL not added yet',
     prefs:m?[Q[0][2][f1(a.truck)],'Home '+Q[1][2][f1(a.home)].toLowerCase(),Q[4][2][f1(a.pets)]]:[]}}
@@ -823,6 +828,8 @@ $('app').addEventListener('click',e=>{
   if('sendreport' in ds)return sendReport();
   if(ds.psp)return pspOpen(ds.psp);
   if('pspdel' in ds)return pspDel();
+  if('idgo' in ds)return idStart();
+  if('idchk' in ds)return idStatus();
   if(ds.go==='vcdl'&&S.cdl&&!D.edit){D={cls:S.cdl.cls||'A',end:A(S.cdl.end).slice(),st:S.cdl.st||'',exp:S.cdl.exp||'',agree:true,edit:1}}
   if(ds.go)return go(ds.go);
   if(ds.go2){S.tab=ds.go2;return go('app')}
@@ -905,7 +912,7 @@ async function doAuth(){
 async function afterLogin(uid,nav){
   if(ME&&ME!==uid){S=fresh();save()}
   ME=uid;
-  const {data:p}=await sb.from('profiles').select('role,name,company,city,answers,cdl_status,carrier_status,is_admin,psp_shared,founding').eq('id',uid).maybeSingle();
+  const {data:p}=await sb.from('profiles').select('role,name,company,city,answers,cdl_status,carrier_status,is_admin,psp_shared,founding,id_status').eq('id',uid).maybeSingle();
   S.role=p?p.role:'driver';S.admin=!!(p&&p.is_admin);
   if(p&&p.role==='carrier'){const a=p.answers||{};
     S.co=Object.assign({},S.co,a.co||{},{name:p.company||p.name||'',city:p.city||''});S.co.saved=!!(p.company||p.name);
@@ -914,10 +921,11 @@ async function afterLogin(uid,nav){
     CL.loaded=0;RT.loaded=0;loadCarrier();loadChats();listen();pushInit();return}
   if(p){const a=p.answers||{};
     if(p.name){S.me=Object.assign({},S.me,a.me||{},{name:p.name,city:p.city||''});if(a.cdl&&!S.cdl)S.cdl=a.cdl}
-    S.ver.cdl=['approved','stated','pending'].includes(p.cdl_status)&&a.cdl?1:0;S.cdlRej=false;S.psp=!!p.psp_shared;S.founding=!!p.founding;S.admin=!!p.is_admin;
+    S.ver.cdl=['approved','stated','pending'].includes(p.cdl_status)&&a.cdl?1:0;S.cdlRej=false;S.psp=!!p.psp_shared;S.founding=!!p.founding;S.idst=p.id_status||'none';S.admin=!!p.is_admin;
     save()}
   if(nav){S.tab='matches';go(p&&p.name?'app':'setup')}else{if(CVIEWS.includes(S.v))S.v='app';draw()}
   JL.loaded=0;loadDrivers();loadPasses();loadChats();listen();loadTrial();pushInit();
+  if(/idcheck=done/.test(location.search)){try{history.replaceState(null,'',location.pathname)}catch(e){}go('verify');idStatus()}
 }
 async function pushProfile(){
   if(!ME)return;const a={me:S.me};if(S.cdl)a.cdl={cls:S.cdl.cls,end:S.cdl.end,st:S.cdl.st,exp:S.cdl.exp||''};
@@ -926,12 +934,12 @@ async function pushProfile(){
 }
 async function loadDrivers(){
   if(!ME)return;
-  const {data,error}=await sb.from('profiles').select('id,name,city,years_exp,answers,cdl_status,founding,psp_shared').eq('role','driver').eq('looking',true).eq('banned',false).neq('id',ME).neq('name','').order('updated_at',{ascending:false}).limit(200);
+  const {data,error}=await sb.from('profiles').select('id,name,city,years_exp,answers,cdl_status,founding,psp_shared,id_status').eq('role','driver').eq('looking',true).eq('banned',false).neq('id',ME).neq('name','').order('updated_at',{ascending:false}).limit(200);
   if(error||!data)return;
   const real=data.map(p=>{const a=(p.answers&&p.answers.me)||{},c=(p.answers&&p.answers.cdl)||null;
     return {id:p.id,real:1,name:clean(p.name)||'Driver',age:'',sex:0,home:clean(p.city)||'Home city not set',mi:null,
       cdl:c?`CDL-${clean(c.cls)}${p.years_exp?' · '+p.years_exp+' yrs':''}${c.end&&c.end.length?' · '+A(c.end).map(clean).join(''):''}`:'CDL not added yet',
-      truck:f1(a.truck),hm:f1(a.home),run:f1(a.run),smoke:f1(a.smoke),pets:f1(a.pets),sleep:a.sleep==null?null:f1(a.sleep),music:a.music==null?null:f1(a.music),stars:0,past:0,verified:0,hasCdl:!!c,founding:!!p.founding,psp:!!p.psp_shared,clean:0,review:''}});
+      truck:f1(a.truck),hm:f1(a.home),run:f1(a.run),smoke:f1(a.smoke),pets:f1(a.pets),sleep:a.sleep==null?null:f1(a.sleep),music:a.music==null?null:f1(a.music),stars:0,past:0,verified:0,hasCdl:!!c,founding:!!p.founding,psp:!!p.psp_shared,idv:p.id_status==='verified',clean:0,review:''}});
   for(let i=DRIVERS.length-1;i>=0;i--)if(DRIVERS[i].real)DRIVERS.splice(i,1);
   DRIVERS.unshift(...real);S.real=real;save();
   if(S.v==='app'||S.v==='profile')draw();
@@ -985,6 +993,19 @@ async function sendCdl(){
     S.ver.cdl=1;save();await pushProfile();toast('CDL info saved');go('verify');
   }catch(e){toast("Didn't save. Check your signal and try again.")}
 }
+const IDR={};
+async function idPing(){if(!sb||IDR.pinging)return;IDR.pinging=1;try{const {data}=await sb.functions.invoke('id_start',{body:{action:'ping'}});IDR.ready=!!(data&&data.ready)}catch(e){IDR.ready=false}if(S.v==='verify')draw()}
+async function idStart(){if(!ME)return toast('Log in first');if(IDR.busy)return;IDR.busy=1;draw();const w=window.open('','_blank');
+  try{const {data,error}=await sb.functions.invoke('id_start',{body:{action:'start'}});if(error||!data)throw 1;
+    if(data.status==='verified'){S.idst='verified';save();if(w)w.close()}
+    else if(data.error==='too many'){if(w)w.close();toast('You\'ve used all 3 tries. Contact us from My Rig and we\'ll help.')}
+    else if(data.url){S.idst='pending';save();if(w)w.location=data.url;else location.href=data.url}else throw 1}
+  catch(e){if(w)w.close();toast("Couldn't start the ID check. Check your signal and try again.")}
+  IDR.busy=0;draw()}
+async function idStatus(){if(!ME||IDR.busy)return;IDR.busy=1;draw();
+  try{const {data}=await sb.functions.invoke('id_start',{body:{action:'status'}});if(data&&data.status){S.idst=data.status;save();
+    toast(data.status==='verified'?'ID verified':data.status==='failed'?"The ID check didn't pass. You can try again.":'Still checking. Finish the scan, then tap Check.')}}catch(e){}
+  IDR.busy=0;draw()}
 async function pspUpload(f){
   if(!ME||!f)return;if(f.size>10*1048576)return toast('That file is too big. Max 10 MB.');
   PU.busy=1;draw();
@@ -1100,12 +1121,12 @@ async function loadTrial(){
     if(error)throw error;
     const rows=(data||[]).filter(t=>t.status!=='declined');
     const ids=[...new Set(rows.map(tOther))].filter(id=>!who(id));
-    if(ids.length){const {data:ps}=await sb.from('profiles').select('id,role,name,city,cdl_status,answers,banned,founding,psp_shared').in('id',ids);for(const x of ps||[])if(!x.banned)addPerson(x)}
+    if(ids.length){const {data:ps}=await sb.from('profiles').select('id,role,name,city,cdl_status,answers,banned,founding,psp_shared,id_status').in('id',ids);for(const x of ps||[])if(!x.banned)addPerson(x)}
     TR.rows=rows.filter(t=>who(tOther(t)));
     const {data:ap}=await sb.from('applications').select('id,job_id,driver_a,driver_b,hired_at,shake,split_by').or(`driver_a.eq.${ME},driver_b.eq.${ME}`).not('hired_at','is',null).order('hired_at',{ascending:false}).limit(10);
     TR.runs=(ap||[]).filter(a=>a.driver_b);
     const oid=[...new Set(TR.runs.map(aOther))].filter(id=>!who(id));
-    if(oid.length){const {data:ps}=await sb.from('profiles').select('id,role,name,city,cdl_status,answers,banned,founding,psp_shared').in('id',oid);for(const x of ps||[])addPerson(x)}
+    if(oid.length){const {data:ps}=await sb.from('profiles').select('id,role,name,city,cdl_status,answers,banned,founding,psp_shared,id_status').in('id',oid);for(const x of ps||[])addPerson(x)}
     const jid=TR.runs.map(a=>a.job_id).filter(j=>!TR.jobs[j]);
     if(jid.length){const {data:js}=await sb.from('jobs').select('id,title,carrier_id,info').in('id',jid);for(const j of js||[])TR.jobs[j.id]=j;
       const cid=[...new Set((js||[]).map(j=>j.carrier_id))].filter(id=>!who(id));if(cid.length){const {data:cs}=await sb.from('profiles').select('id,role,name,company,city,carrier_status,answers').in('id',cid);for(const x of cs||[])addPerson(x)}}
@@ -1160,7 +1181,7 @@ async function loadTeams(){
   if(!ME||!sb||RT.busy)return;RT.busy=1;RT.err='';
   try{const {data,error}=await sb.rpc('ready_teams');if(error)throw error;const rows=data||[];
     const ids=[...new Set(rows.flatMap(r=>[r.a,r.b]))].filter(id=>!PEOPLE[id]);
-    if(ids.length){const {data:ps}=await sb.from('profiles').select('id,role,name,city,cdl_status,answers,banned,founding,psp_shared').in('id',ids);for(const x of ps||[])if(!x.banned)addPerson(x)}
+    if(ids.length){const {data:ps}=await sb.from('profiles').select('id,role,name,city,cdl_status,answers,banned,founding,psp_shared,id_status').in('id',ids);for(const x of ps||[])if(!x.banned)addPerson(x)}
     RT.rows=rows.filter(r=>PEOPLE[r.a]&&PEOPLE[r.b]);
     await loadRevs(RT.rows.flatMap(r=>[r.a,r.b]));
     const {data:iv}=await sb.from('job_invites').select('job_id,trial_id').eq('carrier_id',ME);RT.inv={};for(const x of iv||[])RT.inv[x.job_id+':'+x.trial_id]=1;
@@ -1199,7 +1220,7 @@ async function loadCarrier(){
     CJ=js||[];CA=[];
     if(CJ.length){const {data:ap,error:e2}=await sb.from('applications').select('id,job_id,driver_a,driver_b,status,created_at,hired_at,shake,split_by').in('job_id',CJ.map(j=>j.id)).order('created_at',{ascending:false});if(e2)throw e2;CA=ap||[]}
     const ids=[...new Set(CA.flatMap(a=>[a.driver_a,a.driver_b]).filter(Boolean))];
-    if(ids.length){const {data:ps}=await sb.from('profiles').select('id,role,name,city,cdl_status,answers,banned,founding,psp_shared').in('id',ids);for(const p of ps||[])if(!p.banned)addPerson(p);await loadRevs(ids)}
+    if(ids.length){const {data:ps}=await sb.from('profiles').select('id,role,name,city,cdl_status,answers,banned,founding,psp_shared,id_status').in('id',ids);for(const p of ps||[])if(!p.banned)addPerson(p);await loadRevs(ids)}
   }catch(e){CL.err="Couldn't load. Check your signal and tap Refresh."}
   CL.busy=0;CL.loaded=1;if(S.v==='capp')draw()}
 function markViewed(){const ids=CA.filter(a=>a.status==='sent'&&PEOPLE[a.driver_a]).map(a=>a.id);if(!ids.length)return;

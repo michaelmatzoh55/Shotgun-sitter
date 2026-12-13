@@ -31,7 +31,9 @@ Support email: shotgunsitterapp@gmail.com (also the sender for sign-up emails, t
 
 Shakedown Run is real: it counts actual days from the start date and saves to your account (private: your partner never sees it).
 
-Shown as "Coming soon" (not faked): ID + selfie check (planned: Stripe Identity). Placement-fee billing isn't built yet.
+ID + selfie check: Stripe Identity via edge functions `id_start` (ping/start/status, max 3 tries) and `id_webhook`
+(Stripe webhook, signature-checked). Needs secrets STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET; until set, the app shows it as "Coming soon".
+Webhook URL: https://rsffywvecqheojszwems.supabase.co/functions/v1/id_webhook (events identity.verification_session.*). Placement-fee billing isn't built yet.
 Sample drivers appear only when no real drivers exist, labeled "Example profile", and can't be messaged.
 
 ## iPhone app
