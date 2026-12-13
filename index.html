@@ -267,7 +267,7 @@ function gauge(score){
 }
 
 function tabs(){
-  const n=Object.keys(S.chats).filter(id=>{const d=who(id);return d&&d.real}).length;
+  const n=Object.keys(S.chats).filter(id=>{const d=who(id);return d&&d.real&&!(d.hq&&!S.chats[id].length)}).length;
   return `<nav class="tabs" aria-label="Main">${['matches','chat','jobs','me'].map(t=>`<button class="tab ${S.tab===t?'on':''}" data-tab="${t}">${svg(P[t])}${{matches:'MATCHES',chat:'CB CHAT',jobs:'TEAM JOBS',me:'MY RIG'}[t]}${t==='chat'&&n?`<em>${n}</em>`:''}</button>`).join('')}</nav>`;
 }
 
@@ -469,17 +469,18 @@ profile:()=>{const d=drv(S.with);if(!d){S.v='app';S.tab='matches';return V.match
   ${d.real?`<div class="row"><button class="btn ghost" data-block="${d.id}">Block</button><button class="btn ghost" data-report="${d.id}">Report</button></div>`:''}</div>`},
 
 chat:()=>{
-  const isR=id=>{const d=who(id);return d&&d.real},ids=Object.keys(S.chats).filter(isR),car=S.role==='carrier';
+  const isR=id=>{const d=who(id);return d&&d.real},car=S.role==='carrier';let ids=Object.keys(S.chats).filter(id=>isR(id)&&id!==HQ);
   if(!S.with||!S.chats[S.with]||!isR(S.with)){
-    return `<div class="pg">${plate('CB Chat')}${ids.length?ids.map(id=>{const d=who(id),last=S.chats[id].slice(-1)[0];return `<button class="card" style="flex-direction:row;align-items:center;text-align:left;color:inherit;font:inherit;cursor:pointer" data-msg="${id}">${av(d,52)}<div style="flex:1"><div class="lbl">${d.name}</div><div class="mute sm">${last?esc(last.t):'Break the ice'}</div></div></button>`}).join(''):`<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">Radio silence.</div><p class="mute">${car?'No conversations yet. Open a driver who applied and tap Message to start one.':'No conversations yet. Open a driver in Matches (or a job) and tap Message to start one.'}</p>${car?'<button class="btn" data-ctab="apps">See who applied</button>':'<button class="btn" data-tab="matches">Find a driver to message</button>'}</div>`}</div>`;
+    const hqRow=HQ&&who(HQ)?(()=>{const last=(S.chats[HQ]||[]).slice(-1)[0];return `<button class="card" style="flex-direction:row;align-items:center;text-align:left;color:inherit;font:inherit;cursor:pointer;border-left:4px solid var(--org)" data-msg="${HQ}">${av(who(HQ),52)}<div style="flex:1"><div class="lbl">Shotgun Sitter HQ</div><div class="mute sm">${last?esc(last.t):'Questions, problems, ideas? Message the team.'}</div></div></button>`})():'';
+    return `<div class="pg">${plate('CB Chat')}${hqRow}${ids.length?ids.map(id=>{const d=who(id),last=S.chats[id].slice(-1)[0];return `<button class="card" style="flex-direction:row;align-items:center;text-align:left;color:inherit;font:inherit;cursor:pointer" data-msg="${id}">${av(d,52)}<div style="flex:1"><div class="lbl">${d.name}</div><div class="mute sm">${last?esc(last.t):'Break the ice'}</div></div></button>`}).join(''):`<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">Radio silence.</div><p class="mute">${car?'No conversations yet. Open a driver who applied and tap Message to start one.':'No conversations yet. Open a driver in Matches (or a job) and tap Message to start one.'}</p>${car?'<button class="btn" data-ctab="apps">See who applied</button>':'<button class="btn" data-tab="matches">Find a driver to message</button>'}</div>`}</div>`;
   }
-  const d=who(S.with),m=S.chats[S.with],sub=d.role==='carrier'?(d.verified?'Checked carrier':'Carrier'):car?'Driver':fit(d).score+'% match';
+  const d=who(S.with),m=S.chats[S.with],sub=d.hq?'The Shotgun Sitter team · real people':d.role==='carrier'?(d.verified?'Checked carrier':'Carrier'):car?'Driver':fit(d).score+'% match';
   return `<div class="pg" style="padding-bottom:12px">
-  <div style="display:flex;align-items:center;gap:12px"><button class="pill" style="padding:0 12px" data-chatlist aria-label="All chats">${svg(P.back,22)}</button>${av(d,46)}<div style="flex:1"><div class="lbl">${esc(d.name)}</div><div class="sm" style="color:var(--org);font-weight:700">${sub}</div></div><button class="pill" style="padding:0 12px;flex:none" data-report="${d.id}">Report</button><button class="pill" style="padding:0 12px;flex:none" data-block="${d.id}">Block</button></div>
-  ${car?'':`<div class="toggle ${S.driving?'on':''}" data-drive role="switch" aria-checked="${S.driving}" tabindex="0"><span style="display:flex;gap:10px;align-items:center">${svg(P.truck,24)}I'm rolling</span><span class="sw"></span></div>`}
-  <div class="msgs" id="msgs">${m.length?m.map(x=>`<div class="m ${x.me?'me':'them'}">${esc(x.t)}</div>`).join(''):`<p class="mute" style="text-align:center">Break the ice with ${first(d)}.</p>`}${S.typing===d.id?`<div class="typing">${first(d).toUpperCase()} IS KEYING UP…</div>`:''}</div>
+  <div style="display:flex;align-items:center;gap:12px"><button class="pill" style="padding:0 12px" data-chatlist aria-label="All chats">${svg(P.back,22)}</button>${av(d,46)}<div style="flex:1"><div class="lbl">${esc(d.name)}</div><div class="sm" style="color:var(--org);font-weight:700">${sub}</div></div>${d.hq?"":`<button class="pill" style="padding:0 12px;flex:none" data-report="${d.id}">Report</button><button class="pill" style="padding:0 12px;flex:none" data-block="${d.id}">Block</button>`}</div>
+  ${car||d.hq?'':`<div class="toggle ${S.driving?'on':''}" data-drive role="switch" aria-checked="${S.driving}" tabindex="0"><span style="display:flex;gap:10px;align-items:center">${svg(P.truck,24)}I'm rolling</span><span class="sw"></span></div>`}
+  <div class="msgs" id="msgs">${m.length?m.map(x=>`<div class="m ${x.me?'me':'them'}">${esc(x.t)}</div>`).join(''):`<p class="mute" style="text-align:center">${d.hq?'Questions, problems, ideas? Send us a message and a real person will get back to you.':'Break the ice with '+first(d)+'.'}</p>`}${S.typing===d.id?`<div class="typing">${first(d).toUpperCase()} IS KEYING UP…</div>`:''}</div>
   ${S.driving&&!car?`<div class="mic">${svg(P.mic,42,'#ff6a13',2.4)}</div><p class="mute" style="text-align:center;margin:0">Hands on the wheel. Typing is locked.<br>Pull over to type.</p>`:
-  `<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px">${(car?['Still looking?','When can you start?','What lanes you want?','Can you call me?']:['10-4','What lanes you run?','Home time?','Call me at my next stop']).map(q=>`<button class="pill" style="padding:0 14px;flex:none" data-quick="${q}">${q}</button>`).join('')}</div>
+  `<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px">${(d.hq?[]:car?['Still looking?','When can you start?','What lanes you want?','Can you call me?']:['10-4','What lanes you run?','Home time?','Call me at my next stop']).map(q=>`<button class="pill" style="padding:0 14px;flex:none" data-quick="${q}">${q}</button>`).join('')}</div>
   <form id="send" style="display:flex;gap:8px"><input id="txt" placeholder="Type a message" autocomplete="off" aria-label="Message"><button class="btn" style="width:auto;flex:none;padding:0 20px">Send</button></form>`}
   </div>`},
 
@@ -672,7 +673,7 @@ const feeFree=a=>a.fee_status==='free';
 const jobTags=i=>`<div>${i.kind==='oo'?'<span class="tag" style="border-color:var(--org);color:var(--org)">Owner-operator · co-driver seat</span>':''}<span class="tag">${CQ[0][2][i.freight]||'Freight'}</span>${i.pay?`<span class="tag g">${i.pt==='pct'?esc(i.pay)+'% of each load':'$'+esc(i.pay)+(i.kind==='oo'?'/mi':'/mi team')}</span>`:''}${i.bonus?`<span class="tag g">$${(+i.bonus).toLocaleString()} sign-on bonus</span>`:''}<span class="tag">Home ${(HM[i.hm]||'').toLowerCase()}</span><span class="tag">${i.kind==='oo'?'Their truck':CQ[2][2][i.trucks]==='We supply'?'Truck supplied':CQ[2][2][i.trucks]==='Owner-ops'?'Owner-ops only':'Company truck or own'}</span>${i.haz?'<span class="tag">Hazmat (H)</span>':''}${i.pets?'<span class="tag">Pets OK</span>':'<span class="tag">No pets</span>'}${MINY[i.minYrs]?`<span class="tag">${MINY[i.minYrs]}+ yrs</span>`:''}</div>`;
 const route=(a,b)=>`<div class="route">${esc(a)}<span class="ln"></span>${svg(P.truck,22,'#ff6a13')}<span class="ln"></span>${esc(b)}</div>`;
 const coLogo=(n,s=48)=>`<div class="logo2" style="width:${s}px;height:${s}px;font-size:${s*.4}px">${esc(ini(n))}</div>`;
-function addPerson(p){const c=p.role==='carrier';
+function addPerson(p){if(PEOPLE[p.id]&&PEOPLE[p.id].hq)return;const c=p.role==='carrier';
   PEOPLE[p.id]={id:p.id,real:1,role:p.role,name:clean(c?(p.company||p.name):p.name)||(c?'Carrier':'Driver'),home:clean(p.city),
     verified:c?(p.carrier_status==='approved'?1:0):0,hasCdl:!c&&!!(p.answers&&p.answers.cdl),founding:!!p.founding,psp:!!p.psp_shared,idv:p.id_status==='verified',answers:p.answers||{}};return PEOPLE[p.id]}
 function dInfo(p){const m=p.answers&&p.answers.me,a=m||{},c=(p.answers&&p.answers.cdl)||null;
@@ -686,7 +687,7 @@ function jobFit(i){const why=[],me=S.me,end=S.cdl?A(S.cdl.end):[];
   if(i.haz){const h=end.includes('H')||end.includes('X');why.push([h,h?'You have hazmat':'Needs hazmat (H) on your CDL'])}
   return why}
 const partners=()=>{const ids=Object.keys(S.chats).filter(id=>{const d=who(id);return d&&d.real&&d.role!=='carrier'});const t=myTeam()||curTrial();if(t&&t.status!=='invited'){const o=tOther(t);const k=ids.indexOf(o);if(k>=0)ids.splice(k,1);if(who(o))ids.unshift(o)}return ids};
-const ctabs=()=>{const n=Object.keys(S.chats).filter(id=>who(id)).length;return `<nav class="tabs" aria-label="Carrier">${[['jobs','jobs','JOBS'],['apps','matches','APPLIED'],['teams','star','TEAMS'],['chat','chat','CB CHAT'],['co','truck','MY CO']].map(([t,ic,l])=>`<button class="tab ${S.ctab===t&&S.v==='capp'?'on':''}" data-ctab="${t}">${svg(P[ic])}${l}${t==='chat'&&n?`<em>${n}</em>`:''}</button>`).join('')}</nav>`};
+const ctabs=()=>{const n=Object.keys(S.chats).filter(id=>{const d=who(id);return d&&!(d.hq&&!S.chats[id].length)}).length;return `<nav class="tabs" aria-label="Carrier">${[['jobs','jobs','JOBS'],['apps','matches','APPLIED'],['teams','star','TEAMS'],['chat','chat','CB CHAT'],['co','truck','MY CO']].map(([t,ic,l])=>`<button class="tab ${S.ctab===t&&S.v==='capp'?'on':''}" data-ctab="${t}">${svg(P[ic])}${l}${t==='chat'&&n?`<em>${n}</em>`:''}</button>`).join('')}</nav>`};
 const CD={};let CP={};
 const goPost=()=>{const c=S.co;CP={oo:c.kind==='oo',pt:'mi',a:'',b:'',pay:'',bonus:'',freight:A(c.freight)[0]||0,hm:c.hm,trucks:c.kind==='oo'?0:c.trucks,pets:c.pets,haz:c.haz,minYrs:c.minYrs,d:''};go('cpost')};
 function csErr(){const e={};if((S.co.name||'').trim().length<2)e.name=S.co.kind==='oo'?'Enter your business name':'Enter your company name';if(!(S.co.city||'').trim())e.city='Enter your home terminal city';return e}
@@ -953,7 +954,7 @@ async function afterLogin(uid,nav){
     S.co=Object.assign({},S.co,a.co||{},{name:p.company||p.name||'',city:p.city||''});S.co.saved=!!(p.company||p.name);
     S.cver=p.carrier_status==='approved'?1:p.carrier_status==='pending'?'rev':0;S.cRej=p.carrier_status==='rejected';save();
     if(nav){S.ctab='jobs';go(S.co.saved?'capp':'csetup')}else{if(!CVIEWS.includes(S.v)&&!['contact','admin','report','welcome'].includes(S.v)){S.v='capp'}draw()}
-    CL.loaded=0;RT.loaded=0;loadCarrier();loadChats();listen();pushInit();
+    CL.loaded=0;RT.loaded=0;loadCarrier();loadHQ();loadChats();listen();pushInit();
     if(/card=(done|cancel)/.test(location.search)){const ok=/card=done/.test(location.search);try{history.replaceState(null,'',location.pathname)}catch(e){}S.ctab='co';go('capp');if(ok)cardCheck()}
     return}
   if(p){const a=p.answers||{};
@@ -961,7 +962,7 @@ async function afterLogin(uid,nav){
     S.ver.cdl=['approved','stated','pending'].includes(p.cdl_status)&&a.cdl?1:0;S.cdlRej=false;S.psp=!!p.psp_shared;S.founding=!!p.founding;S.idst=p.id_status||'none';S.admin=!!p.is_admin;
     save()}
   if(nav){S.tab='matches';go(p&&p.name?'app':'setup')}else{if(CVIEWS.includes(S.v))S.v='app';draw()}
-  JL.loaded=0;loadDrivers();loadPasses();loadChats();listen();loadTrial();pushInit();
+  JL.loaded=0;loadDrivers();loadPasses();loadHQ();loadChats();listen();loadTrial();pushInit();
   if(/idcheck=done/.test(location.search)){try{history.replaceState(null,'',location.pathname)}catch(e){}go('verify');idStatus()}
 }
 async function pushProfile(){
@@ -986,6 +987,11 @@ async function loadPasses(){
   if(data){for(const r of data)if(!S.passed.includes(r.target))S.passed.push(r.target);save();if(S.v==='app'&&S.tab==='matches')draw()}
 }
 function cPass(id){const d=drv(id);if(ME&&d&&d.real)sb.from('passes').insert({user_id:ME,target:id}).then(()=>{})}
+let HQ=null;
+async function loadHQ(){
+  if(!ME)return;try{const {data}=await sb.from('profiles').select('id').eq('is_admin',true).limit(1);const id=data&&data[0]&&data[0].id;if(!id||id===ME)return;
+  HQ=id;PEOPLE[id]={id,real:1,hq:1,role:'hq',name:'Shotgun Sitter HQ',home:'',verified:0};if((S.v==='app'&&S.tab==='chat')||(S.v==='capp'&&S.ctab==='chat'))draw()}catch(e){}
+}
 async function loadChats(){
   if(!ME)return;const {data:cs}=await sb.from('conversations').select('id,user_a,user_b');if(!cs||!cs.length)return;
   const by={};for(const c of cs){const o=c.user_a===ME?c.user_b:c.user_a;CH[o]=c.id;by[c.id]=o}
