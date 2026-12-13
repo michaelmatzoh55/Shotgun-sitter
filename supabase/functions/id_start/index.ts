@@ -2,7 +2,7 @@
 // body {action:"ping"}   -> {ready}  (is Stripe set up yet?)
 // body {action:"start"}  -> {url}    (opens Stripe's hosted check)
 // body {action:"status"} -> {status} (asks Stripe how it went, in case the webhook is slow)
-// Needs the STRIPE_SECRET_KEY secret. Max 3 tries per person, since each finished check costs money.
+// Needs the STRIPE_SECRET_KEY secret. With a sandbox key only the owner (is_admin) can use it. Max 3 tries per person, since each finished check costs money.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
@@ -27,14 +27,17 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
     const { action } = await req.json().catch(() => ({ action: "ping" }));
-    if (action === "ping") return json({ ready: !!KEY });
     if (!KEY) return json({ ready: false });
     const token = (req.headers.get("Authorization") || "").replace("Bearer ", "");
     const { data: u } = await db.auth.getUser(token);
     const uid = u?.user?.id;
+    // A sandbox (sk_test_) key lets anyone fake a pass, so only the owner can use it until the live key is in.
+    const live = KEY.startsWith("sk_live_") || KEY.startsWith("rk_live_");
+    const { data: p } = uid ? await db.from("profiles").select("id_status,id_attempts,id_session,banned,is_admin").eq("id", uid).maybeSingle() : { data: null };
+    const allowed = live || !!p?.is_admin;
+    if (action === "ping") return json({ ready: allowed, test: !live });
     if (!uid) return json({ error: "not signed in" }, 401);
-    const { data: p } = await db.from("profiles").select("id_status,id_attempts,id_session,banned").eq("id", uid).maybeSingle();
-    if (!p || p.banned) return json({ error: "not allowed" }, 403);
+    if (!p || p.banned || !allowed) return json({ error: "not allowed" }, 403);
     if (action === "status") {
       if (!p.id_session) return json({ status: p.id_status });
       const s = await stripe("identity/verification_sessions/" + p.id_session);

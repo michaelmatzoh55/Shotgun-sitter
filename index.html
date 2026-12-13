@@ -365,7 +365,7 @@ verify:()=>{const c=S.ver.cdl,psp=S.psp;
     const st=S.idst||'none',ok=st==='verified';
     const right=ok?svg(P.check,30,'#4ade80',3):st==='pending'?`<button class="pill" style="padding:0 14px" data-idchk>${IDR.busy?'Checking…':'Check'}</button>`:`<button class="pill on" style="padding:0 16px" data-idgo>${IDR.busy?'Opening…':st==='failed'?'Try again':'Start'}</button>`;
     const sub=ok?'Verified. Your profile shows an ID verified badge.':st==='pending'?'Finish the scan in the window that opened, then tap Check.':st==='failed'?'That one didn\'t pass. Use your real license in good light.':'Scan your license and take a quick selfie. 2 minutes, free for you.';
-    return `<div class="card vstep" style="border-left:4px solid ${ok?'var(--ok)':'var(--org)'}"><div class="ic">${svg(P.face,28,ok?'#4ade80':'#ff6a13')}</div><div style="flex:1"><div class="lbl">ID + selfie check</div><div class="mute sm">${sub}</div></div>${right}</div>`})()}
+    return `<div class="card vstep" style="border-left:4px solid ${ok?'var(--ok)':'var(--org)'}"><div class="ic">${svg(P.face,28,ok?'#4ade80':'#ff6a13')}</div><div style="flex:1"><div class="lbl">ID + selfie check${IDR.test?' <span class="tag y" style="margin:0 0 0 6px">Test mode · only you see this</span>':''}</div><div class="mute sm">${sub}</div></div>${right}</div>`})()}
   ${IDR.ready&&S.idst!=='verified'?'<p class="mute sm" style="margin:0">Stripe runs the ID check. Shotgun Sitter never sees or keeps your license photo or selfie, only whether it passed.</p>':''}
   <div class="spacer"></div>
   <button class="btn" data-go2="matches">${c===1?'See my matches':'Skip for now — see matches'}</button></div>`},
@@ -994,7 +994,7 @@ async function sendCdl(){
   }catch(e){toast("Didn't save. Check your signal and try again.")}
 }
 const IDR={};
-async function idPing(){if(!sb||IDR.pinging)return;IDR.pinging=1;try{const {data}=await sb.functions.invoke('id_start',{body:{action:'ping'}});IDR.ready=!!(data&&data.ready)}catch(e){IDR.ready=false}if(S.v==='verify')draw()}
+async function idPing(){if(!sb||IDR.pinging)return;IDR.pinging=1;try{const {data}=await sb.functions.invoke('id_start',{body:{action:'ping'}});IDR.ready=!!(data&&data.ready);IDR.test=!!(data&&data.test)}catch(e){IDR.ready=false}if(S.v==='verify')draw()}
 async function idStart(){if(!ME)return toast('Log in first');if(IDR.busy)return;IDR.busy=1;draw();const w=window.open('','_blank');
   try{const {data,error}=await sb.functions.invoke('id_start',{body:{action:'start'}});if(error||!data)throw 1;
     if(data.status==='verified'){S.idst='verified';save();if(w)w.close()}
