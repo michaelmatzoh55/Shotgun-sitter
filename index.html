@@ -469,10 +469,13 @@ profile:()=>{const d=drv(S.with);if(!d){S.v='app';S.tab='matches';return V.match
   ${d.real?`<div class="row"><button class="btn ghost" data-block="${d.id}">Block</button><button class="btn ghost" data-report="${d.id}">Report</button></div>`:''}</div>`},
 
 chat:()=>{
-  const isR=id=>{const d=who(id);return d&&d.real},car=S.role==='carrier';let ids=Object.keys(S.chats).filter(id=>isR(id)&&id!==HQ);
+  const isR=id=>{const d=who(id);return d&&d.real},car=S.role==='carrier';
+  if(S.with==='ch19'&&!car)return c19View();
+  let ids=Object.keys(S.chats).filter(id=>isR(id)&&id!==HQ);
   if(!S.with||!S.chats[S.with]||!isR(S.with)){
-    const hqRow=HQ&&who(HQ)?(()=>{const last=(S.chats[HQ]||[]).slice(-1)[0];return `<button class="card" style="flex-direction:row;align-items:center;text-align:left;color:inherit;font:inherit;cursor:pointer;border-left:4px solid var(--org)" data-msg="${HQ}">${av(who(HQ),52)}<div style="flex:1"><div class="lbl">Shotgun Sitter HQ</div><div class="mute sm">${last?esc(last.t):'Questions, problems, ideas? Message the team.'}</div></div></button>`})():'';
-    return `<div class="pg">${plate('CB Chat')}${hqRow}${ids.length?ids.map(id=>{const d=who(id),last=S.chats[id].slice(-1)[0];return `<button class="card" style="flex-direction:row;align-items:center;text-align:left;color:inherit;font:inherit;cursor:pointer" data-msg="${id}">${av(d,52)}<div style="flex:1"><div class="lbl">${d.name}</div><div class="mute sm">${last?esc(last.t):'Break the ice'}</div></div></button>`}).join(''):`<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">Radio silence.</div><p class="mute">${car?'No conversations yet. Open a driver who applied and tap Message to start one.':'No conversations yet. Open a driver in Matches (or a job) and tap Message to start one.'}</p>${car?'<button class="btn" data-ctab="apps">See who applied</button>':'<button class="btn" data-tab="matches">Find a driver to message</button>'}</div>`}</div>`;
+    const last19=C19.list.slice(-1)[0];if(!car&&!C19.loaded&&!C19.busy&&ME)setTimeout(loadC19,0);
+    const hqRow=car?'':`<button class="card" style="flex-direction:row;align-items:center;text-align:left;color:inherit;font:inherit;cursor:pointer;border-left:4px solid var(--org)" data-ch19><div class="av" style="width:52px;height:52px;font-size:18px">19</div><div style="flex:1"><div class="lbl">Channel 19 · All drivers</div><div class="mute sm">${last19?esc((last19.sender===ME?'You':last19.name||'Driver')+': '+last19.body):'Open chat for every driver. Say hey.'}</div></div></button>`;
+    return `<div class="pg">${plate('CB Chat')}${hqRow}${ids.length?ids.map(id=>{const d=who(id),last=S.chats[id].slice(-1)[0];return `<button class="card" style="flex-direction:row;align-items:center;text-align:left;color:inherit;font:inherit;cursor:pointer" data-msg="${id}">${av(d,52)}<div style="flex:1"><div class="lbl">${d.name}</div><div class="mute sm">${last?esc(last.t):'Break the ice'}</div></div></button>`}).join(''):`<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">${car?'Radio silence.':'Private chats'}</div><p class="mute">${car?'No conversations yet. Open a driver who applied and tap Message to start one.':'No private chats yet. Open a driver in Matches and tap Message to talk one-on-one.'}</p>${car?'<button class="btn" data-ctab="apps">See who applied</button>':'<button class="btn" data-tab="matches">Find a driver to message</button>'}</div>`}</div>`;
   }
   const d=who(S.with),m=S.chats[S.with],sub=d.hq?'The Shotgun Sitter team · real people':d.role==='carrier'?(d.verified?'Checked carrier':'Carrier'):car?'Driver':fit(d).score+'% match';
   return `<div class="pg" style="padding-bottom:12px">
@@ -832,6 +835,7 @@ function swipe(c){
 }
 function sendMsg(t){
   t=t.trim();if(!t)return;
+  if(S.with==='ch19'){const i=document.getElementById('txt');if(i)i.value='';return c19Send(t)}
   if(realSend(t))return;
   const id=S.with;(S.chats[id]=S.chats[id]||[]).push({me:1,t});S.typing=id;save();draw();
   setTimeout(()=>{S.typing=null;(S.chats[id]=S.chats[id]||[]).push({me:0,t:replies[S.chats[id].length%replies.length]});save();if(S.tab==='chat'&&S.with===id)draw()},1400);
@@ -894,6 +898,7 @@ $('app').addEventListener('click',e=>{
   if(ds.msg)return openMsg(ds.msg);
   if('drive' in ds){S.driving=!S.driving;save();return draw()}
   if('chatlist' in ds){S.with=null;save();return draw()}
+  if('ch19' in ds){S.with='ch19';loadC19();return draw()}
   if(ds.quick)return sendMsg(ds.quick);
   if(ds.trial)return startTrial(ds.trial);
   if(ds.tans)return trialAnswer(ds.tid,ds.tans==='1');
@@ -954,7 +959,7 @@ async function afterLogin(uid,nav){
     S.co=Object.assign({},S.co,a.co||{},{name:p.company||p.name||'',city:p.city||''});S.co.saved=!!(p.company||p.name);
     S.cver=p.carrier_status==='approved'?1:p.carrier_status==='pending'?'rev':0;S.cRej=p.carrier_status==='rejected';save();
     if(nav){S.ctab='jobs';go(S.co.saved?'capp':'csetup')}else{if(!CVIEWS.includes(S.v)&&!['contact','admin','report','welcome'].includes(S.v)){S.v='capp'}draw()}
-    CL.loaded=0;RT.loaded=0;loadCarrier();loadHQ();loadChats();listen();pushInit();
+    CL.loaded=0;RT.loaded=0;loadCarrier();loadChats();listen();pushInit();
     if(/card=(done|cancel)/.test(location.search)){const ok=/card=done/.test(location.search);try{history.replaceState(null,'',location.pathname)}catch(e){}S.ctab='co';go('capp');if(ok)cardCheck()}
     return}
   if(p){const a=p.answers||{};
@@ -962,7 +967,7 @@ async function afterLogin(uid,nav){
     S.ver.cdl=['approved','stated','pending'].includes(p.cdl_status)&&a.cdl?1:0;S.cdlRej=false;S.psp=!!p.psp_shared;S.founding=!!p.founding;S.idst=p.id_status||'none';S.admin=!!p.is_admin;
     save()}
   if(nav){S.tab='matches';go(p&&p.name?'app':'setup')}else{if(CVIEWS.includes(S.v))S.v='app';draw()}
-  JL.loaded=0;loadDrivers();loadPasses();loadHQ();loadChats();listen();loadTrial();pushInit();
+  JL.loaded=0;loadDrivers();loadPasses();loadChats();C19.loaded=0;loadC19();listen();loadTrial();pushInit();
   if(/idcheck=done/.test(location.search)){try{history.replaceState(null,'',location.pathname)}catch(e){}go('verify');idStatus()}
 }
 async function pushProfile(){
@@ -988,6 +993,28 @@ async function loadPasses(){
 }
 function cPass(id){const d=drv(id);if(ME&&d&&d.real)sb.from('passes').insert({user_id:ME,target:id}).then(()=>{})}
 let HQ=null;
+const C19={list:[],loaded:0,busy:0};let c19chan=null;
+async function loadC19(){if(!ME||S.role==='carrier'||C19.busy)return;C19.busy=1;
+  const {data}=await sb.from('channel_messages').select('id,sender,name,body,created_at').order('created_at',{ascending:false}).limit(150);
+  C19.busy=0;C19.loaded=1;C19.list=(data||[]).reverse();
+  if(!c19chan){c19chan=sb.channel('ch19-'+ME).on('postgres_changes',{event:'INSERT',schema:'public',table:'channel_messages'},({new:m})=>{if(!m||C19.list.some(x=>x.id===m.id))return;C19.list.push(m);if(C19.list.length>300)C19.list.shift();if(S.v==='app'&&S.tab==='chat')draw()}).on('postgres_changes',{event:'DELETE',schema:'public',table:'channel_messages'},({old:o})=>{C19.list=C19.list.filter(x=>x.id!==o.id);if(S.v==='app'&&S.tab==='chat')draw()}).subscribe()}
+  if(S.v==='app'&&S.tab==='chat')draw()}
+async function c19Send(t){t=t.slice(0,500);if(!ME){toast('Log in to talk on Channel 19');return}
+  const {data,error}=await sb.from('channel_messages').insert({sender:ME,body:t}).select('id,sender,name,body,created_at').single();
+  if(error){toast(/blocked/.test(error.message||'')?"Not sent. Threats and slurs aren't allowed on Shotgun Sitter.":/slow down/.test(error.message||'')?'Slow down a sec, driver.':"Didn't send. Check your signal.");return}
+  if(!C19.list.some(x=>x.id===data.id))C19.list.push(data);draw()}
+function c19View(){
+  if(!C19.loaded&&!C19.busy)setTimeout(loadC19,0);
+  const L=C19.list,when=d=>{const x=new Date(d),m=(Date.now()-x)/60000;return m<1?'now':m<60?Math.floor(m)+'m':m<1440?Math.floor(m/60)+'h':x.toLocaleDateString()};
+  return `<div class="pg" style="padding-bottom:12px">
+  <div style="display:flex;align-items:center;gap:12px"><button class="pill" style="padding:0 12px" data-chatlist aria-label="All chats">${svg(P.back,22)}</button><div style="flex:1"><div class="lbl">Channel 19</div><div class="sm" style="color:var(--org);font-weight:700">Open chat · every driver on Shotgun Sitter</div></div></div>
+  <div class="msgs" id="msgs">${!C19.loaded?'<p class="mute" style="text-align:center">Tuning in…</p>':L.length?L.map(x=>{const me=x.sender===ME;return `<div class="m ${me?'me':'them'}">${me?'':who(x.sender)?`<button data-open="${x.sender}" style="all:unset;cursor:pointer;display:block;font:700 12px Oswald;letter-spacing:.06em;text-transform:uppercase;color:var(--org)">${esc(x.name||'Driver')} · ${when(x.created_at)}</button>`:`<div style="font:700 12px Oswald;letter-spacing:.06em;text-transform:uppercase;color:var(--org)">${esc(x.name||'Driver')} · ${when(x.created_at)}</div>`}${esc(x.body)}</div>`}).join(''):'<p class="mute" style="text-align:center">Quiet on 19 right now. Say something, break the silence.</p>'}</div>
+  ${S.driving?`<div class="mic">${svg(P.mic,42,'#ff6a13',2.4)}</div><p class="mute" style="text-align:center;margin:0">Hands on the wheel. Typing is locked.<br>Pull over to type.</p>`:
+  `<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px">${['Breaker 1-9','Anybody running team?','Where y\'all headed?','10-4'].map(q=>`<button class="pill" style="padding:0 14px;flex:none" data-quick="${q}">${q}</button>`).join('')}</div>
+  <form id="send" style="display:flex;gap:8px"><input id="txt" placeholder="Talk to every driver" autocomplete="off" aria-label="Message to Channel 19" maxlength="500"><button class="btn" style="width:auto;flex:none;padding:0 20px">Send</button></form>`}
+  <p class="mute sm" style="text-align:center;margin:0">Everyone can see this. No phone numbers or addresses here, use a private message. Tap a name to see their profile, report or block.</p>
+  </div>`}
+
 async function loadHQ(){
   if(!ME)return;try{const {data}=await sb.from('profiles').select('id').eq('is_admin',true).limit(1);const id=data&&data[0]&&data[0].id;if(!id||id===ME)return;
   HQ=id;PEOPLE[id]={id,real:1,hq:1,role:'hq',name:'Shotgun Sitter HQ',home:'',verified:0};if((S.v==='app'&&S.tab==='chat')||(S.v==='capp'&&S.ctab==='chat'))draw()}catch(e){}
