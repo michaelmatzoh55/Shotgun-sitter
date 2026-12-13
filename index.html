@@ -1385,6 +1385,21 @@ if(sb){
   sb.auth.getSession().then(({data})=>{const s=data&&data.session;if(s)afterLogin(s.user.id,false);else if(CVIEWS.includes(S.v)||S.role==='carrier'){S.v='welcome';save();draw()}}).catch(()=>{});
   sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')ME=null});
 }
+/* open on the home screen: every fresh launch, and after 30+ minutes in the background.
+   Sign-up and verification steps are left alone so nobody loses their place mid-form. */
+function goHome(){
+  const inApp=['app','capp','profile','report','admin'];
+  if(!inApp.includes(S.v))return false;
+  if(S.v==='capp'||S.role==='carrier'){S.v='capp';S.ctab='jobs'}else{S.v='app';S.tab='matches'}
+  S.with=null;save();return true;
+}
+goHome();
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hiddenAt=Date.now();return}
+  if(hiddenAt&&Date.now()-hiddenAt>30*60*1000&&goHome()){draw();window.scrollTo(0,0)}
+  hiddenAt=0;
+});
 draw();
 }
 </script>
