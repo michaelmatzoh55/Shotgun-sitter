@@ -64,12 +64,13 @@ function build(){
   rig=truck();scene.add(rig);
 
   // exhaust puffs
-  const st=canvasTex(64,64,(x,w)=>{const gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(120,115,115,.55)');gr.addColorStop(1,'rgba(120,115,115,0)');x.fillStyle=gr;x.fillRect(0,0,w,w)});
-  for(let i=0;i<14;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:st,transparent:true,depthWrite:false,fog:true}));sp.userData={side:i%2?1:-1,t:i/14};scene.add(sp);puffs.push(sp)}
+  const st=canvasTex(128,128,(x,w)=>{let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<70;i++){const a=rnd()*6.283,d=rnd()*30,r=9+rnd()*24,cx=64+Math.cos(a)*d,cy=64+Math.sin(a)*d;const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba(255,255,255,.17)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,w)}});
+  for(let i=0;i<40;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:st,color:0x9a918a,transparent:true,depthWrite:false,fog:true}));sp.userData={side:i%2?1:-1,t:(i>>1)/20,r:i*2.39,j:((i*7919)%100)/100-.5};scene.add(sp);puffs.push(sp)}
 
   cam=new THREE.PerspectiveCamera(36,1,.1,900);
 }
 
+function puff(s,k){const u=s.userData;s.position.set(rig.position.x+u.side*1.32+u.j*.5*k+k*.35,4.5+k*2.6+k*k*.8,-.78-k*7);s.scale.setScalar(.25+k*2.6+k*k*1.2);s.material.rotation=u.r+k*1.4;s.material.opacity=Math.min(1,k*10)*Math.pow(1-k,2)*.7}
 function truck(){
   const G=new THREE.Group();
   const paint=new THREE.MeshPhysicalMaterial({color:0xd8460a,metalness:.45,roughness:.32,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:1.2});
@@ -142,6 +143,16 @@ function truck(){
   }
   for(const s of[-1,1]){add(cyl(.035,.085,.55,20),chrome,s*.32,3.4,.05,H);add(cyl(.02,.02,.12),chrome,s*.32,3.33,-.1)}
   add(new THREE.BoxGeometry(2.39,.05,1.5),chrome,0,1.72,-.15);
+  for(const s of[-1,1]){const x=s*1.187;
+    add(new THREE.BoxGeometry(.012,1.45,.018),black,x,2.28,.5);add(new THREE.BoxGeometry(.012,1.45,.018),black,x,2.28,-.72);add(new THREE.BoxGeometry(.012,.018,1.22),black,x,1.56,-.11);
+    add(cyl(.02,.02,.85,10),chrome,s*1.21,2.25,.62);
+    add(new THREE.BoxGeometry(.02,.42,.7),glass,s*1.188,3.25,-2.1);add(new THREE.BoxGeometry(.012,.46,.74),black,s*1.186,3.25,-2.1);
+    add(new THREE.BoxGeometry(.1,.04,.05),amber,s*1.08,1.3,2.62);
+    for(let i=0;i<4;i++)add(new THREE.BoxGeometry(.012,.035,.32),black,s*.672,1.62+i*.08,2.45);
+    add(new THREE.BoxGeometry(.5,.72,.03),rubber,s*1.08,.6,-4.6);add(new THREE.BoxGeometry(.5,.05,.04),chrome,s*1.08,.95,-4.6);
+    add(cyl(.05,.05,1.0,10),satin,s*.9,.55,-5.8);add(new THREE.BoxGeometry(.25,.05,.25),satin,s*.9,.06,-5.8)}
+  add(RB(.1,.08,.2,.02),chrome,0,2.13,3.0);
+  for(let i=0;i<9;i++)add(new THREE.BoxGeometry(.03,1.1,.02),black,-.48+i*.12,1.52,3.185);
   // visor + cab lights
   add(new THREE.BoxGeometry(2.24,.06,.34),black,0,3.17,.74,.16);
   for(let i=0;i<5;i++){add(RB(.12,.05,.05,.02),amber,-.48+i*.24,3.31,.5)}
@@ -178,8 +189,7 @@ function frame(now){
   road.material.map.offset.y-=dt*v/12.5*(still?0:1);
   for(const p of posts){p.position.z+=dt*v*(still?0:1);if(p.position.z>14)p.position.z-=196}
   rig.position.y=Math.sin(T*23)*.006+Math.sin(T*1.7)*.01;rig.rotation.z=Math.sin(T*1.3)*.004;
-  for(const s of puffs){const u=s.userData;u.t=(u.t+dt*.45)%1;const k=u.t;
-    s.position.set(rig.position.x+u.side*1.32+k*.6,4.55+k*2.4,-.78+k*5.5);s.scale.setScalar(.35+k*2.2);s.material.opacity=(1-k)*.8}
+  for(const s of puffs){const u=s.userData;u.t=(u.t+dt*.42)%1;puff(s,u.t)}
   const a=Math.sin(T*.13);
   cam.position.set(3.1+a*1.6,1.25+Math.sin(T*.21)*.15,10.8-Math.abs(a)*.6);
   cam.lookAt(-.1,2.05,.4);
