@@ -77,7 +77,7 @@ function truck(){
   const satin=new THREE.MeshStandardMaterial({color:0xcfd4d9,metalness:1,roughness:.3});
   const black=new THREE.MeshStandardMaterial({color:0x0c0d0f,roughness:.55,metalness:.3});
   const rubber=new THREE.MeshStandardMaterial({color:0x121212,roughness:.92});
-  const glare=canvasTex(128,128,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#000');g.addColorStop(.38,'#000');g.addColorStop(.46,'#ffb070');g.addColorStop(.52,'#000');g.addColorStop(.62,'#000');g.addColorStop(.66,'#c87040');g.addColorStop(.7,'#000');x.fillStyle=g;x.fillRect(0,0,w,h);const v=x.createLinearGradient(0,0,0,h);v.addColorStop(0,'rgba(255,140,70,.35)');v.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=v;x.fillRect(0,0,w,h)});
+  const glare=canvasTex(128,128,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#000');g.addColorStop(.3,'#000');g.addColorStop(.5,'#5a3018');g.addColorStop(.75,'#000');x.fillStyle=g;x.fillRect(0,0,w,h);const v=x.createLinearGradient(0,0,0,h);v.addColorStop(0,'rgba(255,140,70,.35)');v.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=v;x.fillRect(0,0,w,h)});
   const glass=new THREE.MeshStandardMaterial({color:0x5a6470,metalness:1,roughness:.03,envMapIntensity:1.4,emissive:0xffffff,emissiveMap:glare,emissiveIntensity:.45});
   const lamp=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xfff2d8,emissiveIntensity:5});
   const amber=new THREE.MeshStandardMaterial({color:0xffaa30,emissive:0xff9a20,emissiveIntensity:4});
@@ -114,8 +114,7 @@ function truck(){
     const sl=new THREE.SpotLight(0xfff0d0,60,45,.42,.6,1.4);sl.position.set(s*.86,1.3,3.2);sl.target.position.set(s*.6,0,18);G.add(sl,sl.target);
     // air cleaner
     add(cyl(.22,.22,.95),chrome,s*1.35,1.95,.95);add(cyl(.23,.23,.05),black,s*1.35,1.95,.95);
-    // hood mirror
-    add(cyl(.012,.012,.4),chrome,s*1.08,2.25,2.7,0,0,s*.6);add(RB(.08,.16,.12,.03),black,s*1.2,2.4,2.7);
+    
   }
   // cab
   add(RB(2.36,1.78,1.56,.15),paint,0,2.41,-.15);
