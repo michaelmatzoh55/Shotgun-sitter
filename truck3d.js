@@ -76,7 +76,8 @@ function truck(){
   const chrome=new THREE.MeshStandardMaterial({color:0xffffff,metalness:1,roughness:.07,envMapIntensity:1.6});
   const satin=new THREE.MeshStandardMaterial({color:0xcfd4d9,metalness:1,roughness:.3});
   const black=new THREE.MeshStandardMaterial({color:0x0c0d0f,roughness:.55,metalness:.3});
-  const rubber=new THREE.MeshStandardMaterial({color:0x121212,roughness:.92});
+  const tread=canvasTex(256,32,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#000';for(let i=0;i<w;i+=8){x.fillRect(i,0,3,h)}x.fillRect(0,h*.45,w,h*.1)});tread.wrapS=tread.wrapT=THREE.RepeatWrapping;
+  const rubber=new THREE.MeshStandardMaterial({color:0x161616,roughness:.88,bumpMap:tread,bumpScale:3});
   const glare=canvasTex(128,128,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#000');g.addColorStop(.3,'#000');g.addColorStop(.5,'#5a3018');g.addColorStop(.75,'#000');x.fillStyle=g;x.fillRect(0,0,w,h);const v=x.createLinearGradient(0,0,0,h);v.addColorStop(0,'rgba(255,140,70,.35)');v.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=v;x.fillRect(0,0,w,h)});
   const glass=new THREE.MeshStandardMaterial({color:0x5a6470,metalness:1,roughness:.03,envMapIntensity:1.4,emissive:0xffffff,emissiveMap:glare,emissiveIntensity:.45});
   const lamp=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xfff2d8,emissiveIntensity:5});
@@ -101,17 +102,20 @@ function truck(){
   add(new THREE.BoxGeometry(.04,1.16,.045),chrome,0,1.52,3.205);
   add(RB(.3,.1,.03,.02),new THREE.MeshStandardMaterial({color:0xff6a13,emissive:0xff4a00,emissiveIntensity:.6,metalness:.5,roughness:.3}),0,2.06,3.2);
   // hood + fender skirt
-  add(RB(1.34,.98,2.45,.14),paint,0,1.62,1.85);
-  add(RB(2.36,.42,2.0,.17),paint,0,1.27,2.05);
+  {const hg=RB(1.4,.98,2.45,.16),P=hg.attributes.position;for(let i=0;i<P.count;i++){const k=(P.getZ(i)+1.225)/2.45;P.setX(i,P.getX(i)*(1.02-.1*k));if(P.getY(i)>0)P.setY(i,P.getY(i)-.07*k)}hg.computeVertexNormals();add(hg,paint,0,1.62,1.85)}
+  add(new THREE.BoxGeometry(1.36,.02,.02),black,0,2.07,.62);
+  {const fs=new THREE.Shape(),a0=.1,a1=Math.PI-.02,Ro=.76,Ri=.64;fs.moveTo(Math.cos(a0)*Ro,Math.sin(a0)*Ro);fs.absarc(0,0,Ro,a0,a1,false);fs.lineTo(Math.cos(a1)*Ri,Math.sin(a1)*Ri);fs.absarc(0,0,Ri,a1,a0,true);fs.closePath();
+   const fg=new THREE.ExtrudeGeometry(fs,{depth:.5,bevelEnabled:true,bevelSize:.035,bevelThickness:.035,bevelSegments:4,curveSegments:40});fg.translate(0,0,-.25);fg.rotateY(-Math.PI/2);
+   for(const s of[-1,1]){add(fg,paint,s*1.08,.53,2.3);add(new THREE.BoxGeometry(.04,.5,.06),black,s*.82,1.18,2.95)}}
   for(const s of[-1,1]){
     // wheel arch shadow
     add(new THREE.CylinderGeometry(.64,.64,.36,32,1,true,0,Math.PI),black,s*1.06,1.0,2.3,0,0,H).material=new THREE.MeshStandardMaterial({color:0x050505,side:THREE.DoubleSide});
     // headlights
-    add(RB(.46,.24,.12,.05),chrome,s*.86,1.3,3.05);
-    add(new THREE.BoxGeometry(.18,.14,.03),lamp,s*.76,1.3,3.115);
-    add(new THREE.BoxGeometry(.16,.14,.03),lamp,s*.96,1.3,3.115);
-    add(new THREE.BoxGeometry(.12,.09,.03),amber,s*1.1,1.12,3.06);
-    const sl=new THREE.SpotLight(0xfff0d0,60,45,.42,.6,1.4);sl.position.set(s*.86,1.3,3.2);sl.target.position.set(s*.6,0,18);G.add(sl,sl.target);
+    add(RB(.46,.24,.16,.05),chrome,s*.95,1.2,2.98);
+    add(new THREE.BoxGeometry(.18,.14,.03),lamp,s*.85,1.2,3.065);
+    add(new THREE.BoxGeometry(.16,.14,.03),lamp,s*1.05,1.2,3.065);
+    add(new THREE.BoxGeometry(.14,.06,.03),amber,s*1.2,.98,2.96);
+    const sl=new THREE.SpotLight(0xfff0d0,60,45,.42,.6,1.4);sl.position.set(s*.95,1.2,3.15);sl.target.position.set(s*.6,0,18);G.add(sl,sl.target);
     // air cleaner
     add(cyl(.22,.22,.95),chrome,s*1.35,1.95,.95);add(cyl(.23,.23,.05),black,s*1.35,1.95,.95);
     
@@ -136,6 +140,8 @@ function truck(){
     add(cyl(.125,.11,.08),chrome,s*1.32,4.48,-.78);
     for(let i=0;i<4;i++)add(new THREE.BoxGeometry(.02,.02,.02),black,s*1.32,1.9+i*.25,-.64);
   }
+  for(const s of[-1,1]){add(cyl(.035,.085,.55,20),chrome,s*.32,3.4,.05,H);add(cyl(.02,.02,.12),chrome,s*.32,3.33,-.1)}
+  add(new THREE.BoxGeometry(2.39,.05,1.5),chrome,0,1.72,-.15);
   // visor + cab lights
   add(new THREE.BoxGeometry(2.24,.06,.34),black,0,3.17,.74,.16);
   for(let i=0;i<5;i++){add(RB(.12,.05,.05,.02),amber,-.48+i*.24,3.31,.5)}
