@@ -938,7 +938,7 @@ async function pushProfile(){
 }
 async function loadDrivers(){
   if(!ME)return;
-  const {data,error}=await sb.from('profiles').select('id,name,city,years_exp,answers,cdl_status,founding,psp_shared,id_status').eq('role','driver').eq('looking',true).eq('banned',false).neq('id',ME).neq('name','').order('updated_at',{ascending:false}).limit(200);
+  const {data,error}=await sb.from('profiles').select('id,name,city,years_exp,answers,cdl_status,founding,psp_shared,id_status').eq('role','driver').eq('looking',true).eq('banned',false).eq('is_admin',false).neq('id',ME).neq('name','').order('updated_at',{ascending:false}).limit(200);
   if(error||!data)return;
   const real=data.map(p=>{const a=(p.answers&&p.answers.me)||{},c=(p.answers&&p.answers.cdl)||null;
     return {id:p.id,real:1,name:clean(p.name)||'Driver',age:'',sex:0,home:clean(p.city)||'Home city not set',mi:null,
