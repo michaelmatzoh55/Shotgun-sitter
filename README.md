@@ -5,8 +5,20 @@ Backend: Supabase project `shotgun-sitter` (ref rsffywvecqheojszwems).
 Deploy: Vercel, static, output = repo root. Pushing to `main` redeploys.
 
 Live on Supabase (driver side): email sign-up / log-in, profiles, real drivers in Matches (mixed with sample drivers),
-passes, real-time CB Chat, CDL photo upload for manual review (bucket `cdl`, status `pending`), block, report,
-log out, delete account (`delete_my_account()`).
+passes, real-time CB Chat, block, report, log out, delete account (`delete_my_account()`).
+
+No hand-checking by the owner:
+- CDL info is driver-stated (class, endorsements, state, expiry; cdl_status `stated`). No license photos or numbers stored.
+- PSP: drivers order their own report from FMCSA and upload it (bucket `psp`, private). Only carriers they applied to can open it (`psp_url`).
+- Carriers: edge function `carrier_check` checks USDOT against FMCSA QCMobile (allowed to operate, BI/PD insurance on file, name match).
+  Needs the `FMCSA_WEBKEY` secret; without it, carriers fall back to Owner review.
+- Reports: 2 different trusted reporters auto-hide a user (trigger `reports_auto_hide`, profiles.auto_hidden). Owner can restore.
+- Chat: trigger `messages_filter` blocks threats and slurs.
+- Founding Driver: first 100 drivers with a name get profiles.founding. Welcome screen shows spots left; totals stay hidden until 500 drivers (`SHOW_TOTALS_AT`).
+
+Flow: Match → CB chat → Team up (meet-up checklist) → both lock in = ready team → apply together →
+carrier marks Hired → 14-day Shakedown Run (applications.hired_at/shake). Either driver can split (`shake_split`) before day 14.
+Carrier sees "fee due after day 14" / "split, no fee". Reviews open 2 days into a hired run together.
 
 Owner tools (profiles.is_admin): My Rig → Owner review — approve/reject CDLs, handle reports (ban = profiles.banned),
 read Contact us messages (table support_messages). Terms: terms.html, Privacy: privacy.html. Sign-up requires agreeing to Terms.
@@ -18,9 +30,8 @@ Support email: shotgunsitterapp@gmail.com (also the sender for sign-up emails, t
 
 Shakedown Run is real: it counts actual days from the start date and saves to your account (private: your partner never sees it).
 
-Shown as "Coming soon" (not faked): selfie check, driving record check.
+Shown as "Coming soon" (not faked): ID + selfie check (planned: Stripe Identity). Placement-fee billing isn't built yet.
 Sample drivers appear only when no real drivers exist, labeled "Example profile", and can't be messaged.
-Shakedown Run is a private on-device tracker.
 
 ## iPhone app
 The App Store build wraps this same site with Capacitor (`ios/`, app ID com.shotgunsitter.app). See `appstore/build-on-mac.md` to build it. The site itself still deploys to Vercel with no build step (`.vercelignore` keeps the iPhone files out). Inside the app, sign-up email links and Terms/Privacy open the website.
