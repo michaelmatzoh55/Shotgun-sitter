@@ -179,6 +179,7 @@ function frame(now){
   cam.position.set(3.1+a*1.6,1.25+Math.sin(T*.21)*.15,10.8-Math.abs(a)*.6);
   cam.lookAt(-.1,2.05,.4);
   composer.render();
+  if(host&&!host.classList.contains('live'))host.classList.add('live');
 }
 
 function mount(){

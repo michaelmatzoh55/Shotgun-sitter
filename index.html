@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon-192.png?v=3">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" href="poster.jpg" as="image">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <meta name="apple-mobile-web-app-title" content="Shotgun Sitter">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -49,9 +52,10 @@ h1{margin:0;font:700 clamp(28px,8vw,36px)/1.05 Oswald,sans-serif;text-transform:
 
 <style>
 .scene{position:relative;margin:-18px -14px 0;height:380px;overflow:hidden;border-bottom:3px solid var(--org)}
-.scene{background:linear-gradient(#060708,#1e0c06 40%,#8a2e08 64%,#ff7a1f 79%,#141416 79%)}
+.scene{background:url(poster.jpg) center 60%/cover no-repeat,linear-gradient(#060708,#1e0c06 40%,#8a2e08 64%,#ff7a1f 79%,#141416 79%)}
+.scene canvas{opacity:0;transition:opacity .7s}.scene.live canvas{opacity:1}
 .scene svg,.scene canvas{position:absolute;inset:0;width:100%;height:100%}
-.scene svg{opacity:0}.scene.nogl svg{opacity:1}.scene.gl svg{display:none}
+.scene svg{display:none}
 .idle{animation:idle .12s steps(2) infinite}@keyframes idle{50%{transform:translateY(.7px)}}
 .puff{transform-box:fill-box;transform-origin:center;animation:puff 2.2s ease-out infinite;opacity:0}@keyframes puff{0%{opacity:.9;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(26px,-70px) scale(3)}}
 .flare{animation:fl 2.5s ease-in-out infinite}@keyframes fl{50%{opacity:.75}}

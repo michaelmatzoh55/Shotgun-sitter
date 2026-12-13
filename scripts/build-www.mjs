@@ -4,7 +4,7 @@ import { rmSync, mkdirSync, cpSync, existsSync, readFileSync, writeFileSync } fr
 const out = 'www';
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out);
-for (const f of ['index.html', 'truck3d.js', 'vendor', 'terms.html', 'privacy.html', 'support.html', 'icon.png', 'icon-192.png', 'apple-touch-icon.png', 'fonts']) {
+for (const f of ['index.html', 'truck3d.js', 'vendor', 'terms.html', 'privacy.html', 'support.html', 'icon.png', 'icon-192.png', 'apple-touch-icon.png', 'poster.jpg', 'fonts']) {
   if (!existsSync(f)) { console.error('Missing ' + f); process.exit(1); }
   cpSync(f, `${out}/${f}`, { recursive: true });
 }
