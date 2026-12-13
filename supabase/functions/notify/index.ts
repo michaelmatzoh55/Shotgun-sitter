@@ -10,7 +10,7 @@ const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const FRESH_MS = 3 * 60 * 1000;
 const cut = (t: string, n: number) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
-const first = (p: { name?: string | null; company?: string | null } | null) => ((p?.company || p?.name || "Someone").trim().split(/\s+/)[0] || "Someone");
+const first = (p: { name?: string | null; company?: string | null; handle?: string | null } | null) => (p?.company?.trim() || p?.handle?.trim() || (p?.name || "Someone").trim().split(/\s+/)[0] || "Someone");
 
 // ---- Apple token (ES256 JWT), reused for 50 minutes ----
 let apnsJwt = "", apnsAt = 0;
@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
     if (!me) return json({ error: "not signed in" }, 401);
     const { kind, id } = await req.json().catch(() => ({}));
     if (typeof id !== "string" && typeof id !== "number") return json({ error: "bad request" }, 400);
-    const { data: meP } = await db.from("profiles").select("name,company,banned").eq("id", me).maybeSingle();
+    const { data: meP } = await db.from("profiles").select("name,handle,company,banned").eq("id", me).maybeSingle();
     if (!meP || meP.banned) return json({ ok: true, sent: 0 });
 
     if (kind === "msg") {
