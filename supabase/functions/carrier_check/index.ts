@@ -1,6 +1,6 @@
-// Shotgun Sitter: automatic carrier check against FMCSA records (QCMobile API).
-// Approves a carrier when the USDOT number exists, is allowed to operate, has liability insurance on file,
-// and the company name matches. Needs the FMCSA_WEBKEY secret; without it, the carrier waits for the owner (old manual path).
+// Shotgun Sitter: automatic carrier check against FMCSA's public data on data.transportation.gov (no key needed).
+// Company Census File (az4n-8mr2): USDOT exists, status active, legal/DBA name matches.
+// Carrier authority file (6eyk-hxee): if the company has for-hire authority, it must be active with BI/PD insurance on file.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
@@ -31,29 +31,32 @@ Deno.serve(async (req) => {
     if (p.carrier_status === "approved") return json({ status: "approved" });
     const dot = String(p.answers?.co?.dot || "").replace(/\D/g, "");
     const company = p.company || p.name || "";
-    const key = Deno.env.get("FMCSA_WEBKEY");
-    if (!key) {
-      await db.from("profiles").update({ carrier_status: "pending" }).eq("id", uid);
-      return json({ status: "pending", reason: "manual" });
-    }
     if (dot.length < 5) return json({ status: "rejected", reason: "Enter your USDOT number." });
-    const r = await fetch(`https://mobile.fmcsa.dot.gov/qc/services/carriers/${dot}?webKey=${encodeURIComponent(key)}`, { headers: { Accept: "application/json" } });
-    if (!r.ok) {
-      // FMCSA down or busy: don't punish the carrier, let the owner look later
+    const get = async (u: string) => { const r = await fetch(u, { headers: { Accept: "application/json" } }); if (!r.ok) throw new Error("fmcsa " + r.status); return await r.json(); };
+    let census: any[] = [], auth: any[] = [];
+    try {
+      census = await get(`https://data.transportation.gov/resource/az4n-8mr2.json?dot_number=${dot}&$limit=1`);
+      auth = await get(`https://data.transportation.gov/resource/6eyk-hxee.json?dot_number=${dot.padStart(8, "0")}&$limit=20`);
+    } catch (_e) {
+      // FMCSA data down: don't punish the carrier, the owner screen gets it
       await db.from("profiles").update({ carrier_status: "pending" }).eq("id", uid);
       return json({ status: "pending", reason: "fmcsa_down" });
     }
-    const body = await r.json().catch(() => ({}));
-    const c = body?.content?.carrier;
+    const c = census[0];
     const now = new Date().toISOString();
     let status = "approved", reason = "";
+    const forHire = auth.filter((a) => a.common_stat === "A" || a.contract_stat === "A");
+    const ins = Math.max(0, ...auth.map((a) => Number(a.bipd_file || 0)));
     if (!c) { status = "rejected"; reason = `FMCSA has no carrier with USDOT ${dot}. Check the number on your truck doors.`; }
-    else if (String(c.allowedToOperate || "").toUpperCase() !== "Y") { status = "rejected"; reason = `FMCSA shows USDOT ${dot} is not allowed to operate right now.`; }
-    else if (!(Number(c.bipdInsuranceOnFile || 0) > 0) && Number(c.bipdInsuranceRequired || 0) > 0) { status = "rejected"; reason = `FMCSA shows no liability insurance on file for USDOT ${dot}.`; }
-    else if (!nameMatch(company, c.legalName || "") && !nameMatch(company, c.dbaName || "")) { status = "rejected"; reason = `The company name doesn't match FMCSA. They have it as "${c.legalName}"${c.dbaName ? ` (DBA "${c.dbaName}")` : ""}. Use that name and try again.`; }
-    const fmcsa = c ? { checked_at: now, dot, legal: c.legalName || "", dba: c.dbaName || "", allowed: c.allowedToOperate || "", ins_on_file: c.bipdInsuranceOnFile || "", ins_required: c.bipdInsuranceRequired || "", city: c.phyCity || "", state: c.phyState || "", result: status } : { checked_at: now, dot, result: status };
+    else if (String(c.status_code || "").toUpperCase() !== "A") { status = "rejected"; reason = `FMCSA shows USDOT ${dot} is not active.`; }
+    else if (auth.length && !forHire.length) { status = "rejected"; reason = `FMCSA shows the operating authority for USDOT ${dot} is not active.`; }
+    else if (forHire.length && !(ins > 0)) { status = "rejected"; reason = `FMCSA shows no liability insurance on file for USDOT ${dot}.`; }
+    else if (!nameMatch(company, c.legal_name || "") && !nameMatch(company, c.dba_name || "") && !auth.some((a) => nameMatch(company, a.legal_name || "") || nameMatch(company, a.dba_name || ""))) {
+      status = "rejected"; reason = `The company name doesn't match FMCSA. They have it as "${c.legal_name}"${c.dba_name ? ` (DBA "${c.dba_name}")` : ""}. Use that name and try again.`;
+    }
+    const fmcsa = c ? { checked_at: now, dot, legal: c.legal_name || "", dba: c.dba_name || "", status: c.status_code || "", for_hire: forHire.length > 0, ins_on_file_k: ins, city: c.phy_city || "", state: c.phy_state || "", result: status } : { checked_at: now, dot, result: status };
     await db.from("profiles").update({ carrier_status: status, fmcsa }).eq("id", uid);
-    return json({ status, reason, legal: c?.legalName || "" });
+    return json({ status, reason, legal: c?.legal_name || "" });
   } catch (_e) {
     return json({ error: "failed" }, 500);
   }

@@ -10,8 +10,9 @@ passes, real-time CB Chat, block, report, log out, delete account (`delete_my_ac
 No hand-checking by the owner:
 - CDL info is driver-stated (class, endorsements, state, expiry; cdl_status `stated`). No license photos or numbers stored.
 - PSP: drivers order their own report from FMCSA and upload it (bucket `psp`, private). Only carriers they applied to can open it (`psp_url`).
-- Carriers: edge function `carrier_check` checks USDOT against FMCSA QCMobile (allowed to operate, BI/PD insurance on file, name match).
-  Needs the `FMCSA_WEBKEY` secret; without it, carriers fall back to Owner review.
+- Carriers: edge function `carrier_check` checks USDOT against FMCSA's public data on data.transportation.gov, no key needed:
+  Company Census File az4n-8mr2 (active, legal/DBA name match) and carrier authority file 6eyk-hxee (for-hire authority active, BI/PD insurance on file).
+  If that data is down, the carrier waits on Owner review.
 - Reports: 2 different trusted reporters auto-hide a user (trigger `reports_auto_hide`, profiles.auto_hidden). Owner can restore.
 - Chat: trigger `messages_filter` blocks threats and slurs.
 - Founding Driver: first 100 drivers with a name get profiles.founding. Welcome screen shows spots left; totals stay hidden until 500 drivers (`SHOW_TOTALS_AT`).
