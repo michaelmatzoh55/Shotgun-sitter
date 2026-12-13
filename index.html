@@ -501,6 +501,7 @@ trial:()=>{
     const oo=runOO(run),where=oo?`as co-driver on ${esc(o.name)}'s truck`:co?`with ${esc(co.name)}`:'';
     const road=`<div class="road" role="img" aria-label="Day ${day} of 14">${Array.from({length:14},(_,i)=>`<div class="mk ${i<day?'':'off'}" style="left:${pos(i)}%">${i+1}</div>`).join('')}<div class="ln"></div><div class="done" style="width:${pos(day-1)}%"></div><div class="trk" style="left:${pos(day-1)}%">${svg(P.truck,52,st==='split'?'#6b737c':'#ff6a13',1.8)}</div></div>`;
     const pair=`<div class="row" style="align-items:center">${meAv(48)}<div style="flex:4;font:600 17px Oswald;letter-spacing:1px;text-transform:uppercase;text-align:center">You + ${esc(o.name)}</div>${av(o,48)}</div>`;
+    const ask=run.shake==='split'&&run.split_state==='pending'&&run.split_by!==ME?`<div class="card" style="border-left:4px solid #e8c547"><b>${esc(first(who(run.split_by)||{name:'Your partner'}))} says you split up.</b><span class="mute sm">Did you two actually stop driving together?</span><div class="row"><button class="btn ghost" data-sans="0" data-id="${run.id}">No, we're still running</button><button class="btn" data-sans="1" data-id="${run.id}">Yes, we split</button></div></div>`:'';
     if(st==='running')return `<div class="pg">${head}${incCards}
      <p class="mute sm" style="margin:0">${oo?`You were hired ${where} on`:`You and ${nm} were hired as a team ${where} on`} ${new Date(run.hired_at).toLocaleDateString(undefined,{month:'short',day:'numeric'})}. You both see this.</p>
      ${road}${pair}
@@ -510,7 +511,7 @@ trial:()=>{
      <div class="row"><a class="btn ghost" href="tel:911" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--bad)">Call 911</a><a class="btn ghost" href="sms:&body=${encodeURIComponent(`Heads up: I'm running a truck with ${o.name}${o.home?' ('+o.home+')':''} from Shotgun Sitter. If you don't hear from me, check on me.`)}" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Text family</a></div>
      <button class="btn ghost" data-split="${run.id}" style="color:var(--bad)">Split up</button>${rvCards}${refresh}</div>`;
     if(st==='passed')return `<div class="pg">${head}${incCards}${rvCards}<div class="card" style="align-items:center;text-align:center;gap:14px"><div class="vs">${meAv(84)}<b>+</b>${av(o,84)}</div><div class="locked">PROVEN</div><p style="margin:0;font-size:19px;font-weight:700">You and ${nm} finished your 14-day Shakedown Run ${where}.</p></div><button class="btn ghost" data-msg="${o.id}">Message ${nm}</button>${refresh}</div>`;
-    if(!cur)return `<div class="pg">${head}${incCards}${rvCards}<div class="card"><p style="margin:0;font-weight:700">${run.split_by===ME?'You split up':nm+' split up'} on day ${Math.min(14,Math.max(1,Math.round((Date.now()-new Date(run.hired_at))/86400000)))}. The carrier has been told to re-pair you.</p><span class="mute sm">You're back in the pool. Find your next co-driver in Matches.</span></div><button class="btn" data-tabgo="matches">Find a co-driver</button>${how}${refresh}</div>`}
+    if(!cur||ask)return `<div class="pg">${head}${ask}${incCards}${rvCards}<div class="card"><p style="margin:0;font-weight:700">${run.split_by===ME?'You split up':nm+' split up'} on day ${Math.min(14,Math.max(1,Math.round((new Date(run.split_at||Date.now())-new Date(run.hired_at))/86400000)))}.${run.split_by===ME&&run.split_state==='pending'?` We're checking with ${nm}.`:''}${run.split_state==='pending'?'':oo?'':' The carrier has been told to re-pair you.'}</p><span class="mute sm">${run.split_state==='pending'?(run.split_by===ME?'Once they confirm, you\'re back in the pool.':'Answer above. If you both agree, you go back to finding a co-driver.'):'You\'re back in the pool. Find your next co-driver in Matches.'}</span></div><button class="btn" data-tabgo="matches">Find a co-driver</button>${how}${refresh}</div>`}
   if(!cur)return `<div class="pg">${plate('Team up')}${incCards}${rvCards}${inc.length?'':`<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">No co-driver yet.</div><p class="mute">Open a match and tap Team up.</p></div>`}${how}<button class="btn" data-tabgo="matches">Find a co-driver</button>${refresh}</div>`;
   const d=who(tOther(cur)),nm=esc(first(d));
   if(cur.status==='invited')return `<div class="pg">${plate('Invite sent',`TEAM UP · ${esc(d.name.toUpperCase())}`)}${incCards}${rvCards}<div class="card" style="align-items:center;text-align:center;gap:14px"><div class="vs">${meAv(72)}<b>+</b>${av(d,72)}</div><p style="margin:0;font-size:19px;font-weight:700">Waiting for ${nm} to accept.</p><span class="mute sm">Once ${nm} accepts, you set up a meet-up.</span></div>${how}<button class="btn ghost" data-tpart="${cur.id}">Cancel invite</button>${refresh}</div>`;
@@ -608,6 +609,7 @@ admin:()=>{if(!S.admin){S.v=S.role==='carrier'?'capp':'app';S.tab='me';S.ctab='c
     <div class="mute sm">${esc(x.city||'')} · hidden ${ago(x.updated_at)}</div>
     <p class="mute sm" style="margin:0">Hidden automatically after 2 different people reported them. Their reports are below. Nothing to do unless they write in to say it was unfair.</p>
     <button class="btn ghost" data-adm="restore" data-id="${x.id}">Restore to the app</button></div>`).join(''):'<div class="card"><span class="mute">Nobody hidden.</span></div>'}
+  ${(ADM.flags||[]).length?sec('Carriers with 3+ splits',ADM.flags.length)+ADM.flags.map(f=>`<div class="card" style="border-left:4px solid #e8c547"><b>${esc(f.name||'Carrier')}</b><span class="mute sm">${f.splits} teams split during their Shakedown Run. Worth a look: they could be dodging fees.</span></div>`).join(''):''}
   ${sec('Carriers the automatic check couldn\'t decide',cs.length)}
   ${cs.length?cs.map(x=>`<div class="card">
     <div style="font:700 22px Oswald;text-transform:uppercase">${esc(x.name)}</div>
@@ -659,12 +661,15 @@ const note=(t,c='var(--org)')=>`<div class="card" style="border-left:4px solid $
 const ASTAT={sent:'Applied',viewed:'Seen by carrier',interview:'Interview',hired:'Hired',declined:'Not picked'};
 const dcard=id=>{const p=PEOPLE[id];if(!p)return '';const x=dInfo(p);return `<div style="display:flex;gap:12px;align-items:center">${av(p,48)}<div style="flex:1"><div style="font-weight:700">${esc(p.name)}</div><div class="mute sm">${esc(p.home||'Home city not set')} · ${esc(x.cdl)}</div><div class="mute sm">${x.prefs.map(esc).join(' · ')}</div>${RVW[id]!==undefined?revLine(id):''}</div></div><div>${badges(p)}${p.psp?`<button class="pill" style="padding:0 14px" data-psp="${id}">Open PSP report</button>`:''}</div>`};
 const statTag=s=>`<span class="tag ${s==='hired'?'g':s==='declined'?'':'y'}">${ASTAT[s]||s}</span>`;
-function shakeCard(a){const st=runState(a),day=Math.min(14,sDay(a)),by=a.split_by&&PEOPLE[a.split_by]?first(PEOPLE[a.split_by]):'A driver';
-  if(st==='split')return `<div class="card" style="border-left:4px solid var(--bad);gap:6px"><b>Split up during the Shakedown Run</b><span class="mute sm">${esc(by)} split up before day 14. <b style="color:var(--ink)">No placement fee.</b> Both drivers are still yours, so you can re-pair them or run them solo.</span></div>`;
-  if(st==='passed')return `<div class="card" style="border-left:4px solid var(--ok);gap:6px"><b>Passed the 14-day Shakedown Run</b><span class="mute sm">${feeFree(a)?'This team stuck together. No fee: Founding Carrier deal.':'This team stuck together. The placement fee is due now.'}</span></div>`;
-  return `<div class="card" style="border-left:4px solid var(--org);gap:6px"><b>Shakedown Run · day ${day} of 14</b><span class="mute sm">${feeFree(a)?'<b style="color:var(--ink)">No fee on this one: Founding Carrier deal.</b>':"Fee due after day 14, only if they're still a team. If they split before then, you pay nothing."}</span>${S.co.kind==='oo'?`<button class="btn ghost" data-csplit="${a.id}" style="color:var(--bad)">Split up</button>`:''}</div>`}
-const feeFree=a=>{if(!S.cfounding)return false;const f=CA.filter(x=>x.hired_at).sort((x,y)=>new Date(x.hired_at)-new Date(y.hired_at))[0];return f&&f.id===a.id};
-const jobTags=i=>`<div>${i.kind==='oo'?'<span class="tag" style="border-color:var(--org);color:var(--org)">Owner-operator · co-driver seat</span>':''}<span class="tag">${CQ[0][2][i.freight]||'Freight'}</span>${i.pay?`<span class="tag g">${i.pt==='pct'?esc(i.pay)+'% of each load':'$'+esc(i.pay)+(i.kind==='oo'?'/mi':'/mi team')}</span>`:''}<span class="tag">Home ${(HM[i.hm]||'').toLowerCase()}</span><span class="tag">${i.kind==='oo'?'Their truck':CQ[2][2][i.trucks]==='We supply'?'Truck supplied':CQ[2][2][i.trucks]==='Owner-ops'?'Owner-ops only':'Company truck or own'}</span>${i.haz?'<span class="tag">Hazmat (H)</span>':''}${i.pets?'<span class="tag">Pets OK</span>':'<span class="tag">No pets</span>'}${MINY[i.minYrs]?`<span class="tag">${MINY[i.minYrs]}+ yrs</span>`:''}</div>`;
+function shakeCard(a){const st=runState(a),day=Math.min(14,sDay(a)),by=a.split_by&&PEOPLE[a.split_by]?first(PEOPLE[a.split_by]):a.split_by===ME?'You':'A driver',fee='$'+Math.round((a.fee_cents||0)/100);
+  const feeLine=a.fee_status==='free'?'<b style="color:var(--ink)">No fee on this one: Founding Carrier deal.</b>':a.fee_status==='charged'?`Placement fee of ${fee} charged. Receipt sent by email.`:a.fee_status==='waived'?'<b style="color:var(--ink)">No placement fee.</b>':a.fee_status==='failed'?`<b style="color:var(--bad)">The ${fee} fee didn't go through.</b> Update your card on My Co.`:'';
+  if(a.shake==='split'&&a.split_state==='pending')return `<div class="card" style="border-left:4px solid #e8c547;gap:6px"><b>Split reported</b><span class="mute sm">${esc(by)} reported a split. We're checking with the other side. If they agree (or don't answer in 7 days), no fee is due.</span>${a.split_by!==ME&&S.co.kind==='oo'?`<div class="row"><button class="btn ghost" data-sans="0" data-id="${a.id}">No, we're still running</button><button class="btn" data-sans="1" data-id="${a.id}">Yes, we split</button></div>`:''}</div>`;
+  if(a.shake==='split'&&a.split_state==='disputed')return `<div class="card" style="border-left:4px solid var(--bad);gap:6px"><b>Split disputed</b><span class="mute sm">The other side says they're still driving together, so the ${fee} placement fee stands after day 14.</span></div>`;
+  if(st==='split')return `<div class="card" style="border-left:4px solid var(--bad);gap:6px"><b>Split up during the Shakedown Run</b><span class="mute sm">${a.rehire?`This was a re-hire after an earlier split, so the ${fee} fee still applies.`:feeLine||'<b style="color:var(--ink)">No placement fee.</b>'} Both drivers are still yours, so you can re-pair them or run them solo.</span></div>`;
+  if(st==='passed')return `<div class="card" style="border-left:4px solid var(--ok);gap:6px"><b>Passed the 14-day Shakedown Run</b><span class="mute sm">This team stuck together. ${feeLine||`The ${fee} placement fee is charged to your card on file.`}</span></div>`;
+  return `<div class="card" style="border-left:4px solid var(--org);gap:6px"><b>Shakedown Run · day ${day} of 14</b><span class="mute sm">${a.fee_status==='free'?'<b style="color:var(--ink)">No fee on this one: Founding Carrier deal.</b>':a.rehire?`Re-hire after an earlier split: the ${fee} fee applies after day 14.`:`${fee} fee after day 14, only if they're still a team. If they split before then, you pay nothing.`}</span>${S.co.kind==='oo'?`<button class="btn ghost" data-csplit="${a.id}" style="color:var(--bad)">Split up</button>`:''}</div>`}
+const feeFree=a=>a.fee_status==='free';
+const jobTags=i=>`<div>${i.kind==='oo'?'<span class="tag" style="border-color:var(--org);color:var(--org)">Owner-operator · co-driver seat</span>':''}<span class="tag">${CQ[0][2][i.freight]||'Freight'}</span>${i.pay?`<span class="tag g">${i.pt==='pct'?esc(i.pay)+'% of each load':'$'+esc(i.pay)+(i.kind==='oo'?'/mi':'/mi team')}</span>`:''}${i.bonus?`<span class="tag g">$${(+i.bonus).toLocaleString()} sign-on bonus</span>`:''}<span class="tag">Home ${(HM[i.hm]||'').toLowerCase()}</span><span class="tag">${i.kind==='oo'?'Their truck':CQ[2][2][i.trucks]==='We supply'?'Truck supplied':CQ[2][2][i.trucks]==='Owner-ops'?'Owner-ops only':'Company truck or own'}</span>${i.haz?'<span class="tag">Hazmat (H)</span>':''}${i.pets?'<span class="tag">Pets OK</span>':'<span class="tag">No pets</span>'}${MINY[i.minYrs]?`<span class="tag">${MINY[i.minYrs]}+ yrs</span>`:''}</div>`;
 const route=(a,b)=>`<div class="route">${esc(a)}<span class="ln"></span>${svg(P.truck,22,'#ff6a13')}<span class="ln"></span>${esc(b)}</div>`;
 const coLogo=(n,s=48)=>`<div class="logo2" style="width:${s}px;height:${s}px;font-size:${s*.4}px">${esc(ini(n))}</div>`;
 function addPerson(p){const c=p.role==='carrier';
@@ -683,14 +688,14 @@ function jobFit(i){const why=[],me=S.me,end=S.cdl?A(S.cdl.end):[];
 const partners=()=>{const ids=Object.keys(S.chats).filter(id=>{const d=who(id);return d&&d.real&&d.role!=='carrier'});const t=myTeam()||curTrial();if(t&&t.status!=='invited'){const o=tOther(t);const k=ids.indexOf(o);if(k>=0)ids.splice(k,1);if(who(o))ids.unshift(o)}return ids};
 const ctabs=()=>{const n=Object.keys(S.chats).filter(id=>who(id)).length;return `<nav class="tabs" aria-label="Carrier">${[['jobs','jobs','JOBS'],['apps','matches','APPLIED'],['teams','star','TEAMS'],['chat','chat','CB CHAT'],['co','truck','MY CO']].map(([t,ic,l])=>`<button class="tab ${S.ctab===t&&S.v==='capp'?'on':''}" data-ctab="${t}">${svg(P[ic])}${l}${t==='chat'&&n?`<em>${n}</em>`:''}</button>`).join('')}</nav>`};
 const CD={};let CP={};
-const goPost=()=>{const c=S.co;CP={oo:c.kind==='oo',pt:'mi',a:'',b:'',pay:'',freight:A(c.freight)[0]||0,hm:c.hm,trucks:c.kind==='oo'?0:c.trucks,pets:c.pets,haz:c.haz,minYrs:c.minYrs,d:''};go('cpost')};
+const goPost=()=>{const c=S.co;CP={oo:c.kind==='oo',pt:'mi',a:'',b:'',pay:'',bonus:'',freight:A(c.freight)[0]||0,hm:c.hm,trucks:c.kind==='oo'?0:c.trucks,pets:c.pets,haz:c.haz,minYrs:c.minYrs,d:''};go('cpost')};
 function csErr(){const e={};if((S.co.name||'').trim().length<2)e.name=S.co.kind==='oo'?'Enter your business name':'Enter your company name';if(!(S.co.city||'').trim())e.city='Enter your home terminal city';return e}
 function cvErr(){const e={},dot=(S.co.dot||'').replace(/\D/g,''),mc=(S.co.mc||'').replace(/\D/g,'');
   if(dot.length<5||dot.length>8)e.dot='5 to 8 digits — it is on your truck doors';
   if(mc&&(mc.length<5||mc.length>8))e.mc='Should be 5 to 8 digits, like MC-123456';
   if(!S.co.auth)e.auth='Check the box to confirm';return e}
 function cpErr(){const e={};if((CP.a||'').trim().length<2)e.a='Where does it pick up?';if((CP.b||'').trim().length<2)e.b='Where does it deliver?';
-  const p=+CP.pay;if(CP.pay){if(CP.oo&&CP.pt==='pct'){if(!(p>=5&&p<=60))e.pay='A share like 25 (percent)'}else if(CP.oo){if(!(p>=0.2&&p<=2))e.pay='Pay per mile, like 0.45'}else if(!(p>=0.4&&p<=3))e.pay='Team pay per mile, like 0.85'}return e}
+  const p=+CP.pay;if(CP.pay){if(CP.oo&&CP.pt==='pct'){if(!(p>=5&&p<=60))e.pay='A share like 25 (percent)'}else if(CP.oo){if(!(p>=0.2&&p<=2))e.pay='Pay per mile, like 0.45'}else if(!(p>=0.4&&p<=3))e.pay='Team pay per mile, like 0.85'}const bn=+CP.bonus;if(CP.bonus&&!(bn>=100&&bn<=50000))e.bonus='A dollar amount, like 2500';return e}
 const coBanner=()=>S.cver===1?'':S.cver==='rev'?note("We'll finish checking your company soon. Your jobs show to drivers once it's done."):
   `<div class="card" style="flex-direction:row;align-items:center;border-left:4px solid ${S.cRej?'var(--bad)':'var(--org)'}"><span style="flex:1;font-weight:700">${S.cRej?"Your FMCSA check didn't pass. Tap Verify to see why and try again.":'Verify your company so drivers can see your jobs.'}</span><button class="pill on" style="padding:0 14px;flex:none" data-go="cverify">Verify</button></div>`;
 
@@ -747,6 +752,7 @@ cpost:()=>{const e=CP.tried?cpErr():{};return `<div class="pg">
   <label class="fl"><span class="lbl">To</span><input data-p="b" value="${esc(CP.b)}" placeholder="Atlanta, GA" maxlength="40"><div class="err">${e.b||''}</div></label></div>
   ${CP.oo?`<div class="fl"><span class="lbl">How you pay your co-driver</span><div class="row"><button class="pill ${CP.pt!=='pct'?'on':''}" data-cppt="mi">Per mile</button><button class="pill ${CP.pt==='pct'?'on':''}" data-cppt="pct">% of each load</button></div></div>`:''}
   <label class="fl"><span class="lbl">${CP.oo&&CP.pt==='pct'?'Co-driver\'s share (% of each load, optional)':CP.oo?'Co-driver pay per mile ($, optional)':'Team pay per mile ($, optional)'}</span><input data-p="pay" type="number" inputmode="decimal" step="${CP.oo&&CP.pt==='pct'?'1':'0.01'}" value="${esc(CP.pay)}" placeholder="${CP.oo&&CP.pt==='pct'?'25':CP.oo?'0.45':'0.85'}"><div class="err">${e.pay||''}</div></label>
+  ${CP.oo?'':`<label class="fl"><span class="lbl">Sign-on bonus per driver ($, optional)</span><input data-p="bonus" type="number" inputmode="numeric" step="100" value="${esc(CP.bonus||'')}" placeholder="2500"><span class="mute sm">You pay this to the driver yourself, the same way you always do. Shotgun Sitter only shows it on your post.</span><div class="err">${e.bonus||''}</div></label>`}
   ${CQ.filter(q=>!(CP.oo&&q[0]==='trucks')).map(([k,l,o])=>`<div class="fl"><span class="lbl">${l==='Home time you give'?'Home time':l}</span>${pills(CP,k,'cp',o)}</div>`).join('')}
   <label class="fl"><span class="lbl">Anything else (optional)</span><textarea data-p="d" rows="3" maxlength="500" style="font:inherit;padding:12px;border-radius:12px" placeholder="Sign-on bonus, no-touch freight, start date…">${esc(CP.d||'')}</textarea></label>
   <button class="btn" data-postit ${CP.busy?'disabled':''}>${CP.busy?'Posting…':'Post job'}</button></div>`},
@@ -765,7 +771,7 @@ capps:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);else if(CL.load
    <div>${a.driver_b?(isTeam(a.driver_a,a.driver_b)?`<span class="tag g">${svg(P.check,14,'#4ade80',3)}Ready team</span>`:'<span class="tag y">Applied as a team</span>'):i.kind==='oo'?'<span class="tag" style="border-color:var(--org);color:var(--org)">Co-driver for your truck</span>':'<span class="tag">Solo — needs a co-driver</span>'}${statTag(a.status)}</div>
    ${a.hired_at&&(a.driver_b||i.kind==='oo')?shakeCard(a):''}
    <div class="row"><button class="btn ghost" data-msg="${a.driver_a}">Message${a.driver_b?' '+esc(first(PEOPLE[a.driver_a])):''}</button>${a.driver_b&&PEOPLE[a.driver_b]?`<button class="btn ghost" data-msg="${a.driver_b}">Message ${esc(first(PEOPLE[a.driver_b]))}</button>`:''}</div>
-   ${fin?`<button class="btn ghost" data-astat="viewed" data-id="${a.id}">Undo</button>`:`<div class="row"><button class="btn ghost" data-astat="declined" data-id="${a.id}" style="color:var(--bad)">Decline</button><button class="btn ghost" data-astat="interview" data-id="${a.id}" ${a.status==='interview'?'disabled':''}>Interview</button><button class="btn" data-astat="hired" data-id="${a.id}">${a.driver_b?'Hire both':'Hire'}</button></div>`}</div>`}).join(''):
+   ${fin?(a.status==='hired'&&a.hired_at&&Date.now()-new Date(a.hired_at)>864e5?'':`<button class="btn ghost" data-astat="viewed" data-id="${a.id}">Undo${a.status==='hired'&&a.hired_at?' (first 24 hours only)':''}</button>`):`<div class="row"><button class="btn ghost" data-astat="declined" data-id="${a.id}" style="color:var(--bad)">Decline</button><button class="btn ghost" data-astat="interview" data-id="${a.id}" ${a.status==='interview'?'disabled':''}>Interview</button><button class="btn" data-astat="hired" data-id="${a.id}">${a.driver_b?'Hire both':'Hire'}</button></div>`}</div>`}).join(''):
   (CL.loaded?'<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">No applicants yet.</div><p class="mute">Drivers apply from their Team jobs board. They show up here.</p></div>':'')}
   <button class="btn ghost" data-creload>Refresh</button></div>`},
 
@@ -794,6 +800,7 @@ cco:()=>{const c=S.co;return `<div class="pg">
   ${c.kind==='oo'?'<div class="card" style="border-left:4px solid var(--org)"><b>Owner-operator</b><span class="mute sm">You post co-driver seats for your own truck. When you hire, your co-driver needs the same paperwork as any carrier\'s driver: MVR, drug test, Clearinghouse query and a qualification file.</span></div>':''}
   <div class="card">${CQ.filter(q=>!(c.kind==='oo'&&q[0]==='trucks')).map(([k,l,o])=>`<div style="display:flex;justify-content:space-between;gap:8px"><span class="mute">${l}</span><b>${A(c[k]).map(i=>o[i]).join(' / ')}</b></div>`).join('')}</div>
   <div class="row"><button class="btn ghost" data-go="csetup">Edit</button><button class="btn ghost" data-go="cverify">Verify</button></div>
+  <div class="card" style="border-left:4px solid ${S.card?'var(--ok)':'var(--org)'}"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-weight:700">Payment card</div><span class="mute sm">${S.card?`Card ending ${esc(S.card)} on file.`:'Needed to hire.'} Nothing is charged unless a team you hire is still together after its 14-day Shakedown Run.</span></div><button class="pill ${S.card?'':'on'}" style="padding:0 14px;flex:none" data-card>${BL.busy?'Opening…':S.card?'Change':'Add card'}</button></div></div>
   ${S.admin?`<button class="btn" data-go="admin">Owner: reports &amp; messages</button>`:''}
   ${alertRow()}
   <button class="btn ghost" data-go="contact">Contact us</button>
@@ -845,6 +852,7 @@ $('app').addEventListener('click',e=>{
   if(ds.cppt){CP.pt=ds.cppt;CP.pay='';return draw()}
   if(ds.psp)return pspOpen(ds.psp);
   if('pspdel' in ds)return pspDel();
+  if('card' in ds)return cardStart();
   if('idgo' in ds)return idStart();
   if('idchk' in ds)return idStatus();
   if(ds.go==='vcdl'&&S.cdl&&!D.edit){D={cls:S.cdl.cls||'A',end:A(S.cdl.end).slice(),st:S.cdl.st||'',exp:S.cdl.exp||'',agree:true,edit:1}}
@@ -890,7 +898,8 @@ $('app').addEventListener('click',e=>{
   if(ds.tlock)return trialLock(ds.tlock);
   if(ds.tpart)return trialPart(ds.tpart);
   if(ds.split)return shakeSplit(ds.split);
-  if(ds.csplit)return (async()=>{if(!confirm('Split up with this co-driver?\n\nThis ends their Shakedown Run. No placement fee is due. This can\'t be undone.'))return;const {error}=await sb.rpc('shake_split',{app:ds.csplit});if(error)return toast(/finished/.test(error.message)?'The 14 days are already done.':"Didn't save. Check your signal.");notify('status',ds.csplit);toast('Split up. No fee due.');CL.loaded=0;loadCarrier()})();
+  if(ds.csplit)return (async()=>{if(!confirm('Split up with this co-driver?\n\nThis ends their Shakedown Run. We\'ll check with your co-driver. If they agree (or don\'t answer in 7 days), no fee is due. This can\'t be undone.'))return;const {error}=await sb.rpc('shake_split',{app:ds.csplit});if(error)return toast(/finished/.test(error.message)?'The 14 days are already done.':"Didn't save. Check your signal.");notify('status',ds.csplit);toast('Split reported. We\'re checking with your co-driver.');CL.loaded=0;loadCarrier()})();
+  if(ds.sans!=null&&ds.id)return (async()=>{const {error}=await sb.rpc('split_answer',{app:ds.id,agree:ds.sans==='1'});if(error)return toast("Didn't save. Check your signal.");toast(ds.sans==='1'?'Thanks. The split is confirmed.':'Got it. The Shakedown Run continues.');notify('status',ds.id);if(S.role==='carrier'){CL.loaded=0;loadCarrier()}else{TR.busy=0;loadTrial()}})();
   if(ds.meet!=null&&ds.tid){S.meet=S.meet||{};const l=S.meet[ds.tid]=S.meet[ds.tid]||[],i=+ds.meet,k=l.indexOf(i);if(k>=0)l.splice(k,1);else l.push(i);save();return draw()}
   if(ds.tlist)return trialListed(ds.tlist);
   if('trefresh' in ds){TR.busy=0;return loadTrial()}
@@ -941,7 +950,9 @@ async function afterLogin(uid,nav){
     S.co=Object.assign({},S.co,a.co||{},{name:p.company||p.name||'',city:p.city||''});S.co.saved=!!(p.company||p.name);
     S.cver=p.carrier_status==='approved'?1:p.carrier_status==='pending'?'rev':0;S.cRej=p.carrier_status==='rejected';save();
     if(nav){S.ctab='jobs';go(S.co.saved?'capp':'csetup')}else{if(!CVIEWS.includes(S.v)&&!['contact','admin','report','welcome'].includes(S.v)){S.v='capp'}draw()}
-    CL.loaded=0;RT.loaded=0;loadCarrier();loadChats();listen();pushInit();return}
+    CL.loaded=0;RT.loaded=0;loadCarrier();loadChats();listen();pushInit();
+    if(/card=(done|cancel)/.test(location.search)){const ok=/card=done/.test(location.search);try{history.replaceState(null,'',location.pathname)}catch(e){}S.ctab='co';go('capp');if(ok)cardCheck()}
+    return}
   if(p){const a=p.answers||{};
     if(p.name){S.me=Object.assign({},S.me,a.me||{},{name:p.name,city:p.city||''});if(a.cdl&&!S.cdl)S.cdl=a.cdl}
     S.ver.cdl=['approved','stated','pending'].includes(p.cdl_status)&&a.cdl?1:0;S.cdlRej=false;S.psp=!!p.psp_shared;S.founding=!!p.founding;S.idst=p.id_status||'none';S.admin=!!p.is_admin;
@@ -1029,6 +1040,11 @@ async function idStatus(){if(!ME||IDR.busy)return;IDR.busy=1;draw();
   try{const {data}=await sb.functions.invoke('id_start',{body:{action:'status'}});if(data&&data.status){S.idst=data.status;save();
     toast(data.status==='verified'?'ID verified':data.status==='failed'?"The ID check didn't pass. You can try again.":'Still checking. Finish the scan, then tap Check.')}}catch(e){}
   IDR.busy=0;draw()}
+const BL={};
+async function cardStart(){if(BL.busy)return;BL.busy=1;draw();const w=window.open('','_blank');
+  try{const {data,error}=await sb.functions.invoke('billing',{body:{action:'card'}});if(error||!data||!data.url)throw 1;if(w)w.location=data.url;else location.href=data.url}
+  catch(e){if(w)w.close();toast("Couldn't open the card page. Try again.")}BL.busy=0;draw()}
+async function cardCheck(){try{const {data}=await sb.functions.invoke('billing',{body:{action:'cardcheck'}});if(data&&data.ok){S.card=data.last4||'card';save();toast('Card saved. Nothing is charged until a team passes day 14.');draw();return true}}catch(e){}return false}
 async function pspUpload(f){
   if(!ME||!f)return;if(f.size>10*1048576)return toast('That file is too big. Max 10 MB.');
   PU.busy=1;draw();
@@ -1075,6 +1091,7 @@ async function loadAdmin(){
     const nm=async ids=>{if(!ids.length)return {};const {data}=await sb.from('profiles').select('id,name').in('id',ids);const o={};for(const p of data||[])o[p.id]=clean(p.name)||'(no name)';return o};
     const {data:hid,error:e1}=await sb.from('profiles').select('id,name,city,role,company,updated_at').eq('auto_hidden',true).eq('banned',true).order('updated_at');if(e1)throw e1;
     ADM.hid=hid||[];
+    const {data:fl}=await sb.rpc('split_flags');ADM.flags=fl||[];
     const {data:cps,error:e3}=await sb.from('profiles').select('id,name,company,city,answers,updated_at').eq('role','carrier').eq('carrier_status','pending').order('updated_at');if(e3)throw e3;
     const cos=[];
     for(const p of cps||[]){
@@ -1133,7 +1150,7 @@ const toReview=()=>TR.rows.filter(t=>(t.status==='team'||t.status==='parted')&&r
 const sDay=a=>{const st=new Date(a.hired_at);st.setHours(0,0,0,0);const now=new Date();now.setHours(0,0,0,0);return Math.max(1,Math.round((now-st)/86400000)+1)};
 const runOO=a=>!a.driver_b&&((TR.jobs[a.job_id]||{}).info||{}).kind==='oo';
 const aOther=a=>runOO(a)?(TR.jobs[a.job_id]||{}).carrier_id:(a.driver_a===ME?a.driver_b:a.driver_a);
-const runState=a=>a.shake==='split'?'split':(Date.now()-new Date(a.hired_at)>=14*86400000?'passed':'running');
+const runState=a=>a.shake==='split'&&a.split_state!=='disputed'?'split':(Date.now()-new Date(a.hired_at)>=14*86400000?'passed':'running');
 const curRun=()=>TR.runs.find(a=>runState(a)==='running')||TR.runs.find(a=>Date.now()-new Date(a.hired_at)<30*86400000);
 const runWith=o=>TR.runs.find(a=>aOther(a)===o&&Date.now()-new Date(a.hired_at)>=2*86400000);
 const tDay=t=>{const st=new Date(t.accepted_at||Date.now());st.setHours(0,0,0,0);const now=new Date();now.setHours(0,0,0,0);return Math.max(1,Math.min(14,Math.round((now-st)/86400000)+1))};
@@ -1147,7 +1164,7 @@ async function loadTrial(){
     const ids=[...new Set(rows.map(tOther))].filter(id=>!who(id));
     if(ids.length){const {data:ps}=await sb.from('profiles').select('id,role,name,city,cdl_status,answers,banned,founding,psp_shared,id_status').in('id',ids);for(const x of ps||[])if(!x.banned)addPerson(x)}
     TR.rows=rows.filter(t=>who(tOther(t)));
-    const {data:ap}=await sb.from('applications').select('id,job_id,driver_a,driver_b,hired_at,shake,split_by').or(`driver_a.eq.${ME},driver_b.eq.${ME}`).not('hired_at','is',null).order('hired_at',{ascending:false}).limit(10);
+    const {data:ap}=await sb.from('applications').select('id,job_id,driver_a,driver_b,hired_at,shake,split_by,split_state,split_at').or(`driver_a.eq.${ME},driver_b.eq.${ME}`).not('hired_at','is',null).order('hired_at',{ascending:false}).limit(10);
     TR.runs=ap||[];
     const oid=[...new Set(TR.runs.filter(a=>a.driver_b).map(a=>a.driver_a===ME?a.driver_b:a.driver_a))].filter(id=>!who(id));
     if(oid.length){const {data:ps}=await sb.from('profiles').select('id,role,name,city,cdl_status,answers,banned,founding,psp_shared,id_status').in('id',oid);for(const x of ps||[])addPerson(x)}
@@ -1239,11 +1256,11 @@ async function sendCo(){
 async function loadCarrier(){
   if(!ME||CL.busy)return;CL.busy=1;CL.err='';
   try{
-    const {data:pr}=await sb.from('profiles').select('carrier_status,founding').eq('id',ME).maybeSingle();
-    if(pr){S.cfounding=!!pr.founding;S.cver=pr.carrier_status==='approved'?1:pr.carrier_status==='pending'?'rev':0;S.cRej=pr.carrier_status==='rejected';save()}
+    const {data:pr}=await sb.from('profiles').select('carrier_status,founding,card_ok,card_last4').eq('id',ME).maybeSingle();
+    if(pr){S.cfounding=!!pr.founding;S.card=pr.card_ok?(pr.card_last4||'card'):'';S.cver=pr.carrier_status==='approved'?1:pr.carrier_status==='pending'?'rev':0;S.cRej=pr.carrier_status==='rejected';save()}
     const {data:js,error}=await sb.from('jobs').select('id,title,pay,home_time,details,info,active,created_at').eq('carrier_id',ME).order('created_at',{ascending:false});if(error)throw error;
     CJ=js||[];CA=[];
-    if(CJ.length){const {data:ap,error:e2}=await sb.from('applications').select('id,job_id,driver_a,driver_b,status,created_at,hired_at,shake,split_by').in('job_id',CJ.map(j=>j.id)).order('created_at',{ascending:false});if(e2)throw e2;CA=ap||[]}
+    if(CJ.length){const {data:ap,error:e2}=await sb.from('applications').select('id,job_id,driver_a,driver_b,status,created_at,hired_at,shake,split_by,split_state,fee_status,fee_cents,rehire').in('job_id',CJ.map(j=>j.id)).order('created_at',{ascending:false});if(e2)throw e2;CA=ap||[]}
     const ids=[...new Set(CA.flatMap(a=>[a.driver_a,a.driver_b]).filter(Boolean))];
     if(ids.length){const {data:ps}=await sb.from('profiles').select('id,role,name,city,cdl_status,answers,banned,founding,psp_shared,id_status').in('id',ids);for(const p of ps||[])if(!p.banned)addPerson(p);await loadRevs(ids)}
   }catch(e){CL.err="Couldn't load. Check your signal and tap Refresh."}
@@ -1254,7 +1271,7 @@ function markViewed(){const ids=CA.filter(a=>a.status==='sent'&&PEOPLE[a.driver_
 async function postJob(){
   CP.tried=1;if(Object.keys(cpErr()).length)return draw();
   const pct=CP.oo&&CP.pt==='pct';const a=clean(CP.a),b=clean(CP.b),pay=CP.pay?(pct?String(Math.round(+CP.pay)):(+CP.pay).toFixed(2)):'',det=String(CP.d||'').replace(/[<>]/g,'').trim().slice(0,500);
-  const info={kind:CP.oo?'oo':'co',pt:pct?'pct':'mi',a,b,pay,freight:CP.freight,hm:CP.hm,trucks:CP.trucks,pets:CP.pets,haz:CP.haz,minYrs:CP.minYrs};
+  const info={kind:CP.oo?'oo':'co',pt:pct?'pct':'mi',bonus:!CP.oo&&CP.bonus?String(Math.round(+CP.bonus)):'',a,b,pay,freight:CP.freight,hm:CP.hm,trucks:CP.trucks,pets:CP.pets,haz:CP.haz,minYrs:CP.minYrs};
   CP.busy=1;draw();
   const {error}=await sb.from('jobs').insert({carrier_id:ME,title:CP.oo?`Co-driver for my truck: ${a} to ${b}`:`${a} to ${b}`,lanes:`${a} to ${b}`,equipment:CQ[0][2][CP.freight]||'',pay:pay?(pct?`${pay}% of each load`:CP.oo?`$${pay}/mi`:`$${pay}/mi team`):'',home_time:HM[CP.hm]||'',details:det,info,active:true});
   CP.busy=0;if(error){draw();return toast("Job didn't post. Check your signal and try again.")}
@@ -1266,9 +1283,10 @@ async function jobDel(id){if(!confirm('Delete this job? Its applications are del
   const {error}=await sb.from('jobs').delete().eq('id',id);if(error)return toast("Couldn't delete. Check your signal.");
   CJ=CJ.filter(x=>x.id!==id);CA=CA.filter(x=>x.job_id!==id);toast('Job deleted');draw()}
 async function setAppStatus(id,st){const a=CA.find(x=>x.id===id);if(!a)return;
+  if(st==='hired'&&!S.card&&!(S.cfounding&&!CA.some(x=>['free','pending','charged'].includes(x.fee_status)))){if(confirm('Add a payment card first.\n\nNothing is charged now. You only pay if this team is still together after its 14-day Shakedown Run.'))cardStart();return}
   if(st==='hired'&&S.co.kind==='oo'&&!confirm('Hire this co-driver?\n\nUnder your own authority, you are their motor carrier: before they drive, you need their driving record (MVR), a pre-employment drug test, a Clearinghouse query and a driver qualification file.'))return;
   if(st==='hired'&&S.co.kind!=='oo'&&!confirm(a.driver_b?'Mark both drivers as hired?\n\nThis starts their 14-day Shakedown Run. The placement fee is due only if they\'re still a team after day 14.':'Mark this driver as hired? They will see "Hired" on this job.'))return;
-  const {data:up,error}=await sb.from('applications').update({status:st}).eq('id',id).select('status,hired_at,shake,split_by').single();if(error)return toast(/shakedown finished/.test(error.message)?'This team already finished its Shakedown Run, so it stays hired.':"Didn't save. Check your signal.");
+  const {data:up,error}=await sb.from('applications').update({status:st}).eq('id',id).select('status,hired_at,shake,split_by').single();if(error)return /card needed/.test(error.message)?(confirm('Add a payment card first. Nothing is charged now.')&&cardStart()):toast(/shakedown finished|hire locked/.test(error.message)?'Hires can only be undone in the first 24 hours. To end it, the team splits up from their Shakedown Run.':"Didn't save. Check your signal.");
   Object.assign(a,up||{status:st});if(['interview','hired','declined'].includes(st))notify('status',id);toast({hired:'Marked hired',interview:'Marked for interview',declined:'Declined',viewed:'Undone'}[st]||'Saved');draw()}
 async function loadJobs(){
   if(!ME||JL.busy)return;JL.busy=1;JL.err='';

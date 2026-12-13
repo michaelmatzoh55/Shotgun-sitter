@@ -42,6 +42,15 @@ Sample drivers appear only when no real drivers exist, labeled "Example profile"
 ## iPhone app
 The App Store build wraps this same site with Capacitor (`ios/`, app ID com.shotgunsitter.app). See `appstore/build-on-mac.md` to build it. The site itself still deploys to Vercel with no build step (`.vercelignore` keeps the iPhone files out). Inside the app, sign-up email links and Terms/Privacy open the website.
 
+## Billing (Stripe)
+Edge function `billing`: carriers save a card (Checkout setup mode, nothing charged). Fee is set on the hire by the
+`guard_application` trigger: $999 company team, $199 owner-op co-driver, Founding Carrier first team free (fee_status 'free').
+Hiring needs a card (`card needed`), undo only in the first 24h (`hire locked`). A split goes to split_state 'pending';
+the other side answers with `split_answer` (agree -> fee waived, dispute -> fee stands); no answer in 7 days = agreed.
+Re-hiring the same driver within 12 months of a split keeps the fee (applications.rehire). pg_cron job `ss-billing-daily`
+(15:17 UTC) calls `billing` {action:'run'} with the token in `ss_private` to auto-agree stale splits and charge day-15 teams.
+Owner screen lists carriers with 3+ splits (`split_flags`). Uses the same STRIPE_SECRET_KEY as the ID check (sandbox now).
+
 ## Before launch: turn email confirmation back on
 For testing, new sign-ups are auto-confirmed by the trigger `ss_test_autoconfirm` on auth.users, and the app logs them straight in.
 To turn real email confirmation back on: `drop trigger ss_test_autoconfirm on auth.users;`
