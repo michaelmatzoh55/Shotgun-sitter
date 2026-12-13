@@ -38,3 +38,7 @@ Sample drivers appear only when no real drivers exist, labeled "Example profile"
 
 ## iPhone app
 The App Store build wraps this same site with Capacitor (`ios/`, app ID com.shotgunsitter.app). See `appstore/build-on-mac.md` to build it. The site itself still deploys to Vercel with no build step (`.vercelignore` keeps the iPhone files out). Inside the app, sign-up email links and Terms/Privacy open the website.
+
+## Before launch: turn email confirmation back on
+For testing, new sign-ups are auto-confirmed by the trigger `ss_test_autoconfirm` on auth.users, and the app logs them straight in.
+To turn real email confirmation back on: `drop trigger ss_test_autoconfirm on auth.users;`
