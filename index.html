@@ -114,7 +114,7 @@ input{width:100%;min-height:54px;border-radius:4px;border:1px solid var(--line);
 .shot small{font:500 12px Barlow;letter-spacing:0;text-transform:none;color:var(--mute)}.shot.bad{border-color:var(--bad)}
 .shot img,.face img{width:100%;height:100%;object-fit:cover}
 .face{flex:1 1 0;aspect-ratio:1;border-radius:50%;border:3px solid #555d66;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;cursor:pointer;background:#0d0f11;font:600 13px Oswald;letter-spacing:1px;text-transform:uppercase;color:var(--mute)}
-.fl{display:flex;flex-direction:column;gap:6px}.err:empty{display:none}.err{color:#ff8a8a;font-weight:700;font-size:15px}
+.fl{display:flex;flex-direction:column;gap:6px}.hint{font:500 14px Barlow,sans-serif;color:var(--mute);margin-top:-3px;letter-spacing:0;text-transform:none}.agree{display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:5px;background:#1b1f23;border:1px solid var(--line);cursor:pointer;font:600 16px/1.35 Barlow,sans-serif}.agree input{width:26px;height:26px;min-height:26px;flex:none;margin:0;padding:0;box-shadow:none;border:0;accent-color:#ff6a13}.agree a{color:var(--org)}.aerr{background:#2a1414;border:1px solid #6b2b2b;border-left:4px solid var(--bad);border-radius:5px;padding:12px 14px;color:#ffb4b4;font:700 16px/1.35 Barlow,sans-serif}.alink{background:none;border:0;color:var(--mute);font:600 16px Barlow,sans-serif;padding:10px;cursor:pointer;text-align:center}.alink b{color:var(--org)}.err:empty{display:none}.err{color:#ff8a8a;font-weight:700;font-size:15px}
 select{width:100%;min-height:54px;border-radius:4px;border:1px solid var(--line);background:#0d0f11;color:var(--ink);font:600 17px Barlow,sans-serif;padding:0 12px}
 input[type=date]{color-scheme:dark}
 .spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:#e8c547;border-radius:50%;animation:sp .9s linear infinite;flex:none}@keyframes sp{to{transform:rotate(360deg)}}
@@ -181,6 +181,7 @@ let S;
 try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem('ss-app3'))||{})}catch(e){S=fresh()}
 const save=()=>{try{localStorage.setItem('ss-app3',JSON.stringify(S))}catch(e){}};
 const SB_URL='https://rsffywvecqheojszwems.supabase.co',SB_KEY='sb_publishable_8dUU8IdObxV4So6T5sd-lA_ISkLdHCF';
+let RECOVER=/type=recovery/.test(location.hash);
 let sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}
 /* inside the iPhone app (Capacitor): email links and Terms/Privacy go to the website */
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),SITE='https://shotgun-sitter.vercel.app';
@@ -584,16 +585,23 @@ auth:()=>`<div class="pg">
   ${backBtn('data-go="welcome"','Back')}
   ${plate(AU.mode==='in'?'Log in':'Make your account',AU.role==='carrier'?'CARRIERS':'DRIVERS · FREE')}
   ${AU.why?`<div class="card" style="border-left:4px solid var(--org);font-weight:700">${esc(AU.why)}</div>`:''}
-  ${AU.mode!=='in'&&AU.role!=='carrier'?`<label class="fl"><span class="lbl">CB handle <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· what other drivers see</span></span><input data-a="handle" maxlength="20" placeholder="e.g. Night Owl" value="${esc(AU.handle!=null?AU.handle:(S.me.handle||''))}" autocapitalize="words"></label>
-  <label class="fl"><span class="lbl">Real name <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· private until you both say yes</span></span><input data-a="real" placeholder="First & last" autocomplete="name" value="${esc(AU.real!=null?AU.real:(S.me.name||''))}"></label>`:''}
-  <label class="fl"><span class="lbl">Email</span><input type="email" data-a="email" value="${esc(AU.email||'')}" autocomplete="email" inputmode="email" autocapitalize="off"></label>
+  ${AU.mode!=='in'&&AU.role!=='carrier'?`<label class="fl"><span class="lbl">CB handle</span><span class="hint">What other drivers see</span><input data-a="handle" maxlength="20" placeholder="e.g. Night Owl" value="${esc(AU.handle!=null?AU.handle:(S.me.handle||''))}" autocapitalize="words" autocorrect="off" spellcheck="false"></label>
+  <label class="fl"><span class="lbl">Real name</span><span class="hint">Private until you both say yes</span><input data-a="real" placeholder="First & last" autocomplete="name" autocapitalize="words" autocorrect="off" spellcheck="false" value="${esc(AU.real!=null?AU.real:(S.me.name||''))}"></label>`:''}
+  <label class="fl"><span class="lbl">Email</span><input type="email" data-a="email" value="${esc(AU.email||'')}" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
   <label class="fl"><span class="lbl">Password</span><input type="password" data-a="pw" value="${esc(AU.pw||'')}" autocomplete="${AU.mode==='in'?'current-password':'new-password'}" placeholder="At least 8 characters"></label>
-  ${AU.mode==='in'?'':`<label class="toggle ${AU.agree?'on':''}" style="text-transform:none;letter-spacing:0;font:700 15px Barlow"><span>I agree to the <a href="terms.html" target="_blank" style="color:var(--org)">Terms</a> and <a href="privacy.html" target="_blank" style="color:var(--org)">Privacy Policy</a>. No harassment, threats, hate or scams. Accounts that break this get removed.</span><input type="checkbox" data-agree ${AU.agree?'checked':''} style="width:26px;min-height:26px;accent-color:#ff6a13;flex:none"></label>`}
-  <div class="err">${esc(AU.err||'')}</div>
+  ${AU.mode==='in'?'':`<label class="agree"><input type="checkbox" data-agree ${AU.agree?'checked':''}><span>I agree to the <a href="terms.html" target="_blank">Terms</a> and <a href="privacy.html" target="_blank">Privacy Policy</a>.<span class="hint" style="display:block;margin-top:4px">No harassment, threats, hate or scams. Accounts that break this get removed.</span></span></label>`}
+  ${AU.err?`<div class="aerr" role="alert">${esc(AU.err)}</div>`:''}
   ${AU.note?`<div class="card" style="border-left:4px solid var(--ok);font-weight:700">${esc(AU.note)}</div>`:''}
+  ${AU.resend?'<button class="btn ghost" data-resend>Send the confirm email again</button>':''}
   <button class="btn" data-auth ${AU.busy?'disabled':''}>${AU.busy?'One sec…':AU.mode==='in'?'Log in':'Create account'}</button>
-  <button class="btn ghost" data-authmode>${AU.mode==='in'?'New here? Make an account':'Already have an account? Log in'}</button>
+  ${AU.mode==='in'?'<button class="alink" data-forgot>Forgot password?</button>':''}
+  <button class="alink" data-authmode>${AU.mode==='in'?'New here? <b>Make an account</b>':'Already have an account? <b>Log in</b>'}</button>
   ${AU.role==='carrier'?'':'<p class="mute sm" style="text-align:center;margin:0">Free for drivers. Always.</p>'}</div>`,
+newpw:()=>`<div class="pg">
+  ${plate('New password','SHOTGUN SITTER')}
+  <label class="fl"><span class="lbl">New password</span><input type="password" data-a="pw" value="${esc(AU.pw||'')}" autocomplete="new-password" placeholder="At least 8 characters"></label>
+  ${AU.err?`<div class="aerr" role="alert">${esc(AU.err)}</div>`:''}
+  <button class="btn" data-setpw ${AU.busy?'disabled':''}>${AU.busy?'One sec…':'Save new password'}</button></div>`,
 
 contact:()=>`<div class="pg">
   ${backBtn(S.role==='carrier'?'data-ctab="co"':'data-tabgo="me"','Back')}
@@ -862,7 +870,10 @@ $('app').addEventListener('click',e=>{
   if('login' in ds){AU={mode:'in'};return go('auth')}
   if('signup' in ds)return needAcct(ds.signup);
   if('auth' in ds)return doAuth();
-  if('authmode' in ds){AU={mode:AU.mode==='in'?'up':'in',email:AU.email,role:AU.role};return draw()}
+  if('authmode' in ds){syncAU();AU={mode:AU.mode==='in'?'up':'in',email:AU.email,role:AU.role,handle:AU.handle,real:AU.real};return draw()}
+  if('forgot' in ds)return forgotPw();
+  if('resend' in ds)return resendConfirm();
+  if('setpw' in ds)return setNewPw();
   if('sendcontact' in ds)return sendContact();
   if(ds.adm)return admAct(ds.adm,ds.id);
   if('logout' in ds)return logOut();
@@ -938,12 +949,12 @@ $('app').addEventListener('click',e=>{
 });
 $('app').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&'drive' in e.target.dataset){e.preventDefault();e.target.click()}});
 $('app').addEventListener('input',e=>{const t0=e.target;if(t0.dataset.a){AU[t0.dataset.a]=t0.value;return}if(t0.dataset.rp){RP[t0.dataset.rp]=t0.value;return}if(t0.dataset.ct){CT.t=t0.value;return}if(t0.dataset.c){S.co[t0.dataset.c]=t0.type==='checkbox'?t0.checked:t0.value;save();return}if(t0.dataset.p){CP[t0.dataset.p]=t0.value;return}if(t0.dataset.rw){(TRF[t0.dataset.rw]=TRF[t0.dataset.rw]||{}).w=t0.value;return}const f=e.target.dataset.f;if(!f)return;D[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(D.tried&&S.v==='vcdl'){const er=cdlErr();document.querySelectorAll('[data-e]').forEach(el=>el.textContent=er[el.dataset.e]||'')}});
-$('app').addEventListener('change',e=>{const t=e.target;if('pspfile' in t.dataset&&t.files&&t.files[0])return pspUpload(t.files[0]);if(t.dataset.c==='auth')return draw();if(t.dataset.f==='agree'){D.agree=t.checked;return draw()}if('agree' in t.dataset){AU.agree=t.checked;return draw()}if(t.dataset.img&&t.files&&t.files[0]){if(IMG[t.dataset.img])URL.revokeObjectURL(IMG[t.dataset.img]);IMG[t.dataset.img]=URL.createObjectURL(t.files[0]);FILES[t.dataset.img]=t.files[0];draw()}});
+$('app').addEventListener('change',e=>{const t=e.target;if('pspfile' in t.dataset&&t.files&&t.files[0])return pspUpload(t.files[0]);if(t.dataset.c==='auth')return draw();if(t.dataset.f==='agree'){D.agree=t.checked;return draw()}if('agree' in t.dataset){syncAU();AU.agree=t.checked;return draw()}if(t.dataset.img&&t.files&&t.files[0]){if(IMG[t.dataset.img])URL.revokeObjectURL(IMG[t.dataset.img]);IMG[t.dataset.img]=URL.createObjectURL(t.files[0]);FILES[t.dataset.img]=t.files[0];draw()}});
 $('app').addEventListener('submit',e=>{e.preventDefault();sendMsg($('txt').value)});
 /* ---------- Supabase: real accounts, profiles, matches, chat ---------- */
 const clean=x=>String(x==null?'':x).replace(/<[^>]*>/g,'').replace(/[<>&"'`]/g,'').trim().slice(0,40);
 const f1=x=>{const v=A(x==null?0:x)[0];return typeof v==='number'?v:0};
-const friendly=m=>/invalid login/i.test(m)?'Wrong email or password':/already registered/i.test(m)?'That email already has an account. Tap "Log in" below.':/rate limit/i.test(m)?'Too many tries. Wait a minute and try again.':/not confirmed/i.test(m)?'Confirm your email first. Check your inbox for the link.':/fetch|network/i.test(m)?'No connection. Check your signal and try again.':m;
+const friendly=m=>/invalid login/i.test(m)?'Wrong email or password. Tap "Forgot password?" below to set a new one.':/already registered/i.test(m)?'That email already has an account. Tap "Log in" below.':/rate limit/i.test(m)?'Too many tries. Wait a minute and try again.':/not confirmed/i.test(m)?'Confirm your email first: tap the link we emailed you. Check Spam too.':/fetch|network/i.test(m)?'No connection. Check your signal and try again.':m;
 const HRE=/^[A-Za-z0-9][A-Za-z0-9 _.'-]{1,19}$/;
 async function setupNext(){
   S.me.handle=$('hd').value.trim().replace(/\s+/g,' ');S.me.name=$('nm').value.trim();S.me.city=$('ct').value.trim();save();
@@ -962,24 +973,43 @@ async function switchRole(role){
 function carrierStart(){if(!sb)return toast('No connection. Check your signal and try again.');if(!ME){AU={mode:'up',role:'carrier'};return go('auth')}
   if(S.role!=='carrier')return switchRole('carrier');
   S.ctab='jobs';return go(S.co.saved?'capp':'csetup')}
+function syncAU(){document.querySelectorAll('#app [data-a]').forEach(i=>{AU[i.dataset.a]=i.value});const c=document.querySelector('#app [data-agree]');if(c)AU.agree=c.checked}
+function authErr(m){AU.busy=0;AU.err=m;draw();requestAnimationFrame(()=>{const e=document.querySelector('.aerr');if(e)e.scrollIntoView({block:'center',behavior:'smooth'})})}
+const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+async function forgotPw(){syncAU();AU.err='';AU.note='';const email=(AU.email||'').trim();
+  if(!emailOk(email))return authErr('Type your email above first, then tap "Forgot password?"');
+  AU.busy=1;draw();let r;try{r=await sb.auth.resetPasswordForEmail(email,{redirectTo:NATIVE?SITE:location.origin})}catch(e){r={error:{message:'network'}}}
+  AU.busy=0;if(r&&r.error)return authErr(friendly(r.error.message||'Something went wrong'));
+  AU.note='If '+email+' has an account, we just emailed a link to set a new password. Check Spam if you don\'t see it.';draw()}
+async function resendConfirm(){syncAU();const email=(AU.email||'').trim();if(!emailOk(email))return authErr('Type your email above first');
+  AU.busy=1;draw();let r;try{r=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:NATIVE?SITE:location.origin}})}catch(e){r={error:{message:'network'}}}
+  AU.busy=0;AU.err='';if(r&&r.error)return authErr(friendly(r.error.message||'Something went wrong'));
+  AU.resend=0;AU.note='Sent again to '+email+'. Tap the link in it, then log in here. Check Spam too.';draw()}
+async function setNewPw(){syncAU();const pw=AU.pw||'';if(pw.length<8)return authErr('Password needs at least 8 characters');
+  AU.busy=1;AU.err='';draw();let r;try{r=await sb.auth.updateUser({password:pw})}catch(e){r={error:{message:'network'}}}
+  if(r&&r.error)return authErr(friendly(r.error.message||'Something went wrong'));
+  AU={mode:'in'};RECOVER=false;try{history.replaceState(null,'',location.pathname)}catch(e){}
+  toast('New password saved');const {data}=await sb.auth.getSession();if(data&&data.session)return afterLogin(data.session.user.id,true);go('welcome')}
 async function doAuth(){
-  AU.err='';AU.note='';const email=(AU.email||'').trim(),pw=AU.pw||'';
-  if(!/^\S+@\S+\.\S+$/.test(email)){AU.err='Enter a real email address';return draw()}
-  if(pw.length<8){AU.err='Password needs at least 8 characters';return draw()}
+  syncAU();AU.err='';AU.note='';AU.resend=0;const email=(AU.email||'').trim(),pw=AU.pw||'';
+  if(!emailOk(email))return authErr('Enter a real email address')
+  if(pw.length<8)return authErr('Password needs at least 8 characters')
   const drvUp=AU.mode!=='in'&&AU.role!=='carrier';let hd='',rn='';
   if(drvUp){hd=(AU.handle!=null?AU.handle:(S.me.handle||'')).trim().replace(/\s+/g,' ');rn=(AU.real!=null?AU.real:(S.me.name||'')).trim();
-    if(!HRE.test(hd)){AU.err='Pick a CB handle: 2 to 20 letters or numbers';return draw()}
-    if(rn.length<2){AU.err='Add your real name. It stays private until you both say yes.';return draw()}
-    try{const {data:ok}=await sb.rpc('handle_free',{h:hd});if(ok===false){AU.err='That handle is taken. Try another.';return draw()}}catch(e){}
+    if(!HRE.test(hd))return authErr('Pick a CB handle: 2 to 20 letters or numbers')
+    if(rn.length<2)return authErr('Add your real name. It stays private until you both say yes.')
+    try{const {data:ok}=await sb.rpc('handle_free',{h:hd});if(ok===false)return authErr('That handle is taken. Try another.')}catch(e){}
     S.me.handle=hd;S.me.name=rn;save()}
-  if(AU.mode!=='in'&&!AU.agree){AU.err='Check the box to agree to the Terms';return draw()}
+  if(AU.mode!=='in'&&!AU.agree)return authErr('Check the box to agree to the Terms')
   AU.busy=1;draw();let r;
   try{r=AU.mode==='in'?await sb.auth.signInWithPassword({email,password:pw}):await sb.auth.signUp({email,password:pw,options:{data:drvUp?{role:'driver',handle:hd,name:rn}:{role:AU.role==='carrier'?'carrier':'driver'},emailRedirectTo:NATIVE?SITE:location.origin}})}
   catch(e){r={error:{message:'network'}}}
   AU.busy=0;
-  if(r.error){AU.err=friendly(r.error.message||'Something went wrong');return draw()}
+  if(r.error){const m=r.error.message||'';if(/not confirmed/i.test(m))AU.resend=1;return authErr(friendly(m||'Something went wrong'))}
   if(!r.data.session&&AU.mode!=='in'){const s2=await sb.auth.signInWithPassword({email,password:pw}).catch(()=>({}));if(s2&&s2.data&&s2.data.session)r=s2}
-  if(!r.data.session){AU={mode:'in',email,role:AU.role,note:'Almost done. Check your email and tap the link to confirm, then come back here and log in.'};return draw()}
+  if(!r.data.session&&AU.mode!=='in'&&r.data.user&&Array.isArray(r.data.user.identities)&&!r.data.user.identities.length){AU={mode:'in',email,role:AU.role};return authErr('That email already has an account. Log in below, or tap "Forgot password?" to set a new one.')}
+  if(!r.data.session){AU={mode:'in',email,role:AU.role,resend:1,note:'Almost done. We emailed a link to '+email+'. Tap it to confirm, then come back here and log in. Check Spam if you don\'t see it.'};return draw()}
+  
   const wasUp=AU.mode!=='in';AU={mode:'in'};await afterLogin(r.data.session.user.id,true);
   if(wasUp&&drvUp&&S.me.handle)pushProfile();
 }
@@ -1382,8 +1412,8 @@ async function withdrawApp(id,jid){if(!confirm('Withdraw this application?'))ret
   const {error}=await sb.from('applications').delete().eq('id',id);if(error)return toast("Couldn't withdraw. Check your signal.");
   delete MYAPPS[jid];toast('Application withdrawn');draw()}
 if(sb){
-  sb.auth.getSession().then(({data})=>{const s=data&&data.session;if(s)afterLogin(s.user.id,false);else if(CVIEWS.includes(S.v)||S.role==='carrier'){S.v='welcome';save();draw()}}).catch(()=>{});
-  sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')ME=null});
+  sb.auth.getSession().then(({data})=>{const s=data&&data.session;if(s&&RECOVER){AU={mode:'in'};S.v='newpw';return draw()}if(S.v==='newpw'){S.v='welcome';save();draw()}if(s)afterLogin(s.user.id,false);else if(CVIEWS.includes(S.v)||S.role==='carrier'){S.v='welcome';save();draw()}}).catch(()=>{});
+  sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')ME=null;if(ev==='PASSWORD_RECOVERY'&&S.v!=='newpw'){RECOVER=true;AU={mode:'in'};S.v='newpw';draw()}});
 }
 /* open on the home screen: every fresh launch, and after 30+ minutes in the background.
    Sign-up and verification steps are left alone so nobody loses their place mid-form. */
