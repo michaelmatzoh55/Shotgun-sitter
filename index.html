@@ -213,7 +213,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const $=id=>document.getElementById(id);
 const toast=t=>{const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,Math.max(2200,String(t).length*55))};
 {const ns=()=>{$('nosig').hidden=navigator.onLine!==false};addEventListener('online',ns);addEventListener('offline',ns);setTimeout(ns,0)}
-const go=v=>{S.v=v;save();$('toast').hidden=true;draw();window.scrollTo(0,0)};
+let BACKV='welcome';const go=v=>{if(v==='auth'&&S.v!=='auth'&&S.v!=='reset')BACKV=S.v||'welcome';S.v=v;save();$('toast').hidden=true;draw();window.scrollTo(0,0)};
 const first=d=>d.hd?d.name:d.name.split(' ')[0];
 const plate=(t,sub)=>`<div class="plate">${sub?`<small>${sub}</small>`:''}<h1>${t}</h1></div>`;
 const badges=d=>`${d.idv?`<span class="tag g">${svg(P.check,14,'#4ade80',3)}ID verified</span>`:''}${d.founding?'<span class="tag" style="border-color:var(--org);color:var(--org)">★ Founding Driver</span>':''}${d.psp?`<span class="tag g">${svg(P.shield,14,'#4ade80',2.6)}Safety history shared</span>`:''}${d.real&&d.hasCdl?'<span class="tag">CDL info: driver-stated</span>':''}`;
@@ -281,7 +281,7 @@ function gauge(score){
 
 function tabs(){
   const n=Object.keys(S.chats).filter(id=>{const d=who(id);return d&&d.real&&!(d.hq&&!S.chats[id].length)}).length;
-  return `<nav class="tabs" aria-label="Main">${['matches','chat','jobs','me'].map(t=>`<button class="tab ${S.tab===t?'on':''}" data-tab="${t}">${svg(P[t])}${{matches:'MATCHES',chat:'CB CHAT',jobs:'TEAM JOBS',me:'MY RIG'}[t]}${t==='chat'&&n?`<em>${n}</em>`:''}</button>`).join('')}</nav>`;
+  return `<nav class="tabs" aria-label="Main">${['matches','chat','jobs','me'].map(t=>`<button class="tab ${S.tab===t||(t==='me'&&S.tab==='trial')?'on':''}" data-tab="${t}">${svg(P[t])}${{matches:'MATCHES',chat:'CB CHAT',jobs:'TEAM JOBS',me:'MY RIG'}[t]}${t==='chat'&&n?`<em>${n}</em>`:''}</button>`).join('')}</nav>`;
 }
 
 const wheel=(x)=>`<g><circle cx="${x}" cy="270" r="27" fill="#080809"/><circle cx="${x}" cy="270" r="25" fill="none" stroke="#1d2024" stroke-width="3" stroke-dasharray="3 3"/><circle cx="${x}" cy="270" r="17" fill="url(#rim)"/><circle cx="${x}" cy="270" r="12" fill="none" stroke="#7a838c" stroke-width="1"/>${[0,1,2,3,4].map(i=>{const a=i*1.2566;return `<ellipse cx="${x+10.5*Math.cos(a)}" cy="${270+10.5*Math.sin(a)}" rx="3" ry="2.2" transform="rotate(${i*72} ${x+10.5*Math.cos(a)} ${270+10.5*Math.sin(a)})" fill="#2a2f35"/>`}).join('')}<circle cx="${x}" cy="270" r="6.5" fill="url(#hub)"/>${Array.from({length:8},(_,i)=>{const a=i*.785;return `<circle cx="${x+5*Math.cos(a)}" cy="${270+5*Math.sin(a)}" r="1" fill="#f4f6f8"/>`}).join('')}</g>`;
@@ -369,7 +369,7 @@ welcome:()=>`<div class="pg home">${SCENE}
 
 setup:()=>`<div class="pg">
   ${backBtn('data-go="welcome"','Back')}
-  <div class="steps"><i class="on">01 RIG</i><b></b><i>02 VERIFY</i><b></b><i>03 ROLL</i></div>
+  <div class="steps"><i class="on">01 RIG</i><b></b><i>02 CDL</i><b></b><i>03 ROLL</i></div>
   ${plate('About you','STEP 1 · 2 MINUTES')}
   ${ME?'':'<button class="alink" style="min-height:44px;align-self:center" data-login>Already have an account? <b>Log in</b></button>'}
   <label class="fl"><span class="lbl">CB handle <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· what other drivers see</span></span><input id="hd" placeholder="e.g. Night Owl" maxlength="20" value="${esc(S.me.handle||'')}" aria-label="CB handle" autocapitalize="words"></label>
@@ -377,7 +377,7 @@ setup:()=>`<div class="pg">
   <label class="fl"><span class="lbl">Home city</span><input id="ct" placeholder="e.g. Clearwater, FL" value="${esc(S.me.city)}" aria-label="Home city"></label>
   <p class="mute sm" style="margin:0">Your real name stays private until you both say yes: a driver accepts your team-up, or a carrier you applied to moves you to interview.</p>
   ${Q.map(([k,l,o])=>`<div style="display:flex;flex-direction:column;gap:7px"><span class="lbl">${l}${MULTI.includes(k)?' <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· pick all that fit</span>':''}</span><div class="row">${o.map((t,i)=>`<button class="pill ${A(S.me[k]).includes(i)?'on':''}" data-q="${k}" data-i="${i}">${t}</button>`).join('')}</div></div>`).join('')}
-  <button class="btn" data-next>${S.ver.cdl?'Save':'Next: Get verified'}</button></div>`,
+  <button class="btn" data-next>${S.ver.cdl?'Save':'Next: Your CDL'}</button></div>`,
 
 verify:()=>{const c=S.ver.cdl,psp=S.psp;
   return `<div class="pg">
@@ -434,11 +434,11 @@ matches:()=>{
   ${plate('Matches',anyReal?`${list.length} DRIVERS FIT`:'EXAMPLE PROFILES')}
   ${(()=>{const n=incoming().length;return n?`<div class="card" style="border-left:4px solid var(--org);flex-direction:row;align-items:center;gap:10px"><div style="flex:1;font-weight:700">${n===1?esc(first(who(tOther(incoming()[0]))))+' invited you':'You have '+n+' invites'} to team up.</div><button class="pill on" style="padding:0 16px" data-tabgo="trial">View</button></div>`:''})()}
   ${['rig','yrs','sex','sleep','music'].some(k=>!has(S.me[k]))?`<div class="card" style="border-left:4px solid var(--org);flex-direction:row;align-items:center;gap:10px"><div style="flex:1;font-weight:700">A few questions aren't answered yet. Answer them for better matches.</div><button class="pill on" style="padding:0 16px" data-go="setup">Answer</button></div>`:''}
-  ${anyReal?'':`<div class="card" style="border-left:4px solid var(--org);font-weight:700">No drivers near you yet. These are examples so you can see how matching works. Real drivers show up here as they join.</div>`}
+  ${anyReal?'':`<div class="card" style="border-left:4px solid var(--org);font-weight:700">${ME?'No drivers near you yet. These are examples':'These are examples'} so you can see how matching works. ${ME?'Real drivers show up here as they join.':'Make a free account to see real drivers.'}</div>`}
   <div class="card swipe" id="sw" data-id="${d.id}">
     <span class="stamp l">PASS</span><span class="stamp r">LOOK</span>
     <div style="display:flex;gap:14px;align-items:center">${av(d,74)}
-      <div style="flex:1"><div style="font:700 26px/1.1 Oswald;text-transform:uppercase">${d.name} <span class="mute" style="font-weight:500">${d.age}</span></div><div class="mute sm" style="display:flex;gap:4px;align-items:center">${svg(P.pin,16)}${d.home}${d.mi!=null?' · '+d.mi+' mi':''}</div><div class="mute sm">${d.cdl}</div></div></div>
+      <div style="flex:1"><div style="font:700 26px/1.1 Oswald;text-transform:uppercase">${d.name} <span class="mute" style="font-weight:500">${d.age}</span></div><div class="mute sm" style="display:flex;gap:4px;align-items:center">${svg(P.pin,16)}${d.home}${d.mi!=null&&d.real?' · '+d.mi+' mi':''}</div><div class="mute sm">${d.cdl}</div></div></div>
     <div style="display:flex;align-items:center;gap:12px">${gauge(score)}
       <div style="flex:1">${badges(d)}${d.real?'':'<span class="tag y">Example profile</span>'}</div></div>
     <div class="why">${why.map(([g,t])=>`<div style="--c:${g?'#4ade80':'#f05252'}"><span class="${g?'':'bad'}">${t}</span></div>`).join('')}</div>
@@ -448,7 +448,7 @@ matches:()=>{
 
 profile:()=>{const d=drv(S.with);if(!d){const p=who(S.with);if(p&&p.real&&p.role!=='carrier')return lite(p);S.v='app';S.tab='matches';return V.matches()}const me=S.me,{score}=fit(d);
   const L=(k,i)=>A(i).map(x=>Q.find(q=>q[0]===k)[2][x]).join(' / ');
-  const rows=[...(has(me.rig)&&has(d.rig)?[['Drives as',L('rig',me.rig),L('rig',d.rig),true]]:[]),...(has(me.yrs)&&has(d.yrs)?[['Years',L('yrs',me.yrs),L('yrs',d.yrs),true]]:[]),['Home',L('home',me.home),L('home',d.hm),ov(me.home,d.hm)],['Pace',L('run',me.run),L('run',d.run),ov(me.run,d.run)],['Smoke',L('smoke',me.smoke),L('smoke',d.smoke),sOk(me.smoke,d.smoke)],['Pets',L('pets',me.pets),['None','Has a dog','OK'][d.pets],!(me.pets===0&&d.pets===1)&&!(d.pets===0&&me.pets===1)],...(has(me.sleep)&&has(d.sleep)?[['Shift',L('sleep',me.sleep),L('sleep',d.sleep),shiftOk(me.sleep,d.sleep)]]:[]),...(has(me.music)&&has(d.music)?[['Music',L('music',me.music),L('music',d.music),musicOk(me.music,d.music)]]:[])];
+  const rows=[...(has(me.rig)&&has(d.rig)?[['Drives as',L('rig',me.rig),L('rig',d.rig),true]]:[]),...(has(me.yrs)&&has(d.yrs)?[['Years',L('yrs',me.yrs),L('yrs',d.yrs),true]]:[]),['Home',L('home',me.home),L('home',d.hm),ov(me.home,d.hm)],['Pace',L('run',me.run),L('run',d.run),ov(me.run,d.run)],['Smoke',L('smoke',me.smoke),L('smoke',d.smoke),sOk(me.smoke,d.smoke)],['Pets',L('pets',me.pets),L('pets',d.pets),!(me.pets===0&&d.pets===1)&&!(d.pets===0&&me.pets===1)],...(has(me.sleep)&&has(d.sleep)?[['Shift',L('sleep',me.sleep),L('sleep',d.sleep),shiftOk(me.sleep,d.sleep)]]:[]),...(has(me.music)&&has(d.music)?[['Music',L('music',me.music),L('music',d.music),musicOk(me.music,d.music)]]:[])];
   return `<div class="pg">
   <button class="pill" style="align-self:flex-start;padding:0 16px;display:flex;align-items:center;gap:4px" data-back>${svg(P.back,20)}Matches</button>
   <div class="card"><div class="vs">${meAv(72)}<b>VS</b>${av(d,72)}</div>
@@ -571,13 +571,13 @@ me:()=>`<div class="pg">
   ${ME?`<button class="btn ghost" data-logout>Log out</button><button class="btn ghost" data-delacct style="color:var(--bad)">Delete my account</button>`:`<button class="btn ghost" data-login>Already have an account? Log in</button><button class="btn ghost" data-wipe style="color:var(--bad)">Delete my answers</button>`}</div>`,
 
 auth:()=>`<div class="pg">
-  ${backBtn('data-go="welcome"','Back')}
-  ${plate(AU.mode==='in'?'Log in':'Make your account',AU.role==='carrier'?'CARRIERS':'DRIVERS · FREE')}
+  ${backBtn(`data-go="${BACKV}"`,'Back')}
+  ${plate(AU.mode==='in'?'Log in':'Make your account',AU.mode==='in'?'WELCOME BACK':AU.role==='carrier'?'CARRIERS':'DRIVERS · FREE')}
   ${AU.why?`<div class="card" style="border-left:4px solid var(--org);font-weight:700">${esc(AU.why)}</div>`:''}
   ${AU.mode!=='in'&&AU.role!=='carrier'?`<label class="fl"><span class="lbl">CB handle</span><span class="hint">What other drivers see</span><input data-a="handle" maxlength="20" placeholder="e.g. Night Owl" value="${esc(AU.handle!=null?AU.handle:(S.me.handle||''))}" autocapitalize="words" autocorrect="off" spellcheck="false"></label>
   <label class="fl"><span class="lbl">Real name</span><span class="hint">Private until you both say yes</span><input data-a="real" placeholder="First & last" autocomplete="name" autocapitalize="words" autocorrect="off" spellcheck="false" value="${esc(AU.real!=null?AU.real:(S.me.name||''))}"></label>`:''}
-  <label class="fl"><span class="lbl">Email</span><input type="email" data-a="email" value="${esc(AU.email||'')}" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-  <label class="fl"><span class="lbl">Password</span><input type="password" data-a="pw" value="${esc(AU.pw||'')}" autocomplete="${AU.mode==='in'?'current-password':'new-password'}" placeholder="At least 8 characters"></label>
+  <label class="fl"><span class="lbl">Email</span><input type="email" data-a="email" value="${esc(AU.email||'')}" placeholder="you@example.com" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+  <label class="fl"><span class="lbl">Password</span><input type="password" data-a="pw" value="${esc(AU.pw||'')}" autocomplete="${AU.mode==='in'?'current-password':'new-password'}" placeholder="${AU.mode==='in'?'Your password':'At least 8 characters'}"></label>
   ${AU.mode==='in'?'':`<label class="agree"><input type="checkbox" data-agree ${AU.agree?'checked':''}><span>I agree to the <a href="terms.html" target="_blank">Terms</a> and <a href="privacy.html" target="_blank">Privacy Policy</a>.<span class="hint" style="display:block;margin-top:4px">No harassment, threats, hate or scams. Accounts that break this get removed.</span></span></label>`}
   ${AU.err?`<div class="aerr" role="alert">${esc(AU.err)}</div>`:''}
   ${AU.note?`<div class="card" style="border-left:4px solid var(--ok);font-weight:700">${esc(AU.note)}</div>`:''}
@@ -863,13 +863,17 @@ cco:()=>{const c=S.co;return `<div class="pg">
   <button class="btn ghost" data-logout>Log out</button><button class="btn ghost" data-delacct style="color:var(--bad)">Delete my account</button></div>`}
 });
 
+{const _tr=V.trial;V.trial=()=>_tr().replace('<div class="pg">','<div class="pg">'+backBtn('data-tabgo="me"','My Rig'))}
+const fkey=el=>{if(!el||!el.matches||!el.matches('input,textarea,select'))return null;if(el.id)return '#'+el.id;for(const k of ['a','rp','ct','c','p','f','rw','cc']){if(k in el.dataset)return `[data-${k}="${el.dataset[k]}"]`}return null};
 function draw(){
+  const ae=document.activeElement,ak=$('app').contains(ae)?fkey(ae):null,av=ak&&ae.type!=='checkbox'&&ae.type!=='file'?ae.value:null;let s0=null,s1=null;try{s0=ae.selectionStart;s1=ae.selectionEnd}catch(_){}
   let f=S.v==='app'?V[S.tab]:S.v==='capp'?V['c'+S.ctab]:V[S.v];if(!f){S.v='welcome';f=V.welcome}
   $('app').innerHTML=f()+((S.v==='app'||S.v==='profile')?tabs():S.v==='capp'?ctabs():'');
   const ms=$('msgs');if(ms)ms.scrollTop=ms.scrollHeight;
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.needle').forEach(n=>n.style.transform=`rotate(${n.dataset.ang}deg)`)));
   const c=$('sw');if(c)swipe(c);
   const sc=$('scene3d');if(sc&&window.__ssgl==='fail')sc.classList.add('nogl');
+  if(ak){let el=null;try{el=$('app').querySelector(ak)}catch(_){}if(el){if(av!=null&&el.value!==av)el.value=av;el.focus({preventScroll:true});try{if(s0!=null)el.setSelectionRange(s0,s1)}catch(_){}}}
   window.dispatchEvent(new Event('ss-draw'));
 }
 setTimeout(()=>{if(window.__ssgl!=='ok'){window.__ssgl='fail';const sc=$('scene3d');if(sc)sc.classList.add('nogl')}},8000);
@@ -885,7 +889,8 @@ function swipe(c){
 }
 function sendMsg(t){
   t=t.trim();if(!t)return;
-  if(S.with==='ch19'){const i=document.getElementById('txt');if(i)i.value='';return c19Send(t)}
+  {const i=document.getElementById('txt');if(i)i.value=''}
+  if(S.with==='ch19')return c19Send(t);
   realSend(t);
 }
 $('app').addEventListener('click',e=>{
@@ -976,7 +981,7 @@ $('app').addEventListener('click',e=>{
   if('wipe' in ds){if(!confirm("Delete the answers saved on this phone? You're not logged in, so nothing else is stored."))return;S=fresh();save();toast('Your answers were deleted');return go('welcome')}
 });
 $('app').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&'drive' in e.target.dataset){e.preventDefault();e.target.click()}});
-$('app').addEventListener('input',e=>{const t0=e.target;if(t0.dataset.a){AU[t0.dataset.a]=t0.value;return}if(t0.dataset.rp){RP[t0.dataset.rp]=t0.value;return}if(t0.dataset.ct){CT.t=t0.value;return}if('cc' in t0.dataset){CD.code=t0.value.replace(/\D/g,'').slice(0,6);if(t0.value!==CD.code)t0.value=CD.code;return}if(t0.dataset.c){S.co[t0.dataset.c]=t0.type==='checkbox'?t0.checked:t0.value;save();return}if(t0.dataset.p){CP[t0.dataset.p]=t0.value;return}if(t0.dataset.rw){(TRF[t0.dataset.rw]=TRF[t0.dataset.rw]||{}).w=t0.value;return}const f=e.target.dataset.f;if(!f)return;D[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(D.tried&&S.v==='vcdl'){const er=cdlErr();document.querySelectorAll('[data-e]').forEach(el=>el.textContent=er[el.dataset.e]||'')}});
+$('app').addEventListener('input',e=>{const t0=e.target;if(t0.id==='hd'||t0.id==='nm'||t0.id==='ct'){S.me[{hd:'handle',nm:'name',ct:'city'}[t0.id]]=t0.value;save();return}if(t0.dataset.a){AU[t0.dataset.a]=t0.value;return}if(t0.dataset.rp){RP[t0.dataset.rp]=t0.value;return}if(t0.dataset.ct){CT.t=t0.value;return}if('cc' in t0.dataset){CD.code=t0.value.replace(/\D/g,'').slice(0,6);if(t0.value!==CD.code)t0.value=CD.code;return}if(t0.dataset.c){S.co[t0.dataset.c]=t0.type==='checkbox'?t0.checked:t0.value;save();return}if(t0.dataset.p){CP[t0.dataset.p]=t0.value;return}if(t0.dataset.rw){(TRF[t0.dataset.rw]=TRF[t0.dataset.rw]||{}).w=t0.value;return}const f=e.target.dataset.f;if(!f)return;D[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(D.tried&&S.v==='vcdl'){const er=cdlErr();document.querySelectorAll('[data-e]').forEach(el=>el.textContent=er[el.dataset.e]||'')}});
 $('app').addEventListener('change',e=>{const t=e.target;if('pspfile' in t.dataset&&t.files&&t.files[0])return pspUpload(t.files[0]);if(t.dataset.c==='auth')return draw();if(t.dataset.f==='agree'){D.agree=t.checked;return draw()}if('agree' in t.dataset){syncAU();AU.agree=t.checked;return draw()}});
 $('app').addEventListener('submit',e=>{e.preventDefault();sendMsg($('txt').value)});
 /* ---------- Supabase: real accounts, profiles, matches, chat ---------- */
