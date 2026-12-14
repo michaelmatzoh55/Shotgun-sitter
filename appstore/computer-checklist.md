@@ -14,7 +14,7 @@ Do these in order, at your computer. Each one is a single sitting.
    - **Password:** your Brevo SMTP key
 4. Press **Save**.
 5. Still in Supabase, open **Authentication > URL Configuration**. Set **Site URL** to `https://shotgun-sitter.vercel.app` and add the same address under **Redirect URLs**. Save.
-6. Tell me "email done". I'll test a sign-up and check that the email arrives.
+6. Tell me "email done". Sign-ups skip the email check for testing right now, so on your word I'll turn the email check back on and test that the email arrives.
 
 ## 2. Apple push key (message alerts), about 5 minutes
 1. Go to developer.apple.com, then **Certificates, Identifiers & Profiles > Keys**, and press **+**.
@@ -26,10 +26,10 @@ Do these in order, at your computer. Each one is a single sitting.
    - **APNS_TEAM_ID:** 8F3MUYPB57
 5. Tell me "push key done". Alerts start working with no new build.
 
-## 3. Demo accounts for Apple's reviewer, after email works
-1. Open https://shotgun-sitter.vercel.app and sign up as a **driver** with a new email you control and a password you choose. Confirm the email.
-2. Sign out. Sign up again as a **carrier** with a second email and password. Confirm it.
-3. Tell me the two **emails** (not the passwords). I'll mark both as checked, so the reviewer can reach every screen.
+## 3. Demo accounts for Apple's reviewer
+1. Open https://shotgun-sitter.vercel.app and sign up as a **driver** with a new email you control and a password you choose.
+2. Sign out. Sign up again as a **carrier** with a second email and password.
+3. Tell me the two **emails** (not the passwords). I'll make sure both can reach every screen.
 4. In App Store Connect, under **App Review Information > Sign-in required**, type the driver email and password yourself. Put the carrier email and password in the review notes yourself (see listing.md).
 
 ## 4. Screenshots
