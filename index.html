@@ -370,7 +370,7 @@ welcome:()=>`<div class="pg home">${SCENE}
 setup:()=>`<div class="pg">
   ${backBtn('data-go="welcome"','Back')}
   <div class="steps"><i class="on">01 RIG</i><b></b><i>02 VERIFY</i><b></b><i>03 ROLL</i></div>
-  ${plate('Your deal-breakers','STEP 1 · 2 MINUTES')}
+  ${plate('About you','STEP 1 · 2 MINUTES')}
   ${ME?'':'<button class="alink" style="min-height:44px;align-self:center" data-login>Already have an account? <b>Log in</b></button>'}
   <label class="fl"><span class="lbl">CB handle <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· what other drivers see</span></span><input id="hd" placeholder="e.g. Night Owl" maxlength="20" value="${esc(S.me.handle||'')}" aria-label="CB handle" autocapitalize="words"></label>
   <label class="fl"><span class="lbl">Real name <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· first &amp; last</span></span><input id="nm" placeholder="e.g. Mike Smith" value="${esc(S.me.name)}" aria-label="Real name" autocomplete="name"></label>
@@ -561,14 +561,14 @@ me:()=>`<div class="pg">
   ${ME&&!S.me.handle?`<div class="card" style="border-left:4px solid var(--org)"><div class="lbl">Pick your CB handle</div><p class="mute" style="margin:0">Other drivers see your handle, not your real name.</p><button class="btn" data-go="setup">Pick my handle</button></div>`:''}
   <div class="card" style="align-items:center;text-align:center">${meAv(92)}<div style="font:700 28px Oswald;text-transform:uppercase">${esc(S.me.handle||S.me.name||'My rig')}</div>${S.me.handle&&S.me.name?`<span class="mute sm">Real name: ${esc(S.me.name)} · shown only after you both say yes to teaming up or an interview</span>`:''}<span class="mute" style="display:flex;gap:4px;align-items:center">${svg(P.pin,16)}${esc(S.me.city||'Home city not set')}</span>
   <div>${S.idst==='verified'?`<span class="tag g">${svg(P.check,14,'#4ade80',3)}ID verified</span>`:''}${S.founding?'<span class="tag" style="border-color:var(--org);color:var(--org)">★ Founding Driver</span>':''}${S.ver.cdl===1?'<span class="tag">CDL info: driver-stated</span>':'<span class="tag y">CDL info not added</span>'}${S.psp?`<span class="tag g">${svg(P.shield,14,'#4ade80',2.6)}Safety history shared</span>`:''}</div></div>
-  ${S.cdl&&S.ver.cdl===1?`<div class="card" style="flex-direction:row;justify-content:space-between"><span class="mute">CDL</span><b>Class ${S.cdl.cls}${S.cdl.end.length?' · '+S.cdl.end.join(''):''} · ${S.cdl.st}</b></div>`:''}<div class="card">${Q.map(([k,l,o])=>{const v=A(S.me[k]).filter(i=>has(i)&&o[i]);return `<div style="display:flex;justify-content:space-between;gap:8px"><span class="mute">${l}</span>${v.length?`<b>${v.map(i=>o[i]).join(' / ')}</b>`:'<span class="mute">Not set</span>'}</div>`}).join('')}</div>
+  ${S.cdl&&S.ver.cdl===1?`<div class="card" style="flex-direction:row;justify-content:space-between"><span class="mute">CDL</span><b>Class ${S.cdl.cls}${S.cdl.end.length?' · '+S.cdl.end.join(''):''} · ${S.cdl.st}</b></div>`:''}<div class="card">${Q.map(([k,l,o])=>{const v=A(S.me[k]).filter(i=>has(i)&&o[i]);return `<div style="display:flex;justify-content:space-between;gap:8px"><span class="mute">${l}</span>${v.length?`<b>${v.map(i=>o[i]).join(' / ')}</b>`:'<span class="mute">Tap Edit to answer</span>'}</div>`}).join('')}</div>
   <div class="row"><button class="btn ghost" data-go="setup">Edit</button><button class="btn ghost" data-go="verify">CDL &amp; record</button></div>
   <button class="btn ghost" data-tabgo="trial">${(()=>{const n=incoming().length,t=curTrial();const rn=TR.runs.find(a=>runState(a)==='running');return rn?`Shakedown Run · day ${Math.min(14,sDay(rn))} of 14`:n?`Team up · ${n} invite${n>1?'s':''}`:t&&t.status==='team'?'My team':t&&t.status==='active'?'Team up · meet-up':'Team up'})()}</button>
   ${S.admin?`<button class="btn" data-go="admin">Owner: reports &amp; messages</button>`:''}
   ${alertRow()}
   ${ME?`<button class="btn ghost" data-go="contact">Contact us</button>`:''}
   <p class="mute sm" style="text-align:center;margin:0"><a href="terms.html" target="_blank" style="color:inherit">Terms</a> · <a href="privacy.html" target="_blank" style="color:inherit">Privacy</a></p>
-  ${ME?`<button class="btn ghost" data-logout>Log out</button><button class="btn ghost" data-delacct style="color:var(--bad)">Delete my account</button>`:`<button class="btn ghost" data-login>Log in or sign up</button><button class="btn ghost" data-wipe style="color:var(--bad)">Delete my answers</button>`}</div>`,
+  ${ME?`<button class="btn ghost" data-logout>Log out</button><button class="btn ghost" data-delacct style="color:var(--bad)">Delete my account</button>`:`<button class="btn ghost" data-login>Already have an account? Log in</button><button class="btn ghost" data-wipe style="color:var(--bad)">Delete my answers</button>`}</div>`,
 
 auth:()=>`<div class="pg">
   ${backBtn('data-go="welcome"','Back')}
@@ -787,7 +787,7 @@ cjobs:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);
   ${plate('My jobs',`${CJ.length} POSTED`)}
   ${coBanner()}
   ${CL.err?`<div class="err">${esc(CL.err)}</div>`:''}
-  ${S.cver===1?`<button class="btn" data-cpost>${svg(P.jobs,24,'#160800')} Post a team job</button>`:''}
+  ${S.cver===1?`<button class="btn" data-cpost>${svg(P.jobs,24,'#160800')} ${S.co.kind==='oo'?'Post a co-driver seat':'Post a team job'}</button>`:''}
   ${CL.busy&&!CL.loaded?spinCard('Loading…'):''}
   ${CJ.length?CJ.map(j=>{const i=j.info||{},n=cnt(j.id),live=j.active&&S.cver===1;
    return `<div class="card">
@@ -797,7 +797,7 @@ cjobs:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);
    <div style="font-weight:700">${live?'<span class="ok">Live — drivers can see it</span>':!j.active?'Closed — hidden from drivers':'Waiting on your company check'} · ${n} applicant${n===1?'':'s'}</div>
    <button class="btn" data-ctab="apps">Applicants (${n})</button>
    <div class="row"><button class="btn ghost" data-jedit="${j.id}">Edit</button><button class="btn ghost" data-jactive="${j.id}">${j.active?'Close':'Reopen'}</button><button class="btn ghost" style="flex:0 0 62px" data-jdel="${j.id}" aria-label="Delete job">${svg(P.x,24,'#f05252',3)}</button></div></div>`}).join(''):
-  (CL.loaded?'<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">No jobs posted.</div><p class="mute">Post one. Drivers see it on their Team jobs board once your company is checked.</p></div>':'')}</div>`},
+  (CL.loaded?`<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">No jobs posted.</div><p class="mute">${S.cver===1?'Post one. Drivers see it on their Team jobs board right away.':'Once your company is checked, post one. Drivers see it on their Team jobs board.'}</p></div>`:'')}</div>`},
 
 cpost:()=>{if(S.cver!==1){S.v='capp';S.ctab='jobs';return V.cjobs()}const e=CP.tried?cpErr():{};return `<div class="pg">
   ${backBtn('data-ctab="jobs"','My jobs')}
@@ -855,7 +855,7 @@ cco:()=>{const c=S.co;return `<div class="pg">
   ${c.kind==='oo'?'<div class="card" style="border-left:4px solid var(--org)"><b>Owner-operator</b><span class="mute sm">You post co-driver seats for your own truck. When you hire, your co-driver needs the same paperwork as any carrier\'s driver: MVR, drug test, Clearinghouse query and a qualification file.</span></div>':''}
   <div class="card">${(coDef(c),[...cqFor(c.kind==='oo'),...(c.kind==='oo'?CQT.slice(1):[])]).map(([k,l,o])=>`<div style="display:flex;justify-content:space-between;gap:8px"><span class="mute">${l}</span><b>${A(c[k]).map(i=>o[i]).join(' / ')}</b></div>`).join('')}${c.kind==='oo'?`<div style="display:flex;justify-content:space-between;gap:8px"><span class="mute">Pets in your truck</span><b>${CQT[0][2][c.pets]||''}</b></div>`:''}</div>
   <div class="row"><button class="btn ghost" data-go="csetup">Edit</button><button class="btn ghost" data-go="cverify">Verify</button></div>
-  <div class="card" style="border-left:4px solid ${S.card?'var(--ok)':'var(--org)'}"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-weight:700">Payment card</div><span class="mute sm">${S.card?`Card ending ${esc(S.card)} on file.`:'Needed to hire a team.'} ${c.kind==='oo'?'$199 per co-driver':'$999 per team'} you hire, charged on day 15 only if they're still together.${S.cfounding?' Your first team is free.':''}${c.kind==='oo'?'':' No fee on a solo hire.'} ${FEE_RULE}</span></div><button class="pill ${S.card?'':'on'}" style="padding:0 14px;flex:none" data-card>${BL.busy?'Opening…':S.card?'Change':'Add card'}</button></div></div>
+  <div class="card" style="border-left:4px solid ${S.card?'var(--ok)':'var(--org)'}"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-weight:700">Payment card</div><span class="mute sm">${S.card?`Card ending ${esc(S.card)} on file.`:(c.kind==='oo'?'Needed to hire a co-driver.':'Needed to hire a team.')} ${c.kind==='oo'?'$199 per co-driver':'$999 per team'} you hire, charged on day 15 only if they're still together.${S.cfounding?' Your first team is free.':''}${c.kind==='oo'?'':' No fee on a solo hire.'} ${FEE_RULE}</span></div><button class="pill ${S.card?'':'on'}" style="padding:0 14px;flex:none" data-card>${BL.busy?'Opening…':S.card?'Change':'Add card'}</button></div></div>
   ${S.admin?`<button class="btn" data-go="admin">Owner: reports &amp; messages</button>`:''}
   ${alertRow()}
   <button class="btn ghost" data-go="contact">Contact us</button>
@@ -988,6 +988,8 @@ async function setupNext(){
   S.me.handle=$('hd').value.trim().replace(/\s+/g,' ');S.me.name=$('nm').value.trim();S.me.city=$('ct').value.trim();save();
   if(!HRE.test(S.me.handle))return toast('Pick a CB handle: 2 to 20 letters or numbers');
   if(S.me.name.length<2)return toast('Add your real name. It stays private until you both say yes.');
+  if(!S.me.city)return toast('Add your home city so we can match you with drivers near you.');
+  {const miss=Q.find(([k,l,o])=>!A(S.me[k]).some(i=>has(i)&&o[i]));if(miss)return toast('Answer "'+miss[1]+'" so we can match you right.')}
   S.answered=1;save();
   if(sb){try{const {data:ok}=await sb.rpc('handle_free',{h:S.me.handle});if(ok===false)return toast('That handle is taken. Try another.')}catch(e){}}
   if(!ME){S.tab='matches';toast('Look around. Make a free account when you want to message or team up.');return go('app')}
