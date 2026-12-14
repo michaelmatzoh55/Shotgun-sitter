@@ -567,9 +567,8 @@ me:()=>`<div class="pg">
   ${S.admin?`<button class="btn" data-go="admin">Owner: reports &amp; messages</button>`:''}
   ${alertRow()}
   ${ME?`<button class="btn ghost" data-go="contact">Contact us</button>`:''}
-  <button class="btn ghost" data-go="welcome">Back to start screen</button>
   <p class="mute sm" style="text-align:center;margin:0"><a href="terms.html" target="_blank" style="color:inherit">Terms</a> · <a href="privacy.html" target="_blank" style="color:inherit">Privacy</a></p>
-  ${ME?`<button class="btn ghost" data-logout>Log out</button><button class="btn ghost" data-delacct style="color:var(--bad)">Delete my account</button>`:`<button class="btn ghost" data-wipe style="color:var(--bad)">Start over</button>`}</div>`,
+  ${ME?`<button class="btn ghost" data-logout>Log out</button><button class="btn ghost" data-delacct style="color:var(--bad)">Delete my account</button>`:`<button class="btn ghost" data-login>Log in or sign up</button><button class="btn ghost" data-wipe style="color:var(--bad)">Delete my answers</button>`}</div>`,
 
 auth:()=>`<div class="pg">
   ${backBtn('data-go="welcome"','Back')}
@@ -860,7 +859,6 @@ cco:()=>{const c=S.co;return `<div class="pg">
   ${S.admin?`<button class="btn" data-go="admin">Owner: reports &amp; messages</button>`:''}
   ${alertRow()}
   <button class="btn ghost" data-go="contact">Contact us</button>
-  <button class="btn ghost" data-go="welcome">Back to start screen</button>
   <p class="mute sm" style="text-align:center;margin:0"><a href="terms.html" target="_blank" style="color:inherit">Terms</a> · <a href="privacy.html" target="_blank" style="color:inherit">Privacy</a></p>
   <button class="btn ghost" data-logout>Log out</button><button class="btn ghost" data-delacct style="color:var(--bad)">Delete my account</button></div>`}
 });
@@ -975,7 +973,7 @@ $('app').addEventListener('click',e=>{
   if('treload' in ds){RT.loaded=0;CL.loaded=0;loadCarrier();return loadTeams()}
   if(ds.invapply){const t=myTeam();if(!t)return;JA={job:ds.invapply,with:tOther(t)};return applyJob(ds.invapply)}
   if(ds.invdel){const id=ds.invdel;INV=INV.filter(x=>x.id!==id);draw();sb.from('job_invites').delete().eq('id',id).then(()=>{});return}
-  if('wipe' in ds){S=fresh();save();return go('welcome')}
+  if('wipe' in ds){if(!confirm("Delete the answers saved on this phone? You're not logged in, so nothing else is stored."))return;S=fresh();save();toast('Your answers were deleted');return go('welcome')}
 });
 $('app').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&'drive' in e.target.dataset){e.preventDefault();e.target.click()}});
 $('app').addEventListener('input',e=>{const t0=e.target;if(t0.dataset.a){AU[t0.dataset.a]=t0.value;return}if(t0.dataset.rp){RP[t0.dataset.rp]=t0.value;return}if(t0.dataset.ct){CT.t=t0.value;return}if('cc' in t0.dataset){CD.code=t0.value.replace(/\D/g,'').slice(0,6);if(t0.value!==CD.code)t0.value=CD.code;return}if(t0.dataset.c){S.co[t0.dataset.c]=t0.type==='checkbox'?t0.checked:t0.value;save();return}if(t0.dataset.p){CP[t0.dataset.p]=t0.value;return}if(t0.dataset.rw){(TRF[t0.dataset.rw]=TRF[t0.dataset.rw]||{}).w=t0.value;return}const f=e.target.dataset.f;if(!f)return;D[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(D.tried&&S.v==='vcdl'){const er=cdlErr();document.querySelectorAll('[data-e]').forEach(el=>el.textContent=er[el.dataset.e]||'')}});
@@ -1279,7 +1277,7 @@ async function logOut(){
   S=fresh();save();go('welcome');
 }
 async function delAcct(){
-  if(!confirm(S.role==='carrier'?'Delete your account for good? Your company profile, job posts and chats will be erased. This cannot be undone.'+(CA.some(a=>a.fee_status==='pending')?'\n\nA placement fee you owe for a hired team still applies after you delete.':''):'Delete your account for good? Your profile, matches and chats will be erased. This cannot be undone.'))return;
+  if(!confirm(S.role==='carrier'?'Delete your account for good? This erases your login, company profile, job posts, applicants, chats and saved card. It cannot be undone.'+(CA.some(a=>a.fee_status==='pending')?'\n\nA placement fee you owe for a hired team still applies after you delete.':''):'Delete your account for good? This erases your login, profile, CDL info, safety report, team-ups, reviews, chats and Channel 19 posts. It cannot be undone.'))return;
   for(const bk of ['cdl','psp'])try{const {data:fs}=await sb.storage.from(bk).list(ME,{limit:100});if(fs&&fs.length)await sb.storage.from(bk).remove(fs.map(f=>`${ME}/${f.name}`))}catch(e){}
   const {error}=await sb.rpc('delete_my_account');
   if(error)return toast("Couldn't delete your account. Check your signal and try again.");
