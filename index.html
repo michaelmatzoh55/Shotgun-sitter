@@ -716,8 +716,8 @@ function cvErr(){const e={},dot=(S.co.dot||'').replace(/\D/g,''),mc=(S.co.mc||''
   if(!S.co.auth)e.auth='Check the box to confirm';return e}
 function cpErr(){const e={};if((CP.a||'').trim().length<2)e.a='Where does it pick up?';if((CP.b||'').trim().length<2)e.b='Where does it deliver?';
   const p=+CP.pay;if(CP.pay){if(CP.oo&&CP.pt==='pct'){if(!(p>=5&&p<=60))e.pay='A share like 25 (percent)'}else if(CP.oo){if(!(p>=0.2&&p<=2))e.pay='Pay per mile, like 0.45'}else if(!(p>=0.4&&p<=3))e.pay='Team pay per mile, like 0.85'}const bn=+CP.bonus;if(CP.bonus&&!(bn>=100&&bn<=50000))e.bonus='A dollar amount, like 2500';return e}
-const CODE_MSG='Enter the code we emailed to finish checking your company.';
-const coBanner=()=>S.cver===1?'':S.cver==='rev'?note("We're checking your company by hand. You can post jobs as soon as it's done."):S.cver==='code'?`<div class="card" style="flex-direction:row;align-items:center;border-left:4px solid var(--org)"><span style="flex:1;font-weight:700">${CODE_MSG}</span><button class="pill on" style="padding:0 14px;flex:none" data-go="cverify">Enter code</button></div>`:
+const CODE_MSG='Tap the link we emailed to your company email to finish checking your company.';
+const coBanner=()=>S.cver===1?'':S.cver==='rev'?note("We're checking your company by hand. You can post jobs as soon as it's done."):S.cver==='code'?`<div class="card" style="flex-direction:row;align-items:center;border-left:4px solid var(--org)"><span style="flex:1;font-weight:700">${CODE_MSG}</span><button class="pill on" style="padding:0 14px;flex:none" data-go="cverify">See how</button></div>`:
   `<div class="card" style="flex-direction:row;align-items:center;border-left:4px solid ${S.cRej?'var(--bad)':'var(--org)'}"><span style="flex:1;font-weight:700">${S.cRej?"Your FMCSA check didn't pass. Tap Verify to see why and try again.":'Verify your company to post jobs. We check your USDOT number against FMCSA records.'}</span><button class="pill on" style="padding:0 14px;flex:none" data-go="cverify">Verify</button></div>`;
 
 Object.assign(V,{
@@ -736,10 +736,11 @@ csetup:()=>{const c=S.co,e=CD.stried?csErr():{};return `<div class="pg">
 cverify:()=>{const c=S.co,e=CD.vtried?cvErr():{};
   const head=`<div class="steps"><i class="on">01 COMPANY</i><b class="on"></b><i class="on">02 VERIFY</i><b></b><i>03 HIRE</i></div>${plate('Verify company','CARRIER · STEP 2')}`;
   if(S.cver==='rev'&&!CD.reform)return `<div class="pg">${backBtn('data-ctab="jobs"','Back')}${head}<div class="card" style="flex-direction:row;align-items:center;border-left:4px solid #e8c547"><span class="spin" aria-label="In review"></span><div><div class="lbl">In review</div><div class="mute sm">We're checking your company by hand and will let you know. Your jobs show to drivers once it's done.</div></div></div><div class="spacer"></div><button class="btn" data-ctab="jobs">Go to my jobs</button><button class="btn ghost" data-cagain ${CD.busy?'disabled':''}>${CD.busy?'Checking FMCSA…':'Check again'}</button></div>`;
-  if(S.cver==='code'&&!CD.reform)return `<div class="pg">${backBtn('data-ctab="jobs"','Back')}${head}<div class="card" style="gap:10px;border-left:4px solid var(--org)"><div class="lbl">Check your email</div><span>We sent a 6-digit code to <b>${esc(S.cCodeTo||'the email FMCSA has on file')}</b>, the email FMCSA has on file for your USDOT number. This proves you run this company.</span>
-  <label class="fl"><span class="lbl">6-digit code</span><input data-cc inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" value="${esc(CD.code||'')}" placeholder="123456" style="font-size:24px;letter-spacing:6px"><div class="err">${esc(CD.cerr||'')}</div></label>
-  <button class="btn" data-ccode ${CD.busy?'disabled':''}>${CD.busy?'Checking…':'Confirm'}</button>
-  <button class="pill" style="align-self:flex-start;padding:0 16px;min-height:44px" data-cresend ${CD.busy?'disabled':''}>Send a new code</button>
+  if(S.cver==='code'&&!CD.reform)return `<div class="pg">${backBtn('data-ctab="jobs"','Back')}${head}<div class="card" style="gap:10px;border-left:4px solid var(--org)"><div class="lbl">Check your company email</div><span>We sent a link to <b>${esc(S.cCodeTo||'the email FMCSA has on file')}</b>, the email FMCSA has on file for your USDOT number. Tap the link in that email. That proves you run this company.</span>
+  <span class="mute sm">That email becomes your sign-in email for Shotgun Sitter. If you also get a link at your current sign-in email, tap that one too.</span>
+  <div class="err">${esc(CD.cerr||'')}</div>
+  <button class="btn" data-ccode ${CD.busy?'disabled':''}>${CD.busy?'Checking…':'I tapped the link'}</button>
+  <button class="pill" style="align-self:flex-start;padding:0 16px;min-height:44px" data-cresend ${CD.busy?'disabled':''}>Send the link again</button>
   <span class="mute sm">Can't get that email? Email <a href="mailto:shotgunsitterapp@gmail.com" style="color:inherit">shotgunsitterapp@gmail.com</a> and we'll check by hand.</span></div>
   <div class="spacer"></div><button class="btn ghost" data-cfix>Fix my USDOT number</button></div>`;
   if(S.cver===1)return `<div class="pg">${backBtn('data-ctab="co"','Back')}${head}<div class="card" style="align-items:center;text-align:center;gap:14px"><div class="locked">CHECKED</div><div style="font:700 22px Oswald;text-transform:uppercase">${esc(c.name)}</div><div class="mute">USDOT ${esc(c.dot)}${c.mc?' · MC '+esc(c.mc):''}</div><span class="tag g">${svg(P.check,14,'#4ade80',3)}Checked carrier</span></div><div class="spacer"></div><button class="btn" data-ctab="jobs">Go to my jobs</button></div>`;
@@ -1388,7 +1389,7 @@ async function sendCo(){
   CD.busy=1;draw();
   try{const e2=await saveCo({carrier_status:'pending'});if(e2)throw e2;S.co.saved=true;
     const data=await ccall({action:'check'});if(!data||data.error||!data.status)throw 1;
-    if(data.status==='code'){cvAfter(data);CD.busy=0;CD.code='';CD.cerr='';toast('Check your email for a 6-digit code.');return go('cverify')}
+    if(data.status==='code'){cvAfter(data);CD.busy=0;CD.code='';CD.cerr='';toast('Check your company email for a link from us.');return go('cverify')}
     CD.reform=0;S.cCodeTo='';
     if(data.status==='approved'){S.cver=1;S.cRej=false;S.cRejMsg='';toast('Checked with FMCSA. Drivers can see your jobs now.')}
     else if(data.status==='rejected'){S.cver=0;S.cRej=true;S.cRejMsg=data.reason||'';toast("FMCSA check didn't pass. See why on the screen.")}
@@ -1396,20 +1397,18 @@ async function sendCo(){
     save()}
   catch(e){toast("Didn't go through. Check your signal and try again.")}
   CD.busy=0;draw()}
-const CODE_ERR={wrong:"That code isn't right. Check the email and try again.",expired:'That code expired. Tap "Send a new code".',too_many:'Too many tries. Tap "Send a new code" to get a fresh one.',wait:'We just sent a code. Wait a minute, then try again.'};
-async function sendCode(){const code=String(CD.code||'').replace(/\D/g,'');
-  if(code.length!==6){CD.cerr='Enter the 6 digits from the email.';return draw()}
-  CD.busy=1;CD.cerr='';draw();
-  try{const data=await ccall({action:'code',code});CD.busy=0;
-    if(data.status==='approved'||data.status==='pending'||data.status==='rejected'){cvAfter(data);return draw()}
-    if(data.status==='code')cvAfter(data);
-    CD.cerr=CODE_ERR[data.error]||"That didn't work. Try again, or tap \"Send a new code\".";if(data.error==='expired'||data.error==='too_many')CD.code=''}
-  catch(e){CD.cerr="Didn't go through. Check your signal and try again."}
-  CD.busy=0;draw()}
+const CODE_ERR={not_yet:"We don't see the link tapped yet. Open the email, tap the link, then try again.",wait:'We just sent the link. Wait a minute, then try again.'};
+async function sendCode(){CD.busy=1;CD.cerr='';draw();
+  try{const data=await ccall({action:'check'});CD.busy=0;
+    if(!data||data.error&&!data.status)throw 1;
+    if(data.status!=='code'){cvAfter(data);return draw()}
+    cvAfter(data);CD.cerr=CODE_ERR[data.error]||''}
+  catch(e){CD.busy=0;CD.cerr="Didn't go through. Check your signal and try again."}
+  draw()}
 async function resendCode(){CD.busy=1;CD.cerr='';draw();
   try{const data=await ccall({action:'resend'});CD.busy=0;
     if(data.error==='wait')CD.cerr=CODE_ERR.wait;
-    else if(data.status==='code'){cvAfter(data);CD.code='';toast('New code sent to '+(S.cCodeTo||'your email')+'.')}
+    else if(data.status==='code'){cvAfter(data);CD.code='';toast('Link sent again to '+(S.cCodeTo||'your company email')+'.')}
     else if(data.status){cvAfter(data);return draw()}
     else throw 1}
   catch(e){CD.cerr="Didn't go through. Check your signal and try again."}
@@ -1491,7 +1490,7 @@ async function withdrawApp(id,jid){if(!confirm('Withdraw this application?'))ret
   delete MYAPPS[jid];toast('Application withdrawn');draw()}
 if(sb){
   sb.auth.getSession().then(({data})=>{const s=data&&data.session;if(s&&RECOVER){AU={mode:'in'};S.v='newpw';return draw()}if(S.v==='newpw'){S.v='welcome';save();draw()}if(s)afterLogin(s.user.id,false);else if(CVIEWS.includes(S.v)||S.role==='carrier'){S.v='welcome';save();draw()}}).catch(()=>{});
-  sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')ME=null;if(ev==='PASSWORD_RECOVERY'&&S.v!=='newpw'){RECOVER=true;AU={mode:'in'};S.v='newpw';draw()}});
+  sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')ME=null;if(ev==='PASSWORD_RECOVERY'&&S.v!=='newpw'){RECOVER=true;AU={mode:'in'};S.v='newpw';draw()}if(ev==='USER_UPDATED'&&S.cver==='code'&&!CD.busy)setTimeout(sendCode,300)});
 }
 /* open on the home screen: every fresh launch, and after 30+ minutes in the background.
    Sign-up and verification steps are left alone so nobody loses their place mid-form. */

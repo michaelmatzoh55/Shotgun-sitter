@@ -3,9 +3,12 @@
 // Carrier authority file (6eyk-hxee): if the company has for-hire authority, it must be active with BI/PD insurance on file.
 // Because USDOT numbers and names are public, passing those isn't enough: the carrier must also prove they run the company.
 //   - If the account's own (confirmed) email is the email FMCSA has on file, that's the proof.
-//   - Otherwise we email a 6-digit code to the FMCSA email (needs the BREVO_API_KEY secret) and they type it in.
-//   - No email on file, no BREVO_API_KEY, or the USDOT is already used by another checked account: owner reviews by hand.
-// body {action:"check"} (default) | {action:"code", code} | {action:"resend"}
+//   - Otherwise we ask Supabase Auth to change their sign-in email to the FMCSA email. Auth emails a confirm link there
+//     (through the Brevo SMTP already set up in Supabase Auth). Once they tap it, their account email IS the FMCSA email,
+//     so the next check approves them. No extra keys needed.
+//   - No email on file, the FMCSA email already belongs to another account, or the USDOT is already used by another
+//     checked account: owner reviews by hand.
+// body {action:"check"} (default) | {action:"resend"}
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
@@ -28,25 +31,15 @@ const cleanEmail = (e: unknown) => {
   return /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(s) ? s : "";
 };
 const mask = (e: string) => { const [u, d] = e.split("@"); return `${u.slice(0, 1)}***@${d}`; };
-async function sha(s: string) {
-  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
-  return Array.from(h, (b) => b.toString(16).padStart(2, "0")).join("");
-}
-const CODE_MIN = 30, MAX_TRIES = 5;
-
-async function sendCode(uid: string, to: string, dot: string, legal: string) {
-  const key = Deno.env.get("BREVO_API_KEY");
-  if (!key) return false;
-  const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
-  const from = Deno.env.get("MAIL_FROM") || "Shotgunsitterapp@gmail.com";
-  const text = `Someone is setting up ${legal || "your company"} (USDOT ${dot}) as a carrier on Shotgun Sitter, the app that matches team truck drivers with carriers.\n\nIf that's you, your code is ${code}. It works for ${CODE_MIN} minutes.\n\nIf it isn't you, ignore this email. Nobody can post jobs as your company without this code.`;
-  const r = await fetch("https://api.brevo.com/v3/smtp/email", {
-    method: "POST",
-    headers: { "api-key": key, "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ sender: { name: "Shotgun Sitter", email: from }, to: [{ email: to }], subject: `Your Shotgun Sitter code: ${code}`, textContent: text }),
+const SITE = Deno.env.get("SITE_URL") || "https://shotgun-sitter.vercel.app/";
+// Ask Supabase Auth (as the signed-in carrier) to move their sign-in email to the FMCSA email; Auth sends the confirm link.
+async function sendLink(token: string, to: string) {
+  const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/auth/v1/user?redirect_to=${encodeURIComponent(SITE)}`, {
+    method: "PUT",
+    headers: { apikey: Deno.env.get("SUPABASE_ANON_KEY")!, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ email: to }),
   });
-  if (!r.ok) { console.log("brevo", r.status, await r.text().catch(() => "")); return false; }
-  await db.from("carrier_codes").upsert({ user_id: uid, code_hash: await sha(uid + ":" + code), sent_to: to, dot, sent_at: new Date().toISOString(), expires_at: new Date(Date.now() + CODE_MIN * 60000).toISOString(), attempts: 0 });
+  if (!r.ok) { console.log("email change", r.status, await r.text().catch(() => "")); return false; }
   return true;
 }
 
@@ -57,39 +50,21 @@ Deno.serve(async (req) => {
     const { data: u } = await db.auth.getUser(token);
     const uid = u?.user?.id;
     if (!uid) return json({ error: "not signed in" }, 401);
-    const { action, code } = await req.json().catch(() => ({}));
+    const { action } = await req.json().catch(() => ({}));
     const { data: p } = await db.from("profiles").select("role,name,company,answers,carrier_status,fmcsa").eq("id", uid).maybeSingle();
     if (!p || p.role !== "carrier") return json({ error: "carriers only" }, 403);
     if (p.carrier_status === "approved") return json({ status: "approved" });
     const f = (p.fmcsa || {}) as Record<string, unknown>;
     const setStatus = (status: string, fm: Record<string, unknown>) => db.from("profiles").update({ carrier_status: status, fmcsa: fm }).eq("id", uid);
 
-    // ---- the carrier types the code we emailed, or asks for a new one ----
-    if (action === "code" || action === "resend") {
-      const { data: c } = await db.from("carrier_codes").select("*").eq("user_id", uid).maybeSingle();
-      if (!c || f.result !== "code") return json({ status: "pending", reason: "review" });
-      const to = mask(c.sent_to);
-      if (action === "resend") {
-        if (Date.now() - Date.parse(c.sent_at) < 60000) return json({ status: "code", to, error: "wait" });
-        const ok = await sendCode(uid, c.sent_to, c.dot, String(f.legal || ""));
-        if (!ok) { await setStatus("pending", { ...f, result: "review", why: "mail_off" }); return json({ status: "pending", reason: "review" }); }
-        return json({ status: "code", to });
-      }
-      if (c.attempts >= MAX_TRIES) return json({ status: "code", to, error: "too_many" });
-      if (Date.parse(c.expires_at) < Date.now()) return json({ status: "code", to, error: "expired" });
-      const typed = String(code || "").replace(/\D/g, "");
-      if (typed.length !== 6 || (await sha(uid + ":" + typed)) !== c.code_hash) {
-        await db.from("carrier_codes").update({ attempts: c.attempts + 1 }).eq("user_id", uid);
-        return json({ status: "code", to, error: c.attempts + 1 >= MAX_TRIES ? "too_many" : "wrong" });
-      }
-      // still the same USDOT, and nobody else has claimed it meanwhile
-      const dotNow = String(p.answers?.co?.dot || "").replace(/\D/g, "");
-      if (dotNow !== c.dot) return json({ status: "rejected", reason: "Your USDOT number changed. Check your company again." });
-      const { data: taken } = await db.from("profiles").select("id").eq("carrier_status", "approved").eq("fmcsa->>dot", c.dot).neq("id", uid).limit(1);
-      if (taken && taken.length) { await setStatus("pending", { ...f, result: "review", why: "dot_taken" }); return json({ status: "pending", reason: "dot_taken" }); }
-      await db.from("carrier_codes").delete().eq("user_id", uid);
-      await setStatus("approved", { ...f, result: "approved", proof: "email_code", proved_at: new Date().toISOString() });
-      return json({ status: "approved" });
+    // ---- send the link again ----
+    if (action === "resend") {
+      const to = cleanEmail(u.user?.new_email) || "";
+      if (f.result !== "code" || !to) return json({ status: "pending", reason: "review" });
+      if (f.sent_at && Date.now() - Date.parse(String(f.sent_at)) < 60000) return json({ status: "code", to: mask(to), error: "wait" });
+      if (!(await sendLink(token, to))) return json({ status: "code", to: mask(to), error: "wait" });
+      await setStatus("pending", { ...f, sent_at: new Date().toISOString() });
+      return json({ status: "code", to: mask(to) });
     }
 
     // ---- check against FMCSA ----
@@ -130,11 +105,16 @@ Deno.serve(async (req) => {
       await setStatus("approved", { ...fm, result: "approved", proof: "account_email" });
       return json({ status: "approved", legal: c.legal_name || "" });
     }
-    if (onFile && (await sendCode(uid, onFile, dot, c.legal_name || ""))) {
-      await setStatus("pending", { ...fm, result: "code", sent_to: mask(onFile) });
+    if (onFile && cleanEmail(u.user?.new_email) === onFile) {
+      // link already sent and not tapped yet
+      await setStatus("pending", { ...fm, result: "code", sent_to: mask(onFile), sent_at: f.sent_at || now });
+      return json({ status: "code", to: mask(onFile), error: "not_yet" });
+    }
+    if (onFile && (await sendLink(token, onFile))) {
+      await setStatus("pending", { ...fm, result: "code", sent_to: mask(onFile), sent_at: now });
       return json({ status: "code", to: mask(onFile), legal: c.legal_name || "" });
     }
-    await setStatus("pending", { ...fm, result: "review", why: onFile ? "mail_off" : "no_email" });
+    await setStatus("pending", { ...fm, result: "review", why: onFile ? "email_in_use" : "no_email" });
     return json({ status: "pending", reason: "review", legal: c.legal_name || "" });
   } catch (e) {
     console.log("carrier_check error", String(e));
