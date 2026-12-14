@@ -716,7 +716,7 @@ function jobFit(i){const why=[],me=S.me,end=S.cdl?A(S.cdl.end):[];
 const partners=()=>{const ids=Object.keys(S.chats).filter(id=>{const d=who(id);return d&&d.real&&d.role!=='carrier'});const t=myTeam()||curTrial();if(t&&t.status!=='invited'){const o=tOther(t);const k=ids.indexOf(o);if(k>=0)ids.splice(k,1);if(who(o))ids.unshift(o)}return ids};
 const ctabs=()=>{const n=Object.keys(S.chats).filter(id=>{const d=who(id);return d&&!(d.hq&&!S.chats[id].length)}).length;return `<nav class="tabs" aria-label="Carrier">${[['jobs','jobs','JOBS'],['apps','matches','APPLIED'],['teams','star','TEAMS'],['chat','chat','CB CHAT'],['co','truck','MY CO']].map(([t,ic,l])=>`<button class="tab ${S.ctab===t&&S.v==='capp'?'on':''}" data-ctab="${t}">${svg(P[ic])}${l}${t==='chat'&&n?`<em>${n}</em>`:''}</button>`).join('')}</nav>`};
 const CD={};let CP={};
-const goPost=()=>{const c=S.co;CP={oo:c.kind==='oo',pt:'mi',a:'',b:'',pay:'',bonus:'',freight:A(c.freight)[0]||0,hm:c.hm,trucks:c.kind==='oo'?0:c.trucks,pets:c.pets,haz:c.haz,minYrs:c.minYrs,d:''};go('cpost')};
+const goPost=()=>{if(S.cver!==1){toast(S.cver==='rev'?"You can post once we finish checking your company.":'Verify your company first. Then you can post jobs.');return S.cver==='rev'?draw():go('cverify')}const c=S.co;CP={oo:c.kind==='oo',pt:'mi',a:'',b:'',pay:'',bonus:'',freight:A(c.freight)[0]||0,hm:c.hm,trucks:c.kind==='oo'?0:c.trucks,pets:c.pets,haz:c.haz,minYrs:c.minYrs,d:''};go('cpost')};
 function csErr(){const e={};if((S.co.name||'').trim().length<2)e.name=S.co.kind==='oo'?'Enter your business name':'Enter your company name';if(!(S.co.city||'').trim())e.city='Enter your home terminal city';return e}
 function cvErr(){const e={},dot=(S.co.dot||'').replace(/\D/g,''),mc=(S.co.mc||'').replace(/\D/g,'');
   if(dot.length<5||dot.length>8)e.dot='5 to 8 digits — it is on your truck doors';
@@ -724,8 +724,8 @@ function cvErr(){const e={},dot=(S.co.dot||'').replace(/\D/g,''),mc=(S.co.mc||''
   if(!S.co.auth)e.auth='Check the box to confirm';return e}
 function cpErr(){const e={};if((CP.a||'').trim().length<2)e.a='Where does it pick up?';if((CP.b||'').trim().length<2)e.b='Where does it deliver?';
   const p=+CP.pay;if(CP.pay){if(CP.oo&&CP.pt==='pct'){if(!(p>=5&&p<=60))e.pay='A share like 25 (percent)'}else if(CP.oo){if(!(p>=0.2&&p<=2))e.pay='Pay per mile, like 0.45'}else if(!(p>=0.4&&p<=3))e.pay='Team pay per mile, like 0.85'}const bn=+CP.bonus;if(CP.bonus&&!(bn>=100&&bn<=50000))e.bonus='A dollar amount, like 2500';return e}
-const coBanner=()=>S.cver===1?'':S.cver==='rev'?note("We'll finish checking your company soon. Your jobs show to drivers once it's done."):
-  `<div class="card" style="flex-direction:row;align-items:center;border-left:4px solid ${S.cRej?'var(--bad)':'var(--org)'}"><span style="flex:1;font-weight:700">${S.cRej?"Your FMCSA check didn't pass. Tap Verify to see why and try again.":'Verify your company so drivers can see your jobs.'}</span><button class="pill on" style="padding:0 14px;flex:none" data-go="cverify">Verify</button></div>`;
+const coBanner=()=>S.cver===1?'':S.cver==='rev'?note("We're finishing the check on your company. You can post jobs as soon as it's done."):
+  `<div class="card" style="flex-direction:row;align-items:center;border-left:4px solid ${S.cRej?'var(--bad)':'var(--org)'}"><span style="flex:1;font-weight:700">${S.cRej?"Your FMCSA check didn't pass. Tap Verify to see why and try again.":'Verify your company to post jobs. We check your USDOT number against FMCSA records.'}</span><button class="pill on" style="padding:0 14px;flex:none" data-go="cverify">Verify</button></div>`;
 
 Object.assign(V,{
 csetup:()=>{const c=S.co,e=CD.stried?csErr():{};return `<div class="pg">
@@ -761,7 +761,7 @@ cjobs:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);
   ${plate('My jobs',`${CJ.length} POSTED`)}
   ${coBanner()}
   ${CL.err?`<div class="err">${esc(CL.err)}</div>`:''}
-  <button class="btn" data-cpost>${svg(P.jobs,24,'#160800')} Post a team job</button>
+  ${S.cver===1?`<button class="btn" data-cpost>${svg(P.jobs,24,'#160800')} Post a team job</button>`:''}
   ${CL.busy&&!CL.loaded?spinCard('Loading…'):''}
   ${CJ.length?CJ.map(j=>{const i=j.info||{},n=cnt(j.id),live=j.active&&S.cver===1;
    return `<div class="card">
@@ -772,7 +772,7 @@ cjobs:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);
    <div class="row"><button class="btn" style="flex:2" data-ctab="apps">Applicants (${n})</button><button class="btn ghost" data-jactive="${j.id}">${j.active?'Close':'Reopen'}</button><button class="btn ghost" data-jdel="${j.id}" aria-label="Delete job">${svg(P.x,24,'#f05252',3)}</button></div></div>`}).join(''):
   (CL.loaded?'<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">No jobs posted.</div><p class="mute">Post one. Drivers see it on their Team jobs board once your company is checked.</p></div>':'')}</div>`},
 
-cpost:()=>{const e=CP.tried?cpErr():{};return `<div class="pg">
+cpost:()=>{if(S.cver!==1){S.v='capp';S.ctab='jobs';return V.cjobs()}const e=CP.tried?cpErr():{};return `<div class="pg">
   ${backBtn('data-ctab="jobs"','My jobs')}
   ${plate(CP.oo?'Co-driver wanted':'Post a team job',S.cver===1?'DRIVERS SEE IT RIGHT AWAY':'SHOWS ONCE YOUR COMPANY IS CHECKED')}
   ${CP.oo?'<p class="mute sm" style="margin:0">Looking for someone to team-drive your truck. Put the lanes you usually run.</p>':''}
@@ -1372,13 +1372,14 @@ function markViewed(){const ids=CA.filter(a=>a.status==='sent'&&PEOPLE[a.driver_
   for(const a of CA)if(ids.includes(a.id))a.status='viewed';
   sb.from('applications').update({status:'viewed'}).in('id',ids).then(()=>{})}
 async function postJob(){
+  if(S.cver!==1)return goPost();
   CP.tried=1;if(Object.keys(cpErr()).length)return draw();
   const pct=CP.oo&&CP.pt==='pct';const a=clean(CP.a),b=clean(CP.b),pay=CP.pay?(pct?String(Math.round(+CP.pay)):(+CP.pay).toFixed(2)):'',det=String(CP.d||'').replace(/[<>]/g,'').trim().slice(0,500);
   const info={kind:CP.oo?'oo':'co',pt:pct?'pct':'mi',bonus:!CP.oo&&CP.bonus?String(Math.round(+CP.bonus)):'',a,b,pay,freight:CP.freight,hm:CP.hm,trucks:CP.trucks,pets:CP.pets,haz:CP.haz,minYrs:CP.minYrs};
   CP.busy=1;draw();
   const {error}=await sb.from('jobs').insert({carrier_id:ME,title:CP.oo?`Co-driver for my truck: ${a} to ${b}`:`${a} to ${b}`,lanes:`${a} to ${b}`,equipment:CQ[0][2][CP.freight]||'',pay:pay?(pct?`${pay}% of each load`:CP.oo?`$${pay}/mi`:`$${pay}/mi team`):'',home_time:HM[CP.hm]||'',details:det,info,active:true});
-  CP.busy=0;if(error){draw();return toast("Job didn't post. Check your signal and try again.")}
-  CP={};askPush();toast(S.cver===1?'Job posted. Drivers can see it now.':'Job saved. Drivers see it once your company is checked.');S.ctab='jobs';CL.loaded=0;go('capp')}
+  CP.busy=0;if(error){draw();return toast(/row-level|policy/i.test(error.message||'')?'Your company needs to be checked before you can post jobs.':"Job didn't post. Check your signal and try again.")}
+  CP={};askPush();toast('Job posted. Drivers can see it now.');S.ctab='jobs';CL.loaded=0;go('capp')}
 async function jobActive(id){const j=CJ.find(x=>x.id===id);if(!j)return;
   const {error}=await sb.from('jobs').update({active:!j.active}).eq('id',id);if(error)return toast("Didn't save. Check your signal.");
   j.active=!j.active;toast(j.active?'Job reopened':'Job closed. Drivers no longer see it.');draw()}
