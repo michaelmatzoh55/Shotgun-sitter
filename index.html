@@ -211,7 +211,7 @@ if(NATIVE)document.addEventListener('click',e=>{const a=e.target.closest&&e.targ
 let ME=null,AU={mode:'up'},RP={},CT={},ADM={};const CH={};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-const toast=t=>{const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,2200)};
+const toast=t=>{const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,Math.max(2200,String(t).length*55))};
 {const ns=()=>{$('nosig').hidden=navigator.onLine!==false};addEventListener('online',ns);addEventListener('offline',ns);setTimeout(ns,0)}
 const go=v=>{S.v=v;save();$('toast').hidden=true;draw();window.scrollTo(0,0)};
 const first=d=>d.hd?d.name:d.name.split(' ')[0];
@@ -499,7 +499,8 @@ trial:()=>{
     const oo=runOO(run),where=oo?`as co-driver on ${esc(o.name)}'s truck`:co?`with ${esc(co.name)}`:'';
     const road=`<div class="road" role="img" aria-label="Day ${day} of 14">${Array.from({length:14},(_,i)=>`<div class="mk ${i<day?'':'off'}" style="left:${pos(i)}%">${i+1}</div>`).join('')}<div class="ln"></div><div class="done" style="width:${pos(day-1)}%"></div><div class="trk" style="left:${pos(day-1)}%">${svg(P.truck,52,st==='split'?'#6b737c':'#ff6a13',1.8)}</div></div>`;
     const pair=`<div class="row" style="align-items:center">${meAv(48)}<div style="flex:4;font:600 17px Oswald;letter-spacing:1px;text-transform:uppercase;text-align:center">You + ${esc(o.name)}</div>${av(o,48)}</div>`;
-    const ask=run.shake==='split'&&run.split_state==='pending'&&run.split_by!==ME?`<div class="card" style="border-left:4px solid #e8c547"><b>${esc(first(who(run.split_by)||{name:'Your partner'}))} says you split up.</b><span class="mute sm">Did you two actually stop driving together?</span><div class="row"><button class="btn ghost" data-sans="0" data-id="${run.id}">No, we're still running</button><button class="btn" data-sans="1" data-id="${run.id}">Yes, we split</button></div></div>`:'';
+    const cRep=!oo&&!!run.split_by&&run.split_by!==run.driver_a&&run.split_by!==run.driver_b,cName=((cRep&&who(run.split_by))||co||{}).name||'Your carrier';
+    const ask=run.shake==='split'&&run.split_state==='pending'&&run.split_by!==ME?(cRep?`<div class="card" style="border-left:4px solid #e8c547"><b>${esc(cName)} says your team didn't start or quit.</b><span class="mute sm">Is that right?</span><div class="row"><button class="btn ghost" data-sans="0" data-id="${run.id}">No, we're still driving for them</button><button class="btn" data-sans="1" data-id="${run.id}">Yes, that's right</button></div></div>`:`<div class="card" style="border-left:4px solid #e8c547"><b>${esc(first(who(run.split_by)||{name:'Your partner'}))} says you split up.</b><span class="mute sm">Did you two actually stop driving together?</span><div class="row"><button class="btn ghost" data-sans="0" data-id="${run.id}">No, we're still running</button><button class="btn" data-sans="1" data-id="${run.id}">Yes, we split</button></div></div>`):'';
     if(st==='running')return `<div class="pg">${head}${incCards}
      <p class="mute sm" style="margin:0">${oo?`You were hired${where?' '+where:''} on`:`You and ${nm} were hired as a team${where?' '+where:''} on`} ${new Date(run.hired_at).toLocaleDateString(undefined,{month:'short',day:'numeric'})}. You both see this.</p>
      ${road}${pair}
@@ -509,7 +510,7 @@ trial:()=>{
      <div class="row"><a class="btn ghost" href="tel:911" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--bad)">Call 911</a><a class="btn ghost" href="sms:&body=${encodeURIComponent(`Heads up: I'm running a truck with ${o.name}${o.home?' ('+o.home+')':''} from Shotgun Sitter. If you don't hear from me, check on me.`)}" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Text family</a></div>
      <button class="btn ghost" data-split="${run.id}" style="color:var(--bad)">Split up</button>${rvCards}${refresh}</div>`;
     if(st==='passed')return `<div class="pg">${head}${incCards}${rvCards}<div class="card" style="align-items:center;text-align:center;gap:14px"><div class="vs">${meAv(84)}<b>+</b>${av(o,84)}</div><div class="locked">PROVEN</div><p style="margin:0;font-size:19px;font-weight:700">You and ${nm} finished your 14-day Shakedown Run${where?' '+where:''}.</p></div><button class="btn ghost" data-msg="${o.id}">Message ${nm}</button>${refresh}</div>`;
-    if(!cur||ask)return `<div class="pg">${head}${ask}${incCards}${rvCards}<div class="card"><p style="margin:0;font-weight:700">${run.split_by===ME?'You split up':nm+' split up'} on day ${Math.min(14,Math.max(1,Math.round((new Date(run.split_at||Date.now())-new Date(run.hired_at))/86400000)))}.${run.split_by===ME&&run.split_state==='pending'?` We're checking with ${nm}.`:''}${run.split_state==='pending'?'':oo?'':' The carrier has been told to re-pair you.'}</p><span class="mute sm">${run.split_state==='pending'?(run.split_by===ME?'Once they confirm, you\'re back in the pool.':'Answer above. If you both agree, you go back to finding a co-driver.'):'You\'re back in the pool. Find your next co-driver in Matches.'}</span></div><button class="btn" data-tabgo="matches">Find a co-driver</button>${how}${refresh}</div>`}
+    if(!cur||ask)return `<div class="pg">${head}${ask}${incCards}${rvCards}<div class="card"><p style="margin:0;font-weight:700">${cRep?esc(cName)+' reported that your team didn\'t start or quit':run.split_by===ME?'You split up':nm+' split up'} on day ${Math.min(14,Math.max(1,Math.round((new Date(run.split_at||Date.now())-new Date(run.hired_at))/86400000)))}.${run.split_by===ME&&run.split_state==='pending'?` We're checking with ${nm}.`:''}${run.split_state==='pending'||oo||cRep?'':' The carrier has been told to re-pair you.'}</p><span class="mute sm">${run.split_state==='pending'?(run.split_by===ME?'Once they confirm, you\'re back in the pool.':cRep?'Answer above so we get it right.':'Answer above. If you both agree, you go back to finding a co-driver.'):'You\'re back in the pool. Find your next co-driver in Matches.'}</span></div><button class="btn" data-tabgo="matches">Find a co-driver</button>${how}${refresh}</div>`}
   if(!cur)return `<div class="pg">${plate('Team up')}${incCards}${rvCards}${inc.length?'':`<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">No co-driver yet.</div><p class="mute">Open a match and tap Team up.</p></div>`}${how}<button class="btn" data-tabgo="matches">Find a co-driver</button>${refresh}</div>`;
   const d=who(tOther(cur)),nm=esc(first(d));
   if(cur.status==='invited')return `<div class="pg">${plate('Invite sent',`TEAM UP · ${esc(d.name.toUpperCase())}`)}${incCards}${rvCards}<div class="card" style="align-items:center;text-align:center;gap:14px"><div class="vs">${meAv(72)}<b>+</b>${av(d,72)}</div><p style="margin:0;font-size:19px;font-weight:700">Waiting for ${nm} to accept.</p><span class="mute sm">Once ${nm} accepts, you set up a meet-up.</span></div>${how}<button class="btn ghost" data-tpart="${cur.id}">Cancel invite</button>${refresh}</div>`;
@@ -673,11 +674,12 @@ const dcard=id=>{const p=PEOPLE[id];if(!p)return '';const x=dInfo(p);return `<di
 const statTag=s=>`<span class="tag ${s==='hired'?'g':s==='declined'?'':'y'}">${ASTAT[s]||s}</span>`;
 function shakeCard(a){const st=runState(a),day=Math.min(14,sDay(a)),by=a.split_by&&PEOPLE[a.split_by]?first(PEOPLE[a.split_by]):a.split_by===ME?'You':'A driver',fee='$'+Math.round((a.fee_cents||0)/100);
   const feeLine=a.fee_status==='free'?'<b style="color:var(--ink)">No fee on this one: Founding Carrier deal.</b>':a.fee_status==='charged'?`Placement fee of ${fee} charged. Receipt sent by email.`:a.fee_status==='waived'?'<b style="color:var(--ink)">No placement fee.</b>':a.fee_status==='failed'?`<b style="color:var(--bad)">The ${fee} fee didn't go through.</b> Update your card on My Co.`:'';
-  if(a.shake==='split'&&a.split_state==='pending')return `<div class="card" style="border-left:4px solid #e8c547;gap:6px"><b>Split reported</b><span class="mute sm">${esc(by)} reported a split. We're checking with the other side. If they agree (or don't answer in 7 days), no fee is due.</span>${a.split_by!==ME&&S.co.kind==='oo'?`<div class="row"><button class="btn ghost" data-sans="0" data-id="${a.id}">No, we're still running</button><button class="btn" data-sans="1" data-id="${a.id}">Yes, we split</button></div>`:''}</div>`;
-  if(a.shake==='split'&&a.split_state==='disputed')return `<div class="card" style="border-left:4px solid var(--bad);gap:6px"><b>Split disputed</b><span class="mute sm">The other side says they're still driving together, so the ${fee} placement fee stands after day 14.</span></div>`;
+  const oo=S.co.kind==='oo',mine=a.split_by===ME;
+  if(a.shake==='split'&&a.split_state==='pending')return `<div class="card" style="border-left:4px solid #e8c547;gap:6px"><b>Split reported</b><span class="mute sm">${mine&&!oo?"You reported that this team didn't start or quit. We're checking with both drivers.":`${esc(by)} reported a split. We're checking with the other side.`} If they agree (or don't answer in 7 days), no fee is due.</span>${!mine?`<div class="row"><button class="btn ghost" data-sans="0" data-id="${a.id}">${oo?"No, we're still running":"No, they're still driving for us"}</button><button class="btn" data-sans="1" data-id="${a.id}">${oo?'Yes, we split':'Yes, they split'}</button></div>`:''}</div>`;
+  if(a.shake==='split'&&a.split_state==='disputed')return `<div class="card" style="border-left:4px solid var(--bad);gap:6px"><b>Split disputed</b><span class="mute sm">${mine&&!oo?"The drivers say they're still driving for you":"The other side says they're still driving together"}, so the ${fee} placement fee stands after day 14.</span></div>`;
   if(st==='split')return `<div class="card" style="border-left:4px solid var(--bad);gap:6px"><b>Split up during the Shakedown Run</b><span class="mute sm">${a.rehire?`This was a re-hire after an earlier split, so the ${fee} fee still applies.`:feeLine||'<b style="color:var(--ink)">No placement fee.</b>'} Both drivers are still yours, so you can re-pair them or run them solo.</span></div>`;
   if(st==='passed')return `<div class="card" style="border-left:4px solid var(--ok);gap:6px"><b>Passed the 14-day Shakedown Run</b><span class="mute sm">This team stuck together. ${feeLine||`The ${fee} placement fee is charged to your card on file.`}</span></div>`;
-  return `<div class="card" style="border-left:4px solid var(--org);gap:6px"><b>Shakedown Run · day ${day} of 14</b><span class="mute sm">${a.fee_status==='free'?'<b style="color:var(--ink)">No fee on this one: Founding Carrier deal.</b>':a.rehire?`Re-hire after an earlier split: the ${fee} fee applies after day 14.`:`${fee} fee after day 14, only if they're still a team. If they split before then, you pay nothing.`}</span>${S.co.kind==='oo'?`<button class="btn ghost" data-csplit="${a.id}" style="color:var(--bad)">Split up</button>`:''}</div>`}
+  return `<div class="card" style="border-left:4px solid var(--org);gap:6px"><b>Shakedown Run · day ${day} of 14</b><span class="mute sm">${a.fee_status==='free'?'<b style="color:var(--ink)">No fee on this one: Founding Carrier deal.</b>':a.rehire?`Re-hire after an earlier split: the ${fee} fee applies after day 14.`:`${fee} fee after day 14, only if they're still a team. If they split before then, you pay nothing.`}</span><button class="btn ghost" data-csplit="${a.id}" style="color:var(--bad)">${oo?'Split up':"They didn't start or they quit"}</button></div>`}
 const feeFree=a=>a.fee_status==='free';
 const jobTags=i=>`<div>${i.kind==='oo'?'<span class="tag" style="border-color:var(--org);color:var(--org)">Owner-operator · co-driver seat</span>':''}<span class="tag">${CQ[0][2][i.freight]||'Freight'}</span>${i.pay?`<span class="tag g">${i.pt==='pct'?esc(i.pay)+'% of each load':'$'+esc(i.pay)+(i.kind==='oo'?'/mi':'/mi team')}</span>`:''}${i.bonus?`<span class="tag g">$${(+i.bonus).toLocaleString()} sign-on bonus</span>`:''}<span class="tag">Home ${(HM[i.hm]||'').toLowerCase()}</span><span class="tag">${i.kind==='oo'?'Their truck':CQ[2][2][i.trucks]==='We supply'?'Truck supplied':CQ[2][2][i.trucks]==='Owner-ops'?'Owner-ops only':'Company truck or own'}</span>${i.haz?'<span class="tag">Hazmat (H)</span>':''}${i.pets?'<span class="tag">Pets OK</span>':'<span class="tag">No pets</span>'}${MINY[i.minYrs]?`<span class="tag">${MINY[i.minYrs]}+ yrs</span>`:''}</div>`;
 const route=(a,b)=>`<div class="route">${esc(a)}<span class="ln"></span>${svg(P.truck,22,'#ff6a13')}<span class="ln"></span>${esc(b)}</div>`;
@@ -706,7 +708,7 @@ function jobFit(i){const why=[],me=S.me,end=S.cdl?A(S.cdl.end):[];
 const partners=()=>{const t=myTeam();return t&&who(tOther(t))?[tOther(t)]:[]};
 const ctabs=()=>{const n=Object.keys(S.chats).filter(id=>{const d=who(id);return d&&!(d.hq&&!S.chats[id].length)}).length;return `<nav class="tabs" aria-label="Carrier">${[['jobs','jobs','JOBS'],['apps','matches','APPLIED'],['teams','star','TEAMS'],['chat','chat','CB CHAT'],['co','truck','MY CO']].map(([t,ic,l])=>`<button class="tab ${S.ctab===t&&S.v==='capp'?'on':''}" data-ctab="${t}">${svg(P[ic])}${l}${t==='chat'&&n?`<em>${n}</em>`:''}</button>`).join('')}</nav>`};
 const CD={};let CP={};
-const goPost=()=>{if(S.cver!==1){toast(S.cver==='rev'?"You can post once we finish checking your company.":'Verify your company first. Then you can post jobs.');return S.cver==='rev'?draw():go('cverify')}const c=S.co;CP={oo:c.kind==='oo',pt:'mi',a:'',b:'',pay:'',bonus:'',freight:A(c.freight)[0]||0,hm:c.hm,trucks:c.kind==='oo'?0:c.trucks,pets:c.pets,haz:c.haz,minYrs:c.minYrs,d:''};go('cpost')};
+const goPost=()=>{if(S.cver!==1){toast(S.cver==='rev'?"You can post once we finish checking your company.":S.cver==='code'?CODE_MSG:'Verify your company first. Then you can post jobs.');return S.cver==='rev'?draw():go('cverify')}const c=S.co;CP={oo:c.kind==='oo',pt:'mi',a:'',b:'',pay:'',bonus:'',freight:A(c.freight)[0]||0,hm:c.hm,trucks:c.kind==='oo'?0:c.trucks,pets:c.pets,haz:c.haz,minYrs:c.minYrs,d:''};go('cpost')};
 function csErr(){const e={};if((S.co.name||'').trim().length<2)e.name=S.co.kind==='oo'?'Enter your business name':'Enter your company name';if(!(S.co.city||'').trim())e.city='Enter your home terminal city';return e}
 function cvErr(){const e={},dot=(S.co.dot||'').replace(/\D/g,''),mc=(S.co.mc||'').replace(/\D/g,'');
   if(dot.length<5||dot.length>8)e.dot='5 to 8 digits — it is on your truck doors';
@@ -714,7 +716,8 @@ function cvErr(){const e={},dot=(S.co.dot||'').replace(/\D/g,''),mc=(S.co.mc||''
   if(!S.co.auth)e.auth='Check the box to confirm';return e}
 function cpErr(){const e={};if((CP.a||'').trim().length<2)e.a='Where does it pick up?';if((CP.b||'').trim().length<2)e.b='Where does it deliver?';
   const p=+CP.pay;if(CP.pay){if(CP.oo&&CP.pt==='pct'){if(!(p>=5&&p<=60))e.pay='A share like 25 (percent)'}else if(CP.oo){if(!(p>=0.2&&p<=2))e.pay='Pay per mile, like 0.45'}else if(!(p>=0.4&&p<=3))e.pay='Team pay per mile, like 0.85'}const bn=+CP.bonus;if(CP.bonus&&!(bn>=100&&bn<=50000))e.bonus='A dollar amount, like 2500';return e}
-const coBanner=()=>S.cver===1?'':S.cver==='rev'?note("We're finishing the check on your company. You can post jobs as soon as it's done."):
+const CODE_MSG='Enter the code we emailed to finish checking your company.';
+const coBanner=()=>S.cver===1?'':S.cver==='rev'?note("We're checking your company by hand. You can post jobs as soon as it's done."):S.cver==='code'?`<div class="card" style="flex-direction:row;align-items:center;border-left:4px solid var(--org)"><span style="flex:1;font-weight:700">${CODE_MSG}</span><button class="pill on" style="padding:0 14px;flex:none" data-go="cverify">Enter code</button></div>`:
   `<div class="card" style="flex-direction:row;align-items:center;border-left:4px solid ${S.cRej?'var(--bad)':'var(--org)'}"><span style="flex:1;font-weight:700">${S.cRej?"Your FMCSA check didn't pass. Tap Verify to see why and try again.":'Verify your company to post jobs. We check your USDOT number against FMCSA records.'}</span><button class="pill on" style="padding:0 14px;flex:none" data-go="cverify">Verify</button></div>`;
 
 Object.assign(V,{
@@ -732,7 +735,13 @@ csetup:()=>{const c=S.co,e=CD.stried?csErr():{};return `<div class="pg">
 
 cverify:()=>{const c=S.co,e=CD.vtried?cvErr():{};
   const head=`<div class="steps"><i class="on">01 COMPANY</i><b class="on"></b><i class="on">02 VERIFY</i><b></b><i>03 HIRE</i></div>${plate('Verify company','CARRIER · STEP 2')}`;
-  if(S.cver==='rev')return `<div class="pg">${backBtn('data-ctab="jobs"','Back')}${head}<div class="card" style="flex-direction:row;align-items:center;border-left:4px solid #e8c547"><span class="spin" aria-label="In review"></span><div><div class="lbl">In review</div><div class="mute sm">We'll finish checking your company soon. Your jobs show to drivers once it's done.</div></div></div><div class="spacer"></div><button class="btn" data-ctab="jobs">Go to my jobs</button></div>`;
+  if(S.cver==='rev'&&!CD.reform)return `<div class="pg">${backBtn('data-ctab="jobs"','Back')}${head}<div class="card" style="flex-direction:row;align-items:center;border-left:4px solid #e8c547"><span class="spin" aria-label="In review"></span><div><div class="lbl">In review</div><div class="mute sm">We're checking your company by hand and will let you know. Your jobs show to drivers once it's done.</div></div></div><div class="spacer"></div><button class="btn" data-ctab="jobs">Go to my jobs</button><button class="btn ghost" data-cagain ${CD.busy?'disabled':''}>${CD.busy?'Checking FMCSA…':'Check again'}</button></div>`;
+  if(S.cver==='code'&&!CD.reform)return `<div class="pg">${backBtn('data-ctab="jobs"','Back')}${head}<div class="card" style="gap:10px;border-left:4px solid var(--org)"><div class="lbl">Check your email</div><span>We sent a 6-digit code to <b>${esc(S.cCodeTo||'the email FMCSA has on file')}</b>, the email FMCSA has on file for your USDOT number. This proves you run this company.</span>
+  <label class="fl"><span class="lbl">6-digit code</span><input data-cc inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" value="${esc(CD.code||'')}" placeholder="123456" style="font-size:24px;letter-spacing:6px"><div class="err">${esc(CD.cerr||'')}</div></label>
+  <button class="btn" data-ccode ${CD.busy?'disabled':''}>${CD.busy?'Checking…':'Confirm'}</button>
+  <button class="pill" style="align-self:flex-start;padding:0 16px;min-height:44px" data-cresend ${CD.busy?'disabled':''}>Send a new code</button>
+  <span class="mute sm">Can't get that email? Email <a href="mailto:shotgunsitterapp@gmail.com" style="color:inherit">shotgunsitterapp@gmail.com</a> and we'll check by hand.</span></div>
+  <div class="spacer"></div><button class="btn ghost" data-cfix>Fix my USDOT number</button></div>`;
   if(S.cver===1)return `<div class="pg">${backBtn('data-ctab="co"','Back')}${head}<div class="card" style="align-items:center;text-align:center;gap:14px"><div class="locked">CHECKED</div><div style="font:700 22px Oswald;text-transform:uppercase">${esc(c.name)}</div><div class="mute">USDOT ${esc(c.dot)}${c.mc?' · MC '+esc(c.mc):''}</div><span class="tag g">${svg(P.check,14,'#4ade80',3)}Checked carrier</span></div><div class="spacer"></div><button class="btn" data-ctab="jobs">Go to my jobs</button></div>`;
   return `<div class="pg">${backBtn('data-ctab="jobs"','Back')}${head}
   <p class="mute" style="margin:0">We check your USDOT number against FMCSA records right away: allowed to operate, liability insurance on file, and the company name matches. Drivers only see jobs from checked carriers.</p>
@@ -759,12 +768,13 @@ cjobs:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);
    ${jobTags(i)}
    ${j.details?`<div class="mute sm">${esc(j.details)}</div>`:''}
    <div style="font-weight:700">${live?'<span class="ok">Live — drivers can see it</span>':!j.active?'Closed — hidden from drivers':'Waiting on your company check'} · ${n} applicant${n===1?'':'s'}</div>
-   <div class="row"><button class="btn" style="flex:2" data-ctab="apps">Applicants (${n})</button><button class="btn ghost" data-jactive="${j.id}">${j.active?'Close':'Reopen'}</button><button class="btn ghost" data-jdel="${j.id}" aria-label="Delete job">${svg(P.x,24,'#f05252',3)}</button></div></div>`}).join(''):
+   <button class="btn" data-ctab="apps">Applicants (${n})</button>
+   <div class="row"><button class="btn ghost" data-jedit="${j.id}">Edit</button><button class="btn ghost" data-jactive="${j.id}">${j.active?'Close':'Reopen'}</button><button class="btn ghost" style="flex:0 0 62px" data-jdel="${j.id}" aria-label="Delete job">${svg(P.x,24,'#f05252',3)}</button></div></div>`}).join(''):
   (CL.loaded?'<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">No jobs posted.</div><p class="mute">Post one. Drivers see it on their Team jobs board once your company is checked.</p></div>':'')}</div>`},
 
 cpost:()=>{if(S.cver!==1){S.v='capp';S.ctab='jobs';return V.cjobs()}const e=CP.tried?cpErr():{};return `<div class="pg">
   ${backBtn('data-ctab="jobs"','My jobs')}
-  ${plate(CP.oo?'Co-driver wanted':'Post a team job',S.cver===1?'DRIVERS SEE IT RIGHT AWAY':'SHOWS ONCE YOUR COMPANY IS CHECKED')}
+  ${plate(CP.edit?'Edit job':CP.oo?'Co-driver wanted':'Post a team job',CP.edit?'APPLICANTS ARE KEPT':S.cver===1?'DRIVERS SEE IT RIGHT AWAY':'SHOWS ONCE YOUR COMPANY IS CHECKED')}
   ${CP.oo?'<p class="mute sm" style="margin:0">Looking for someone to team-drive your truck. Put the lanes you usually run.</p>':''}
   <div class="row"><label class="fl"><span class="lbl">From</span><input data-p="a" value="${esc(CP.a)}" placeholder="Dallas, TX" maxlength="40"><div class="err">${e.a||''}</div></label>
   <label class="fl"><span class="lbl">To</span><input data-p="b" value="${esc(CP.b)}" placeholder="Atlanta, GA" maxlength="40"><div class="err">${e.b||''}</div></label></div>
@@ -773,7 +783,7 @@ cpost:()=>{if(S.cver!==1){S.v='capp';S.ctab='jobs';return V.cjobs()}const e=CP.t
   ${CP.oo?'':`<label class="fl"><span class="lbl">Sign-on bonus per driver ($, optional)</span><input data-p="bonus" type="number" inputmode="numeric" step="100" value="${esc(CP.bonus||'')}" placeholder="2500"><span class="mute sm">You pay this to the driver yourself, the same way you always do. Shotgun Sitter only shows it on your post.</span><div class="err">${e.bonus||''}</div></label>`}
   ${CQ.filter(q=>!(CP.oo&&q[0]==='trucks')).map(([k,l,o])=>`<div class="fl"><span class="lbl">${l==='Home time you give'?'Home time':l}</span>${pills(CP,k,'cp',o)}</div>`).join('')}
   <label class="fl"><span class="lbl">Anything else (optional)</span><textarea data-p="d" rows="3" maxlength="500" style="font:inherit;padding:12px;border-radius:12px" placeholder="No-touch freight, start date…">${esc(CP.d||'')}</textarea></label>
-  <button class="btn" data-postit ${CP.busy?'disabled':''}>${CP.busy?'Posting…':'Post job'}</button></div>`},
+  <button class="btn" data-postit ${CP.busy?'disabled':''}>${CP.busy?(CP.edit?'Saving…':'Posting…'):CP.edit?'Save changes':'Post job'}</button></div>`},
 
 capps:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);else if(CL.loaded)setTimeout(markViewed,0);
   const jobOf=id=>CJ.find(j=>j.id===id),list=CA.filter(a=>PEOPLE[a.driver_a]&&jobOf(a.job_id));
@@ -814,7 +824,7 @@ cchat:()=>V.chat(),
 
 cco:()=>{const c=S.co;return `<div class="pg">
   <div class="card" style="align-items:center;text-align:center">${coLogo(c.name||'Co',84)}<div style="font:700 28px Oswald;text-transform:uppercase">${esc(c.name||'My company')}</div><span class="mute" style="display:flex;gap:4px;align-items:center">${svg(P.pin,16)}${esc(c.city||'Terminal not set')}</span>
-  ${S.cfounding?'<span class="tag" style="border-color:var(--org);color:var(--org)">★ Founding Carrier · first team free</span>':''}${S.cver===1?`<span class="tag g">${svg(P.check,14,'#4ade80',3)}Checked carrier${c.dot?' · USDOT '+esc(c.dot):''}</span>`:S.cver==='rev'?'<span class="tag y">Company in review</span>':'<span class="tag y">Not checked yet</span>'}</div>
+  ${S.cfounding?'<span class="tag" style="border-color:var(--org);color:var(--org)">★ Founding Carrier · first team free</span>':''}${S.cver===1?`<span class="tag g">${svg(P.check,14,'#4ade80',3)}Checked carrier${c.dot?' · USDOT '+esc(c.dot):''}</span>`:S.cver==='rev'?'<span class="tag y">Company in review</span>':S.cver==='code'?'<span class="tag y">Enter your email code</span>':'<span class="tag y">Not checked yet</span>'}</div>
   ${c.kind==='oo'?'<div class="card" style="border-left:4px solid var(--org)"><b>Owner-operator</b><span class="mute sm">You post co-driver seats for your own truck. When you hire, your co-driver needs the same paperwork as any carrier\'s driver: MVR, drug test, Clearinghouse query and a qualification file.</span></div>':''}
   <div class="card">${CQ.filter(q=>!(c.kind==='oo'&&q[0]==='trucks')).map(([k,l,o])=>`<div style="display:flex;justify-content:space-between;gap:8px"><span class="mute">${l}</span><b>${A(c[k]).map(i=>o[i]).join(' / ')}</b></div>`).join('')}</div>
   <div class="row"><button class="btn ghost" data-go="csetup">Edit</button><button class="btn ghost" data-go="cverify">Verify</button></div>
@@ -886,7 +896,12 @@ $('app').addEventListener('click',e=>{
   if(ds.cp){CP[ds.cp]=+ds.i;return draw()}
   if('cnext' in ds){CD.stried=1;if(Object.keys(csErr()).length)return draw();return saveCoStep()}
   if('csubver' in ds)return sendCo();
-  if(ds.ctab){S.ctab=ds.ctab;if(ds.ctab==='chat')S.with=null;S.v='capp';save();draw();return window.scrollTo(0,0)}
+  if('cagain' in ds){if(Object.keys(cvErr()).length){CD.vtried=1;CD.reform=1;return draw()}return sendCo()}
+  if('cfix' in ds){CD.reform=1;CD.vtried=0;return draw()}
+  if('ccode' in ds)return sendCode();
+  if('cresend' in ds)return resendCode();
+  if(ds.jedit)return editJob(ds.jedit);
+  if(ds.ctab){CD.reform=0;S.ctab=ds.ctab;if(ds.ctab==='chat')S.with=null;S.v='capp';save();draw();return window.scrollTo(0,0)}
   if('cpost' in ds)return goPost();
   if('postit' in ds)return postJob();
   if(ds.jactive)return jobActive(ds.jactive);
@@ -921,7 +936,7 @@ $('app').addEventListener('click',e=>{
   if(ds.tlock)return trialLock(ds.tlock);
   if(ds.tpart)return trialPart(ds.tpart);
   if(ds.split)return shakeSplit(ds.split);
-  if(ds.csplit)return (async()=>{if(!confirm('Split up with this co-driver?\n\nThis ends their Shakedown Run. We\'ll check with your co-driver. If they agree (or don\'t answer in 7 days), no fee is due. This can\'t be undone.'))return;const {error}=await sb.rpc('shake_split',{app:ds.csplit});if(error)return toast(/finished/.test(error.message)?'The 14 days are already done.':"Didn't save. Check your signal.");notify('status',ds.csplit);toast('Split reported. We\'re checking with your co-driver.');CL.loaded=0;loadCarrier()})();
+  if(ds.csplit)return (async()=>{const oo=S.co.kind==='oo';if(!confirm(oo?'Split up with this co-driver?\n\nThis ends their Shakedown Run. We\'ll check with your co-driver. If they agree (or don\'t answer in 7 days), no fee is due. This can\'t be undone.':"Report that this team didn't start or quit?\n\nWe'll ask both drivers to confirm. If they agree, or don't answer in 7 days, no fee is due. If they say they're still driving for you, the fee stands."))return;const {error}=await sb.rpc('shake_split',{app:ds.csplit});if(error)return toast(/finished/.test(error.message)?'The 14 days are already done.':"Didn't save. Check your signal.");notify('status',ds.csplit);toast(oo?'Split reported. We\'re checking with your co-driver.':"Reported. We're checking with the drivers.");CL.loaded=0;loadCarrier()})();
   if(ds.sans!=null&&ds.id)return (async()=>{const {error}=await sb.rpc('split_answer',{app:ds.id,agree:ds.sans==='1'});if(error)return toast("Didn't save. Check your signal.");toast(ds.sans==='1'?'Thanks. The split is confirmed.':'Got it. The Shakedown Run continues.');notify('status',ds.id);if(S.role==='carrier'){CL.loaded=0;loadCarrier()}else{TR.busy=0;loadTrial()}})();
   if(ds.meet!=null&&ds.tid){S.meet=S.meet||{};const l=S.meet[ds.tid]=S.meet[ds.tid]||[],i=+ds.meet,k=l.indexOf(i);if(k>=0)l.splice(k,1);else l.push(i);save();return draw()}
   if(ds.tlist)return trialListed(ds.tlist);
@@ -935,7 +950,7 @@ $('app').addEventListener('click',e=>{
   if('wipe' in ds){S=fresh();save();return go('welcome')}
 });
 $('app').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&'drive' in e.target.dataset){e.preventDefault();e.target.click()}});
-$('app').addEventListener('input',e=>{const t0=e.target;if(t0.dataset.a){AU[t0.dataset.a]=t0.value;return}if(t0.dataset.rp){RP[t0.dataset.rp]=t0.value;return}if(t0.dataset.ct){CT.t=t0.value;return}if(t0.dataset.c){S.co[t0.dataset.c]=t0.type==='checkbox'?t0.checked:t0.value;save();return}if(t0.dataset.p){CP[t0.dataset.p]=t0.value;return}if(t0.dataset.rw){(TRF[t0.dataset.rw]=TRF[t0.dataset.rw]||{}).w=t0.value;return}const f=e.target.dataset.f;if(!f)return;D[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(D.tried&&S.v==='vcdl'){const er=cdlErr();document.querySelectorAll('[data-e]').forEach(el=>el.textContent=er[el.dataset.e]||'')}});
+$('app').addEventListener('input',e=>{const t0=e.target;if(t0.dataset.a){AU[t0.dataset.a]=t0.value;return}if(t0.dataset.rp){RP[t0.dataset.rp]=t0.value;return}if(t0.dataset.ct){CT.t=t0.value;return}if('cc' in t0.dataset){CD.code=t0.value.replace(/\D/g,'').slice(0,6);if(t0.value!==CD.code)t0.value=CD.code;return}if(t0.dataset.c){S.co[t0.dataset.c]=t0.type==='checkbox'?t0.checked:t0.value;save();return}if(t0.dataset.p){CP[t0.dataset.p]=t0.value;return}if(t0.dataset.rw){(TRF[t0.dataset.rw]=TRF[t0.dataset.rw]||{}).w=t0.value;return}const f=e.target.dataset.f;if(!f)return;D[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(D.tried&&S.v==='vcdl'){const er=cdlErr();document.querySelectorAll('[data-e]').forEach(el=>el.textContent=er[el.dataset.e]||'')}});
 $('app').addEventListener('change',e=>{const t=e.target;if('pspfile' in t.dataset&&t.files&&t.files[0])return pspUpload(t.files[0]);if(t.dataset.c==='auth')return draw();if(t.dataset.f==='agree'){D.agree=t.checked;return draw()}if('agree' in t.dataset){syncAU();AU.agree=t.checked;return draw()}});
 $('app').addEventListener('submit',e=>{e.preventDefault();sendMsg($('txt').value)});
 /* ---------- Supabase: real accounts, profiles, matches, chat ---------- */
@@ -1006,12 +1021,14 @@ async function afterLogin(uid,nav){
   try{const {data:us}=await sb.auth.getUser();MYEMAIL=(us&&us.user&&us.user.email)||''}catch(e){}
   if(ME&&ME!==uid){S=fresh();save()}
   ME=uid;
-  const {data:p}=await sb.from('profiles').select('role,handle,company,city,answers,cdl_status,carrier_status,is_admin,psp_shared,founding,id_status').eq('id',uid).maybeSingle();
+  const PCOLS='role,handle,company,city,answers,cdl_status,carrier_status,is_admin,psp_shared,founding,id_status';
+  let {data:p,error:pe}=await sb.from('profiles').select(PCOLS+',fmcsa').eq('id',uid).maybeSingle();
+  if(pe)({data:p}=await sb.from('profiles').select(PCOLS).eq('id',uid).maybeSingle());
   if(p){try{const {data:pv}=await sb.rpc('me_private');p.name=(pv&&pv.name)||''}catch(e){p.name=''}}
   S.role=p?p.role:'driver';S.admin=!!(p&&p.is_admin);
   if(p&&p.role==='carrier'){const a=p.answers||{};
-    S.co=Object.assign({},S.co,a.co||{},{name:p.company||p.name||'',city:p.city||''});S.co.saved=!!(p.company||p.name);
-    S.cver=p.carrier_status==='approved'?1:p.carrier_status==='pending'?'rev':0;S.cRej=p.carrier_status==='rejected';save();
+    S.co=Object.assign({},S.co,a.co||{},{name:p.company||p.name||'',city:p.city||''});S.co.saved=!!(p.company||p.name);coSnap();
+    cvSet(p);save();
     if(nav){S.ctab='jobs';go(S.co.saved?'capp':'csetup')}else{if(!CVIEWS.includes(S.v)&&!['contact','admin','report','welcome'].includes(S.v)){S.v='capp'}draw()}
     CL.loaded=0;RT.loaded=0;loadCarrier();loadChats();listen();pushInit();
     if(/card=(done|cancel)/.test(location.search)){const ok=/card=done/.test(location.search);try{history.replaceState(null,'',location.pathname)}catch(e){}S.ctab='co';go('capp');if(ok)cardCheck();else{S.cardPending=0;save();toast('No card saved.')}}
@@ -1234,7 +1251,7 @@ async function logOut(){
   S=fresh();save();go('welcome');
 }
 async function delAcct(){
-  if(!confirm(S.role==='carrier'?'Delete your account for good? Your company profile, job posts and chats will be erased. This cannot be undone.':'Delete your account for good? Your profile, matches and chats will be erased. This cannot be undone.'))return;
+  if(!confirm(S.role==='carrier'?'Delete your account for good? Your company profile, job posts and chats will be erased. This cannot be undone.'+(CA.some(a=>a.fee_status==='pending')?'\n\nA placement fee you owe for a hired team still applies after you delete.':''):'Delete your account for good? Your profile, matches and chats will be erased. This cannot be undone.'))return;
   for(const bk of ['cdl','psp'])try{const {data:fs}=await sb.storage.from(bk).list(ME,{limit:100});if(fs&&fs.length)await sb.storage.from(bk).remove(fs.map(f=>`${ME}/${f.name}`))}catch(e){}
   const {error}=await sb.rpc('delete_my_account');
   if(error)return toast("Couldn't delete your account. Check your signal and try again.");
@@ -1335,29 +1352,74 @@ async function inviteTeam(job,tid){const k=job+':'+tid;if(RT.inv[k])return;
 const isTeam=(a,b)=>RT.rows.some(r=>(r.a===a&&r.b===b)||(r.a===b&&r.b===a));
 /* ---------- Carriers: company, jobs, applicants ---------- */
 function coAnswers(){const c=S.co;return {co:{kind:c.kind==='oo'?'oo':'co',freight:A(c.freight),hm:c.hm,trucks:c.trucks,pets:c.pets,haz:c.haz,minYrs:c.minYrs,dot:(c.dot||'').replace(/\D/g,''),mc:(c.mc||'').replace(/\D/g,'')}}}
+/* carrier check state from a profile row: 1 checked, 'code' waiting on the emailed code, 'rev' owner review, 0 none */
+function cvSet(p){const st=p.carrier_status,f=p.fmcsa;S.cRej=st==='rejected';
+  if(st==='approved'){S.cver=1;S.cCodeTo='';return}
+  if(st!=='pending'){S.cver=0;S.cCodeTo='';return}
+  if(f===undefined&&S.cver==='code')return;
+  if(f&&f.result==='code'){S.cver='code';S.cCodeTo=f.sent_to||S.cCodeTo||''}else{S.cver='rev';S.cCodeTo=''}}
+const dotOf=c=>String(c.dot||'').replace(/\D/g,'');
+function coSnap(){S.coSaved={name:clean(S.co.name),dot:dotOf(S.co)}}
+const PENDING_MSG="Got it. We'll check your company by hand and let you know.";
 async function saveCo(extra){
   if(!ME)return {message:'not signed in'};const nm=clean(S.co.name);
   const {error}=await sb.from('profiles').update(Object.assign({name:nm,company:nm,city:clean(S.co.city),answers:coAnswers(),looking:false},extra||{})).eq('id',ME);
-  return error}
-async function saveCoStep(){CD.busy=1;draw();const err=await saveCo();CD.busy=0;
+  if(!error)coSnap();return error}
+async function saveCoStep(){const was=S.coSaved,moved=S.cver===1&&was&&(clean(S.co.name)!==was.name||dotOf(S.co)!==was.dot);
+  if(moved&&!confirm('Changing your company name or USDOT number means we check your company again. Your jobs are hidden until then. Go ahead?')){S.co.name=was.name;S.co.dot=was.dot;save();return draw()}
+  CD.busy=1;draw();const err=await saveCo();CD.busy=0;
   if(err){draw();return toast("Couldn't save. Check your signal and try again.")}
-  S.co.saved=true;save();if(S.cver===1||S.cver==='rev'){toast('Saved');S.ctab='co';return go('capp')}return go('cverify')}
+  S.co.saved=true;save();
+  if(moved){try{const {data:pr}=await sb.from('profiles').select('carrier_status').eq('id',ME).maybeSingle();if(pr&&pr.carrier_status!=='approved'){cvSet(pr);save()}else if(!pr){S.cver=0;save()}}catch(e){S.cver=0;save()}
+    if(S.cver!==1){toast('Saved. Check your company again to show your jobs.');CL.loaded=0;return go('cverify')}}
+  if(S.cver===1||S.cver==='rev'){toast('Saved');S.ctab='co';return go('capp')}return go('cverify')}
+/* calls carrier_check; a non-2xx answer still carries JSON we can read */
+async function ccall(body){const {data,error}=await sb.functions.invoke('carrier_check',{body});if(!error)return data||{};
+  let d=null;try{d=error.context&&typeof error.context.json==='function'?await error.context.json():null}catch(e){}
+  if(d&&(d.status||d.error))return d;throw error}
+function cvAfter(data){
+  if(data.status==='approved'){S.cver=1;S.cRej=false;S.cRejMsg='';S.cCodeTo='';CD.code='';CD.cerr='';CD.reform=0;save();toast('Company checked. You can post jobs now.');S.ctab='jobs';CL.loaded=0;go('capp');return 1}
+  if(data.status==='rejected'){S.cver=0;S.cRej=true;S.cRejMsg=data.reason||'';CD.reform=0;save();toast("FMCSA check didn't pass. See why on the screen.");return 1}
+  if(data.status==='pending'){S.cver='rev';S.cRej=false;S.cCodeTo='';CD.reform=0;save();toast(PENDING_MSG);go('cverify');return 1}
+  if(data.status==='code'){const same=S.cver==='code';S.cver='code';S.cRej=false;if(data.to)S.cCodeTo=data.to;CD.reform=0;save();if(!same){CD.code='';CD.cerr=''}return 0}
+  return 0}
 async function sendCo(){
-  CD.vtried=1;if(Object.keys(cvErr()).length)return draw();
+  CD.vtried=1;if(Object.keys(cvErr()).length){CD.reform=1;return draw()}
   CD.busy=1;draw();
   try{const e2=await saveCo({carrier_status:'pending'});if(e2)throw e2;S.co.saved=true;
-    const {data,error}=await sb.functions.invoke('carrier_check',{body:{}});if(error||!data||data.error)throw error||1;
+    const data=await ccall({action:'check'});if(!data||data.error||!data.status)throw 1;
+    if(data.status==='code'){cvAfter(data);CD.busy=0;CD.code='';CD.cerr='';toast('Check your email for a 6-digit code.');return go('cverify')}
+    CD.reform=0;S.cCodeTo='';
     if(data.status==='approved'){S.cver=1;S.cRej=false;S.cRejMsg='';toast('Checked with FMCSA. Drivers can see your jobs now.')}
     else if(data.status==='rejected'){S.cver=0;S.cRej=true;S.cRejMsg=data.reason||'';toast("FMCSA check didn't pass. See why on the screen.")}
-    else{S.cver='rev';S.cRej=false;toast('Got it. We\'ll finish checking your company soon.')}
+    else{S.cver='rev';S.cRej=false;toast(PENDING_MSG)}
     save()}
   catch(e){toast("Didn't go through. Check your signal and try again.")}
+  CD.busy=0;draw()}
+const CODE_ERR={wrong:"That code isn't right. Check the email and try again.",expired:'That code expired. Tap "Send a new code".',too_many:'Too many tries. Tap "Send a new code" to get a fresh one.',wait:'We just sent a code. Wait a minute, then try again.'};
+async function sendCode(){const code=String(CD.code||'').replace(/\D/g,'');
+  if(code.length!==6){CD.cerr='Enter the 6 digits from the email.';return draw()}
+  CD.busy=1;CD.cerr='';draw();
+  try{const data=await ccall({action:'code',code});CD.busy=0;
+    if(data.status==='approved'||data.status==='pending'||data.status==='rejected'){cvAfter(data);return draw()}
+    if(data.status==='code')cvAfter(data);
+    CD.cerr=CODE_ERR[data.error]||"That didn't work. Try again, or tap \"Send a new code\".";if(data.error==='expired'||data.error==='too_many')CD.code=''}
+  catch(e){CD.cerr="Didn't go through. Check your signal and try again."}
+  CD.busy=0;draw()}
+async function resendCode(){CD.busy=1;CD.cerr='';draw();
+  try{const data=await ccall({action:'resend'});CD.busy=0;
+    if(data.error==='wait')CD.cerr=CODE_ERR.wait;
+    else if(data.status==='code'){cvAfter(data);CD.code='';toast('New code sent to '+(S.cCodeTo||'your email')+'.')}
+    else if(data.status){cvAfter(data);return draw()}
+    else throw 1}
+  catch(e){CD.cerr="Didn't go through. Check your signal and try again."}
   CD.busy=0;draw()}
 async function loadCarrier(){
   if(!ME||CL.busy)return;CL.busy=1;CL.err='';
   try{
-    const {data:pr}=await sb.from('profiles').select('carrier_status,founding').eq('id',ME).maybeSingle();if(pr){try{const {data:pv}=await sb.rpc('me_private');if(pv){pr.card_ok=pv.card_ok;pr.card_last4=pv.card_last4}}catch(e){}}
-    if(pr){S.cfounding=!!pr.founding;S.card=pr.card_ok?(pr.card_last4||'card'):'';if(S.card&&cardWait()){S.cardPending=0;toast('Card saved. Nothing is charged until a team passes day 14.')}else if(!S.card&&cardWait())setTimeout(cardCheck,0);S.cver=pr.carrier_status==='approved'?1:pr.carrier_status==='pending'?'rev':0;S.cRej=pr.carrier_status==='rejected';save()}
+    let {data:pr,error:pe}=await sb.from('profiles').select('carrier_status,founding,fmcsa').eq('id',ME).maybeSingle();
+    if(pe)({data:pr}=await sb.from('profiles').select('carrier_status,founding').eq('id',ME).maybeSingle());if(pr){try{const {data:pv}=await sb.rpc('me_private');if(pv){pr.card_ok=pv.card_ok;pr.card_last4=pv.card_last4}}catch(e){}}
+    if(pr){S.cfounding=!!pr.founding;S.card=pr.card_ok?(pr.card_last4||'card'):'';if(S.card&&cardWait()){S.cardPending=0;toast('Card saved. Nothing is charged until a team passes day 14.')}else if(!S.card&&cardWait())setTimeout(cardCheck,0);cvSet(pr);save()}
     const {data:js,error}=await sb.from('jobs').select('id,title,pay,home_time,details,info,active,created_at').eq('carrier_id',ME).order('created_at',{ascending:false});if(error)throw error;
     CJ=js||[];CA=[];
     if(CJ.length){const {data:ap,error:e2}=await sb.from('applications').select('id,job_id,driver_a,driver_b,status,created_at,hired_at,shake,split_by,split_state,fee_status,fee_cents,rehire').in('job_id',CJ.map(j=>j.id)).order('created_at',{ascending:false});if(e2)throw e2;CA=ap||[]}
@@ -1374,14 +1436,24 @@ async function postJob(){
   const pct=CP.oo&&CP.pt==='pct';const a=clean(CP.a),b=clean(CP.b),pay=CP.pay?(pct?String(Math.round(+CP.pay)):(+CP.pay).toFixed(2)):'',det=String(CP.d||'').replace(/[<>]/g,'').trim().slice(0,500);
   const info={kind:CP.oo?'oo':'co',pt:pct?'pct':'mi',bonus:!CP.oo&&CP.bonus?String(Math.round(+CP.bonus)):'',a,b,pay,freight:CP.freight,hm:CP.hm,trucks:CP.trucks,pets:CP.pets,haz:CP.haz,minYrs:CP.minYrs};
   CP.busy=1;draw();
-  const {error}=await sb.from('jobs').insert({carrier_id:ME,title:CP.oo?`Co-driver for my truck: ${a} to ${b}`:`${a} to ${b}`,lanes:`${a} to ${b}`,equipment:CQ[0][2][CP.freight]||'',pay:pay?(pct?`${pay}% of each load`:CP.oo?`$${pay}/mi`:`$${pay}/mi team`):'',home_time:HM[CP.hm]||'',details:det,info,active:true});
+  const row={title:CP.oo?`Co-driver for my truck: ${a} to ${b}`:`${a} to ${b}`,lanes:`${a} to ${b}`,equipment:CQ[0][2][CP.freight]||'',pay:pay?(pct?`${pay}% of each load`:CP.oo?`$${pay}/mi`:`$${pay}/mi team`):'',home_time:HM[CP.hm]||'',details:det,info};
+  if(CP.edit){const id=CP.edit,{data:up,error}=await sb.from('jobs').update(row).eq('id',id).select('id');CP.busy=0;
+    if(error||(Array.isArray(up)&&!up.length)){draw();return toast(error&&/row-level|policy/i.test(error.message||'')?'Your company needs to be checked before you can change jobs.':"Changes didn't save. Check your signal and try again.")}
+    const j=CJ.find(x=>x.id===id);if(j)Object.assign(j,row);CP={};toast('Job updated. Applicants are kept.');S.ctab='jobs';return go('capp')}
+  const {error}=await sb.from('jobs').insert(Object.assign({carrier_id:ME},row,{active:true}));
   CP.busy=0;if(error){draw();return toast(/row-level|policy/i.test(error.message||'')?'Your company needs to be checked before you can post jobs.':"Job didn't post. Check your signal and try again.")}
   CP={};askPush();toast('Job posted. Drivers can see it now.');S.ctab='jobs';CL.loaded=0;go('capp')}
 async function jobActive(id){const j=CJ.find(x=>x.id===id);if(!j)return;
   const {error}=await sb.from('jobs').update({active:!j.active}).eq('id',id);if(error)return toast("Didn't save. Check your signal.");
   j.active=!j.active;toast(j.active?'Job reopened':'Job closed. Drivers no longer see it.');draw()}
-async function jobDel(id){if(!confirm('Delete this job? Its applications are deleted too. This cannot be undone.'))return;
-  const {error}=await sb.from('jobs').delete().eq('id',id);if(error)return toast("Couldn't delete. Check your signal.");
+function editJob(id){const j=CJ.find(x=>x.id===id);if(!j)return;if(S.cver!==1)return goPost();
+  const i=j.info||{},c=S.co,v=(x,d)=>x==null||x===''?d:x,oo=i.kind?i.kind==='oo':c.kind==='oo';
+  CP={edit:id,oo,pt:i.pt==='pct'?'pct':'mi',a:v(i.a,''),b:v(i.b,''),pay:v(i.pay,''),bonus:v(i.bonus,''),freight:v(i.freight,A(c.freight)[0]||0),hm:v(i.hm,c.hm),trucks:oo?0:v(i.trucks,c.trucks),pets:v(i.pets,c.pets),haz:v(i.haz,c.haz),minYrs:v(i.minYrs,c.minYrs),d:j.details||''};
+  go('cpost')}
+const HIRE_DEL="This job has a hire on it, so it can't be deleted. Close it instead to hide it from drivers.";
+async function jobDel(id){if(CA.some(a=>a.job_id===id&&a.hired_at))return toast(HIRE_DEL);
+  if(!confirm('Delete this job? Its applicants are removed too. To keep them, use Close or Edit instead.'))return;
+  const {error}=await sb.from('jobs').delete().eq('id',id);if(error)return toast(/fetch|network|timeout/i.test(error.message||'')?"Couldn't delete. Check your signal.":HIRE_DEL);
   CJ=CJ.filter(x=>x.id!==id);CA=CA.filter(x=>x.job_id!==id);toast('Job deleted');draw()}
 const FEE_RULE='Hiring them outside the app within 12 months still owes the fee.';
 const feeFirstFree=()=>S.cfounding&&!CA.some(x=>['free','pending','charged'].includes(x.fee_status));
