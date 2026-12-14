@@ -51,6 +51,7 @@ Re-hiring the same driver within 12 months of a split keeps the fee (application
 (15:17 UTC) calls `billing` {action:'run'} with the token in `ss_private` to auto-agree stale splits and charge day-15 teams.
 Owner screen lists carriers with 3+ splits (`split_flags`). Uses the same STRIPE_SECRET_KEY as the ID check (sandbox now).
 
-## Before launch: turn email confirmation back on
-For testing, new sign-ups are auto-confirmed by the trigger `ss_test_autoconfirm` on auth.users, and the app logs them straight in.
-To turn real email confirmation back on: `drop trigger ss_test_autoconfirm on auth.users;`
+## Email confirmation
+On since Dec 14, 2026: sign-up emails go out through Brevo SMTP (smtp-relay.brevo.com:587, sender Shotgunsitterapp@gmail.com).
+The testing trigger `ss_test_autoconfirm` was dropped; its function is kept. To auto-confirm again for testing:
+`create trigger ss_test_autoconfirm before insert on auth.users for each row execute function public.ss_test_autoconfirm();`

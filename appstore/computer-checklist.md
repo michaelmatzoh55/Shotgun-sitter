@@ -14,7 +14,7 @@ Do these in order, at your computer. Each one is a single sitting.
    - **Password:** your Brevo SMTP key
 4. Press **Save**.
 5. Still in Supabase, open **Authentication > URL Configuration**. Set **Site URL** to `https://shotgun-sitter.vercel.app` and add the same address under **Redirect URLs**. Save.
-6. Tell me "email done". Sign-ups skip the email check for testing right now, so on your word I'll turn the email check back on and test that the email arrives.
+6. Done Dec 14. The email check is back on, so every new sign-up gets a confirm email.
 
 ## 2. Apple push key (message alerts), about 5 minutes
 1. Go to developer.apple.com, then **Certificates, Identifiers & Profiles > Keys**, and press **+**.
