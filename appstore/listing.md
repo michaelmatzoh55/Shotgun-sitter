@@ -21,10 +21,10 @@ Twice the miles. Half the wait. Find a co-driver who runs the way you do, then t
 ## Description
 Twice the miles. Half the wait.
 
-Shotgun Sitter helps truck drivers find a co-driver to run team. No more randoms off Facebook groups.
+Shotgun Sitter helps truck drivers find a co-driver to run team, matched on what matters in the cab.
 
 FIND A MATCH
-Set up your rig in a minute: truck, home time, pace, smoking, pets, driving shift and music. See drivers who fit how you run, and pass on the ones who don't. You can look around before you make an account.
+Set up your rig in a minute: how you drive, years driving, home time, pace, smoking, pets, driving shift and music. See drivers who fit how you run, and pass on the ones who don't. You can look around before you make an account.
 
 CB CHAT AND CHANNEL 19
 Talk it over before you share a cab. Everyone goes by a CB handle, and your real name stays private until you both say yes. Channel 19 is an open room for all drivers. Block or report anyone, anytime.
@@ -71,3 +71,13 @@ Demo carrier: (you type the email and password here)
 
 ## Still to do before submitting (your steps)
 Everything is in computer-checklist.md, in order: email, push key, demo accounts, screenshots. Then make the app record in App Store Connect (bundle ID com.shotgunsitter.app).
+
+
+## App Privacy answers (App Store Connect > App Privacy)
+Data linked to the user, not used for tracking, used for App Functionality only:
+- Contact info: email address; name (real name, shown only after both sides say yes)
+- User content: messages (CB Chat, Channel 19), other user content (profile answers, reviews, job posts), photos or files (PSP report the driver uploads)
+- Identifiers: user ID; device ID (push token)
+- Financial info: payment info (carriers only, card kept by Stripe; app stores last 4 digits)
+- Sensitive info: photo ID and selfie, only if a driver starts the ID check (collected by Stripe Identity)
+No ads. No data sold. No tracking.

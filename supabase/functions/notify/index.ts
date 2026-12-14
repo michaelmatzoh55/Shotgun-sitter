@@ -10,7 +10,7 @@ const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const FRESH_MS = 3 * 60 * 1000;
 const cut = (t: string, n: number) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
-const first = (p: { name?: string | null; company?: string | null; handle?: string | null } | null) => (p?.company?.trim() || p?.handle?.trim() || (p?.name || "Someone").trim().split(/\s+/)[0] || "Someone");
+const first = (p: { name?: string | null; company?: string | null; handle?: string | null } | null) => (p?.company?.trim() || p?.handle?.trim() || "A driver");
 
 // ---- Apple token (ES256 JWT), reused for 50 minutes ----
 let apnsJwt = "", apnsAt = 0;
@@ -113,13 +113,13 @@ Deno.serve(async (req) => {
       const other = me === t.user_a ? t.user_b : t.user_a;
       if (await blocked(me, other)) return json({ ok: true, sent: 0 });
       const n = first(meP), d = { kind: "trial" };
-      let key = "", title = "Shakedown Run", text = "";
-      if (t.status === "invited" && me === t.user_a) { key = `trial:${t.id}:invited`; text = `${n} invited you to a 14-day Shakedown Run`; }
-      else if (t.status === "active" && me === t.user_b && !t.lock_a && !t.lock_b) { key = `trial:${t.id}:active`; text = `${n} accepted. Your Shakedown Run starts today.`; }
+      let key = "", title = "Team up", text = "";
+      if (t.status === "invited" && me === t.user_a) { key = `trial:${t.id}:invited`; text = `${n} wants to team up with you`; }
+      else if (t.status === "active" && me === t.user_b && !t.lock_a && !t.lock_b) { key = `trial:${t.id}:active`; text = `${n} accepted. Set up your meet-up.`; }
       else if (t.status === "active" && (me === t.user_a ? t.lock_a : t.lock_b)) { key = `lock:${t.id}:${me}`; text = `${n} locked in. Lock in too to become a ready team.`; }
       else if (t.status === "team") { key = `trial:${t.id}:team`; title = "Ready team"; text = `You and ${n} are a ready team. Checked carriers can now invite you to jobs.`; }
-      else if (t.status === "parted" && t.ended_by === me) { key = `trial:${t.id}:parted`; text = `${n} ended your Shakedown Run.`; }
-      else if (t.status === "declined" && t.ended_by === me && me === t.user_b) { key = `trial:${t.id}:declined`; text = `${n} said no thanks to the Shakedown Run.`; }
+      else if (t.status === "parted" && t.ended_by === me) { key = `trial:${t.id}:parted`; text = `${n} parted ways.`; }
+      else if (t.status === "declined" && t.ended_by === me && me === t.user_b) { key = `trial:${t.id}:declined`; text = `${n} said no thanks to teaming up.`; }
       if (!key || !(await once(key))) return json({ ok: true, sent: 0 });
       return json({ ok: true, sent: await pushTo([other], title, text, d) });
     }

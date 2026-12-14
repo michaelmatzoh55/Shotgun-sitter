@@ -45,9 +45,9 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>Shotgun Sitter uses the camera so you can take a photo of your CDL or your company's insurance certificate for a check.</string>
+	<string>Shotgun Sitter uses the camera so you can take a photo of your PSP safety report to share with carriers you apply to.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Shotgun Sitter lets you pick a photo of your CDL or your company's insurance certificate for a check.</string>
+	<string>Shotgun Sitter lets you pick a photo of your PSP safety report to share with carriers you apply to.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>UIRequiresFullScreen</key>
