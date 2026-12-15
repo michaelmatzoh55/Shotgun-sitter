@@ -1,0 +1,14 @@
+<!doctype html><meta name="viewport" content="width=device-width"><title>s</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}
+#ph{position:absolute;left:0;top:0;width:430px;height:932px;background:#070808;transform-origin:0 0}
+#sb{height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 34px 0 46px;box-sizing:border-box;color:#fff;font:600 17px -apple-system,system-ui,sans-serif}
+#sb .r{display:flex;gap:7px;align-items:center}
+iframe{display:block;border:0;width:430px;height:878px;background:#070808}</style>
+<div id="ph"><div id="sb"><span>9:41</span><span class="r">
+<svg width="19" height="12" viewBox="0 0 19 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#fff"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg>
+<svg width="17" height="12" viewBox="0 0 17 12"><path d="M8.5 2.2c2.4 0 4.6.9 6.3 2.5l1.2-1.2C14 1.5 11.4.4 8.5.4S3 1.5 1 3.5l1.2 1.2C3.9 3.1 6.1 2.2 8.5 2.2zm0 3.6c1.4 0 2.7.5 3.7 1.4l1.2-1.2C12.1 4.8 10.4 4 8.5 4S4.9 4.8 3.6 6l1.2 1.2c1-.9 2.3-1.4 3.7-1.4zm0 3.5c-.5 0-1 .2-1.3.5L8.5 11.1l1.3-1.3c-.3-.3-.8-.5-1.3-.5z" fill="#fff"/></svg>
+<svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".7" fill="#fff" fill-opacity=".4"/></svg>
+</span></div><iframe id="f"></iframe></div>
+<script>const q=new URLSearchParams(location.search);const s=+(q.get('s')||3),y=+(q.get('y')||0);
+document.getElementById('ph').style.transform='translateY('+(-y)+'px) scale('+s+')';
+document.getElementById('f').src='/preview/'+q.get('p')+'.html';</script>
