@@ -7,4 +7,7 @@ const base={me:{name:'',city:''},ver:{cdl:0,selfie:0,record:0},passed:[],with:nu
 const st={welcome:{v:'welcome'},setup:{v:'setup',me:Object.assign({},me,{temp:undefined,sex:undefined,gender:undefined,cam:undefined}),answered:1},matches:{v:'app',tab:'matches',me,answered:1},profile:{v:'profile',with:'dana',me,answered:1}}[k];
 localStorage.setItem('ss-app3',JSON.stringify(Object.assign(base,st)));
 document.write('<iframe id="f" src="/?shot='+k+'"></iframe>');
+const y=+(new URLSearchParams(location.search).get('y')||0);
+function fix(){const f=document.getElementById('f');try{const d=f.contentDocument;if(!d.getElementById('nosb')){const st=d.createElement('style');st.id='nosb';st.textContent='html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none}html,body{scrollbar-width:none}';d.head.append(st)}if(y)f.contentWindow.scrollTo(0,y)}catch(e){}}
+setInterval(fix,500);
 </script>
