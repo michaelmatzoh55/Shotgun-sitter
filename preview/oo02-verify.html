@@ -24,7 +24,7 @@ body{margin:0;background:#070808;color:var(--ink);font:17px/1.4 Barlow,system-ui
 html{overscroll-behavior:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<style>html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}</style></head>
+<style>*::-webkit-scrollbar{display:none}*{scrollbar-width:none}</style></head>
 <body>
 <style>
 .ph{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background-color:#131518;background-image:repeating-linear-gradient(45deg,#ffffff06 0 3px,transparent 3px 14px),repeating-linear-gradient(-45deg,#00000040 0 3px,transparent 3px 14px);box-shadow:0 0 80px #000}
@@ -49,7 +49,7 @@ h1{margin:0;font:700 clamp(28px,8vw,36px)/1.05 Oswald,sans-serif;text-transform:
 <div class="ph" id="app"><div class="pg"><button class="pill" style="align-self:flex-start;padding:0 16px;display:flex;align-items:center;gap:4px" data-ctab="jobs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back</button><div class="steps"><i class="on">01 BUSINESS</i><b class="on"></b><i class="on">02 VERIFY</i><b></b><i>03 HIRE</i></div><div class="plate"><small>CARRIER · STEP 2</small><h1>Verify business</h1></div>
   <p class="mute" style="margin:0">We check your USDOT number against FMCSA records right away: allowed to operate, liability insurance on file, and the business name matches. Drivers only see seats from checked carriers.</p>
   
-  <label class="fl"><span class="lbl">Business name (as FMCSA has it)</span><input data-c="name" value="Slowey Trucking" placeholder="Legal business name"></label>
+  <label class="fl"><span class="lbl">Business name (as FMCSA has it)</span><input data-c="name" value="Gulf Coast Haulers" placeholder="Legal business name"></label>
   <div class="row"><label class="fl"><span class="lbl">USDOT #</span><input data-c="dot" inputmode="numeric" value="1234567" placeholder="1234567"><div class="err"></div></label>
   <label class="fl"><span class="lbl">MC # (if you have one)</span><input data-c="mc" value="" placeholder="MC-123456"><div class="err"></div></label></div>
   <label class="toggle on" style="text-transform:none;letter-spacing:0;font:700 16px Barlow"><span>I own this business, or I'm allowed to hire for it.</span><input type="checkbox" data-c="auth" checked="" style="width:26px;min-height:26px;accent-color:#ff6a13"></label><div class="err"></div>
