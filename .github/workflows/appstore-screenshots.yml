@@ -1,0 +1,21 @@
+# Loads the 6 iPhone screenshots into the App Store listing. It only adds pictures. It never submits for review.
+name: App Store screenshots
+on:
+  workflow_dispatch:
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASC_KEY: ${{ secrets.ASC_KEY }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || vars.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || vars.ASC_ISSUER_ID }}
+      BUNDLE_ID: com.shotgunsitter.app
+    steps:
+      - uses: actions/checkout@v4
+      - name: Load the screenshots
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s\n' "$ASC_KEY" > ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
+          pip3 install -q pyjwt cryptography
+          python3 scripts/asc_shots.py
