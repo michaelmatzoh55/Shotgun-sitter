@@ -79,6 +79,8 @@ input{width:100%;min-height:54px;border-radius:4px;border:1px solid var(--line);
 .swipe{touch-action:pan-y;user-select:none;transition:transform .25s ease;position:relative}.swipe.drag{transition:none}
 .av{position:relative;border-radius:5px;display:grid;place-items:center;font:700 24px Oswald;color:#fff;flex:none;background:linear-gradient(135deg,#4a5159,#1f2327);border:2px solid #6b737c;box-shadow:0 4px 10px #000a}
 .av.v{border-color:var(--org)}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:3px}
+.phbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:5px;font:600 16px Oswald;letter-spacing:1px;text-transform:uppercase;cursor:pointer;background:#2a2f35;border:1px solid #4a5159;color:#fff}
 .av .vb{position:absolute;right:-7px;bottom:-7px;width:24px;height:24px;border-radius:3px;background:var(--org);display:grid;place-items:center;border:2px solid #111}
 .tag{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;max-width:100%;padding:5px 10px;border-radius:3px;font:600 13px Oswald;letter-spacing:1px;text-transform:uppercase;margin:0 6px 6px 0;background:#0d0f11;border:1px solid var(--line)}
 .tag.g{color:var(--ok);border-color:#2d5a3c}.tag.y{color:#ffb27a;border-color:#6a3a1a}
@@ -235,10 +237,17 @@ const togetherCard=()=>{const t=(BDG[ME]||{}).t||0;if(t<15)return '';const nx=ne
 const topCo=id=>((BDG[id]||{}).h||0)>=TOPN;
 const tbTag=id=>{const l=teamBadge(id);return l?`<span class="tag" style="border-color:#facc15;color:#facc15">${svg(P.star,14,'#facc15',2.4)}${l}</span>`:''};
 const topTag=id=>topCo(id)?`<span class="tag" style="border-color:#facc15;color:#facc15;margin:4px 0 0">${svg(P.star,14,'#facc15',2.4)}Top hiring carrier</span>`:'';
-async function loadBadges(ids){ids=[...new Set(ids)].filter(x=>x&&!String(x).startsWith('demo'));if(!ids.length||!sb||!ME)return;
+async function loadBadges(ids){ids=[...new Set(ids)].filter(x=>x&&!String(x).startsWith('demo'));if(!ids.length||!sb||!ME)return;loadPhotos([ME,...ids]);
   try{const {data,error}=await sb.rpc('badge_stats',{ids});if(error||!Array.isArray(data))return;for(const r of data)BDG[r.id]={t:r.together_days||0,h:r.proven_hires||0}}catch(e){}}
-const av=(d,s=64)=>`<div class="av ${d.verified?'v':''}" style="width:${s}px;height:${s}px;font-size:${s*.36}px">${d.name[0]||'?'}${(d.name.split(' ')[1]||'')[0]||''}${d.verified?`<span class="vb">${svg(P.check,14,'#160800',3.4)}</span>`:''}</div>`;
-const meAv=(s=64)=>`<div class="av v" style="width:${s}px;height:${s}px;font-size:${s*.36}px">${esc((S.me.handle||S.me.name||'You')[0].toUpperCase())}</div>`;
+const PH={},PHU={};const phImg=id=>PHU[id]?`<img src="${esc(PHU[id])}" alt="">`:'';
+async function loadPhotos(ids){ids=[...new Set(ids)].filter(x=>x&&!String(x).startsWith('demo'));if(!ids.length||!sb||!ME)return;
+  try{const {data,error}=await sb.rpc('photo_list',{ids});if(error||!Array.isArray(data))return;const got={};for(const r of data)got[r.id]=r.path;
+    for(const id of ids)if(!got[id]&&PH[id]){delete PH[id];delete PHU[id]}
+    const need=Object.entries(got).filter(([id,pa])=>PH[id]!==pa);if(!need.length)return;
+    const {data:su}=await sb.storage.from('avatars').createSignedUrls(need.map(x=>x[1]),86400);
+    (su||[]).forEach((u,i)=>{if(u&&u.signedUrl){PH[need[i][0]]=need[i][1];PHU[need[i][0]]=u.signedUrl}});draw()}catch(e){}}
+const av=(d,s=64)=>`<div class="av ${d.verified?'v':''}" style="width:${s}px;height:${s}px;font-size:${s*.36}px">${phImg(d.id)}${d.name[0]||'?'}${(d.name.split(' ')[1]||'')[0]||''}${d.verified?`<span class="vb">${svg(P.check,14,'#160800',3.4)}</span>`:''}</div>`;
+const meAv=(s=64)=>`<div class="av v" style="width:${s}px;height:${s}px;font-size:${s*.36}px">${phImg(ME)}${esc((S.me.handle||S.me.name||'You')[0].toUpperCase())}</div>`;
 
 function fit(d){
   const me=S.me,why=[];let s=100;
@@ -594,7 +603,7 @@ jobs:()=>{
 me:()=>`<div class="pg">
   ${ME?'':`<div class="card" style="border-left:4px solid var(--org)"><div class="lbl">You're looking around as a guest</div><p class="mute" style="margin:0">Make a free account to message drivers, join Channel 19, and team up.</p><button class="btn" data-signup>Make my free account</button></div>`}
   ${ME&&!S.me.handle?`<div class="card" style="border-left:4px solid var(--org)"><div class="lbl">Pick your CB handle</div><p class="mute" style="margin:0">Other drivers see your handle, not your real name.</p><button class="btn" data-go="setup">Pick my handle</button></div>`:''}
-  <div class="card" style="align-items:center;text-align:center">${meAv(92)}<div style="font:700 28px Oswald;text-transform:uppercase">${esc(S.me.handle||S.me.name||'My rig')}</div>${S.me.handle&&S.me.name?`<span class="mute sm">Real name: ${esc(S.me.name)} · shown only after you both say yes to teaming up or an interview</span>`:''}<span class="mute" style="display:flex;gap:4px;align-items:center">${svg(P.pin,16)}${esc(S.me.city||'Home city not set')}</span>
+  <div class="card" style="align-items:center;text-align:center">${meAv(92)}${ME?`<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><label class="phbtn">${PHB?'Saving…':PHU[ME]?'Change photo':'Add photo'}<input type="file" accept="image/*" data-phfile hidden ${PHB?'disabled':''}></label>${PHU[ME]&&!PHB?'<button class="phbtn" data-phdel style="color:#ff8a8a">Remove</button>':''}</div><span class="mute sm">Take a selfie or pick a photo. Only signed-in drivers and carriers see it.</span>`:''}<div style="font:700 28px Oswald;text-transform:uppercase">${esc(S.me.handle||S.me.name||'My rig')}</div>${S.me.handle&&S.me.name?`<span class="mute sm">Real name: ${esc(S.me.name)} · shown only after you both say yes to teaming up or an interview</span>`:''}<span class="mute" style="display:flex;gap:4px;align-items:center">${svg(P.pin,16)}${esc(S.me.city||'Home city not set')}</span>
   <div>${S.idst==='verified'?`<span class="tag g">${svg(P.check,14,'#4ade80',3)}ID verified</span>`:''}${S.founding?'<span class="tag" style="border-color:var(--org);color:var(--org)">★ Founding Driver</span>':''}${S.ver.cdl===1?'<span class="tag">CDL info: driver-stated</span>':'<span class="tag y">CDL info not added</span>'}${S.psp?`<span class="tag g">${svg(P.shield,14,'#4ade80',2.6)}Safety history shared</span>`:''}</div></div>
   ${S.cdl&&S.ver.cdl===1?`<div class="card" style="flex-direction:row;justify-content:space-between"><span class="mute">CDL</span><b>Class ${S.cdl.cls}${S.cdl.end.length?' · '+S.cdl.end.join(''):''} · ${S.cdl.st}</b></div>`:''}<div class="card">${Q.map(([k,l,o])=>{const v=A(S.me[k]).filter(i=>has(i)&&o[i]);return `<div style="display:flex;justify-content:space-between;gap:8px"><span class="mute">${l}</span>${v.length?`<b>${v.map(i=>o[i]).join(' / ')}</b>`:'<span class="mute">Tap Edit to answer</span>'}</div>`}).join('')}</div>
   <div class="row"><button class="btn ghost" data-go="setup">Edit</button><button class="btn ghost" data-go="verify">CDL &amp; record</button></div>
@@ -948,6 +957,7 @@ $('app').addEventListener('click',e=>{
   if(ds.adm)return admAct(ds.adm,ds.id);
   if('logout' in ds)return logOut();
   if('delacct' in ds)return delAcct();
+  if('phdel' in ds)return photoDel();
   if('pushon' in ds)return askPush(true);
   if(ds.block)return blockUser(ds.block);
   if(ds.report){S.with=ds.report;RP={};return go('report')}
@@ -1026,7 +1036,7 @@ $('app').addEventListener('click',e=>{
 });
 $('app').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&'drive' in e.target.dataset){e.preventDefault();e.target.click()}});
 $('app').addEventListener('input',e=>{const t0=e.target;if(t0.id==='hd'||t0.id==='nm'||t0.id==='ct'){S.me[{hd:'handle',nm:'name',ct:'city'}[t0.id]]=t0.value;save();return}if(t0.dataset.a){AU[t0.dataset.a]=t0.value;return}if(t0.dataset.rp){RP[t0.dataset.rp]=t0.value;return}if(t0.dataset.ct){CT.t=t0.value;return}if('cc' in t0.dataset){CD.code=t0.value.replace(/\D/g,'').slice(0,6);if(t0.value!==CD.code)t0.value=CD.code;return}if(t0.dataset.c){S.co[t0.dataset.c]=t0.type==='checkbox'?t0.checked:t0.value;save();return}if(t0.dataset.p){CP[t0.dataset.p]=t0.value;return}if(t0.dataset.rw){(TRF[t0.dataset.rw]=TRF[t0.dataset.rw]||{}).w=t0.value;return}const f=e.target.dataset.f;if(!f)return;D[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(D.tried&&S.v==='vcdl'){const er=cdlErr();document.querySelectorAll('[data-e]').forEach(el=>el.textContent=er[el.dataset.e]||'')}});
-$('app').addEventListener('change',e=>{const t=e.target;if('pspfile' in t.dataset&&t.files&&t.files[0])return pspUpload(t.files[0]);if(t.dataset.c==='auth')return draw();if(t.dataset.f==='agree'){D.agree=t.checked;return draw()}if('agree' in t.dataset){syncAU();AU.agree=t.checked;return draw()}});
+$('app').addEventListener('change',e=>{const t=e.target;if('pspfile' in t.dataset&&t.files&&t.files[0])return pspUpload(t.files[0]);if('phfile' in t.dataset&&t.files&&t.files[0])return photoUp(t.files[0]);if(t.dataset.c==='auth')return draw();if(t.dataset.f==='agree'){D.agree=t.checked;return draw()}if('agree' in t.dataset){syncAU();AU.agree=t.checked;return draw()}});
 $('app').addEventListener('submit',e=>{e.preventDefault();sendMsg($('txt').value)});
 /* ---------- Supabase: real accounts, profiles, matches, chat ---------- */
 const clean=x=>String(x==null?'':x).replace(/<[^>]*>/g,'').replace(/[<>&"'`]/g,'').trim().slice(0,40);
@@ -1182,6 +1192,7 @@ async function loadChats(){
   const by={};for(const c of cs){const o=c.user_a===ME?c.user_b:c.user_a;CH[o]=c.id;by[c.id]=o}
   const unk=Object.values(by).filter(o=>!who(o));if(unk.length){const {data:ps}=await sb.from('profiles').select('id,role,handle,company,city,cdl_status,carrier_status,answers').in('id',unk);for(const x of ps||[])addPerson(x)}
   const {data:ms}=await sb.from('messages').select('conversation_id,sender,body,created_at').in('conversation_id',cs.map(c=>c.id)).order('created_at').limit(2000);
+  loadPhotos(Object.values(by));
   for(const o of Object.values(by))S.chats[o]=[];
   for(const m of (ms||[]))S.chats[by[m.conversation_id]].push({me:m.sender===ME?1:0,t:m.body});
   for(const o of Object.values(by))if((!S.chats[o].length&&S.with!==o)||!who(o))delete S.chats[o];
@@ -1328,12 +1339,26 @@ async function logOut(){
   try{await sb.auth.signOut()}catch(e){}
   if(chan){sb.removeChannel(chan);chan=null}ME=null;for(const k in CH)delete CH[k];
   for(let i=DRIVERS.length-1;i>=0;i--)if(DRIVERS[i].real)DRIVERS.splice(i,1);
-  for(const k in PEOPLE)delete PEOPLE[k];JB=[];MYAPPS={};JL={};JA={};CJ=[];CA=[];CL={};ADM={};TR.rows=[];TR.loaded=0;TR.mine=new Set();RT.rows=[];RT.loaded=0;RT.inv={};RVW={};INV=[];
+  for(const k in PEOPLE)delete PEOPLE[k];for(const k in PH)delete PH[k];for(const k in PHU)delete PHU[k];JB=[];MYAPPS={};JL={};JA={};CJ=[];CA=[];CL={};ADM={};TR.rows=[];TR.loaded=0;TR.mine=new Set();RT.rows=[];RT.loaded=0;RT.inv={};RVW={};INV=[];
   S=fresh();save();go('welcome');
 }
+let PHB=0;
+async function shrink(f){const url=URL.createObjectURL(f);try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+  const m=Math.min(im.naturalWidth,im.naturalHeight),z=Math.min(512,m),c=document.createElement('canvas');c.width=c.height=z;
+  c.getContext('2d').drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,z,z);
+  return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85))}finally{URL.revokeObjectURL(url)}}
+async function photoUp(f){if(!ME||PHB)return;if(!/^image\//.test(f.type||'image/'))return toast('Pick a photo');PHB=1;draw();
+  try{const b=await shrink(f);if(!b)throw 1;const {data:old}=await sb.storage.from('avatars').list(ME,{limit:20});
+    const path=`${ME}/p${Date.now()}.jpg`;const {error}=await sb.storage.from('avatars').upload(path,b,{contentType:'image/jpeg'});if(error)throw error;
+    if(old&&old.length)await sb.storage.from('avatars').remove(old.map(x=>`${ME}/${x.name}`));
+    delete PH[ME];delete PHU[ME];PHB=0;await loadPhotos([ME]);toast('Photo saved')}
+  catch(e){PHB=0;toast("Couldn't save your photo. Check your signal and try again.")}draw()}
+async function photoDel(){if(!ME||!confirm('Remove your photo?'))return;
+  try{const {data:fs}=await sb.storage.from('avatars').list(ME,{limit:20});if(fs&&fs.length){const {error}=await sb.storage.from('avatars').remove(fs.map(x=>`${ME}/${x.name}`));if(error)throw error}
+    delete PH[ME];delete PHU[ME];toast('Photo removed')}catch(e){toast("Couldn't remove your photo. Try again.")}draw()}
 async function delAcct(){
   if(!confirm(S.role==='carrier'?'Delete your account for good? This erases your login, company profile, job posts, applicants, chats and saved card. It cannot be undone.'+(CA.some(a=>a.fee_status==='pending')?'\n\nA placement fee you owe for a hired team still applies after you delete.':''):'Delete your account for good? This erases your login, profile, CDL info, safety report, team-ups, reviews, chats and Channel 19 posts. It cannot be undone.'))return;
-  for(const bk of ['cdl','psp'])try{const {data:fs}=await sb.storage.from(bk).list(ME,{limit:100});if(fs&&fs.length)await sb.storage.from(bk).remove(fs.map(f=>`${ME}/${f.name}`))}catch(e){}
+  for(const bk of ['cdl','psp','avatars'])try{const {data:fs}=await sb.storage.from(bk).list(ME,{limit:100});if(fs&&fs.length)await sb.storage.from(bk).remove(fs.map(f=>`${ME}/${f.name}`))}catch(e){}
   const {error}=await sb.rpc('delete_my_account');
   if(error)return toast("Couldn't delete your account. Check your signal and try again.");
   await logOut();toast('Your account was deleted');
