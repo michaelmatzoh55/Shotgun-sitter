@@ -759,7 +759,7 @@ function addPerson(p){if(PEOPLE[p.id]&&PEOPLE[p.id].hq)return;const c=p.role==='
   PEOPLE[p.id]={id:p.id,real:1,role:p.role,hd:!c&&!byReal&&!!hh?1:0,handle:hh,realName:c?'':rn,name:(c?clean(p.company||p.name):byReal?(rn||hh):(hh||rn.split(' ')[0]))||(c?'Carrier':'Driver'),home:clean(p.city),
     verified:c?(p.carrier_status==='approved'?1:0):0,hasCdl:!c&&!!(p.answers&&p.answers.cdl),founding:!!p.founding,psp:!!p.psp_shared,idv:p.id_status==='verified',answers:p.answers||{}};return PEOPLE[p.id]}
 function dInfo(p){const m=p.answers&&p.answers.me,a=m||{},c=(p.answers&&p.answers.cdl)||null;
-  return {cdl:c?`CDL-${clean(c.cls)}${c.end&&c.end.length?' · '+A(c.end).map(clean).join(''):''}${c.st?' · '+clean(c.st):''}`:'CDL not added yet',
+  return {cdl:c?`CDL-${clean(c.cls)}${c.end&&c.end.length?' · '+A(c.end).map(e=>clean((ENDS.find(x=>x[0]===e)||[0,e])[1])).join(', '):''}${c.st?' · '+clean(c.st):''}`:'CDL not added yet',
     prefs:m?[...(has(rigOf(a))?[RIG[rigOf(a)]]:[]),...(has(a.yrs)?[YRS[a.yrs]+' driving']:[]),'Home '+mA(a.home).map(i=>HM[i]).join(' / ').toLowerCase(),['No pets please','Has a pet','Pets OK'][f1(a.pets)]]:[]}}
 function jobFit(i){const why=[],me=S.me,end=S.cdl?A(S.cdl.end):[];
   const hm=A(me.home).includes(i.hm);why.push([hm,hm?'Home time fits you':`Home ${(HM[i.hm]||'').toLowerCase()} — not what you picked`]);
@@ -1152,7 +1152,7 @@ async function loadDrivers(){
   if(error||!data)return;
   const real=data.map(p=>{const a=(p.answers&&p.answers.me)||{},c=(p.answers&&p.answers.cdl)||null;
     return {id:p.id,real:1,hd:1,name:clean(p.handle)||'Driver',realName:(drv(p.id)||{}).realName||'',age:'',home:clean(p.city)||'Home city not set',mi:null,
-      cdl:c?`CDL-${clean(c.cls)}${has(a.yrs)&&YRS[a.yrs]?' · '+YRS[a.yrs]:p.years_exp?' · '+clean(p.years_exp)+' yrs':''}${c.end&&c.end.length?' · '+A(c.end).map(clean).join(''):''}`:has(a.yrs)&&YRS[a.yrs]?'CDL not added yet · '+YRS[a.yrs]:'CDL not added yet',
+      cdl:c?`CDL-${clean(c.cls)}${has(a.yrs)&&YRS[a.yrs]?' · '+YRS[a.yrs]:p.years_exp?' · '+clean(p.years_exp)+' yrs':''}${c.end&&c.end.length?' · '+A(c.end).map(e=>clean((ENDS.find(x=>x[0]===e)||[0,e])[1])).join(', '):''}`:has(a.yrs)&&YRS[a.yrs]?'CDL not added yet · '+YRS[a.yrs]:'CDL not added yet',
       rig:rigOf(a),yrs:has(a.yrs)?a.yrs:null,sex:has(a.sex)?a.sex+1:0,pref:f1(a.gender),hm:mA(a.home),run:mA(a.run),smoke:mA(a.smoke).map(v=>v===3?0:v),cab:has(a.cab)?a.cab:null,bunk:a.bunk==null?null:A(a.bunk).filter(has),teamx:has(a.teamx)?a.teamx:null,pets:f1(a.pets),sleep:a.sleep==null?null:f1(a.sleep),music:a.music==null?null:f1(a.music),trans:has(a.trans)?a.trans:null,freight:a.freight==null?null:A(a.freight).filter(has),cam:has(a.cam)?a.cam:null,temp:has(a.temp)?a.temp:null,peeve:noContact(a.peeve),stars:0,past:0,verified:0,hasCdl:!!c,founding:!!p.founding,psp:!!p.psp_shared,idv:p.id_status==='verified',clean:0,review:''}});
   for(let i=DRIVERS.length-1;i>=0;i--)if(DRIVERS[i].real)DRIVERS.splice(i,1);
   DRIVERS.unshift(...real);S.real=real;save();fillNames(real.map(x=>x.id));await loadBadges(real.map(x=>x.id));
