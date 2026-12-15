@@ -14,7 +14,10 @@ if cmd == 'team':
     d = [x for x in d if x['attributes']['identifier'] == bid]
     print(d[0]['attributes']['seedId'])
 elif cmd == 'nextbuild':
-    app = get('/v1/apps', **{'filter[bundleId]': bid})['data'][0]['id']
+    apps = get('/v1/apps', **{'filter[bundleId]': bid})['data']
+    if not apps:
+        sys.exit('No app with bundle ID ' + bid + ' in App Store Connect yet. Create it there first: Apps, the + button, New App.')
+    app = apps[0]['id']
     b = get('/v1/builds', **{'filter[app]': app, 'sort': '-uploadedDate', 'limit': '50'})['data']
     nums = [int(x['attributes']['version']) for x in b if x['attributes']['version'].isdigit()]
     print(max(nums, default=0) + 1)

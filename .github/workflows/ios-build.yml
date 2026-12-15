@@ -38,7 +38,8 @@ jobs:
           python3 -c "import os,sys;sys.path.insert(0,'scripts');import asc_key;k=os.environ['ASC_KEY_ID'];p=os.path.expanduser('~/.appstoreconnect/private_keys/AuthKey_'+k+'.p8');t=asc_key.load(k);open(p,'w').write(t);print('Key file ready')"
           TEAM=$(python3 scripts/asc.py team "$BUNDLE_ID" 2>/dev/null || echo 8F3MUYPB57)
           echo "Team: $TEAM"; echo "team=$TEAM" >> $GITHUB_OUTPUT; echo "ready=yes" >> $GITHUB_OUTPUT
-          echo "build=$(python3 scripts/asc.py nextbuild "$BUNDLE_ID")" >> $GITHUB_OUTPUT
+          B=$(python3 scripts/asc.py nextbuild "$BUNDLE_ID") || exit 1
+          echo "build=$B" >> $GITHUB_OUTPUT
       - name: Build check (no key yet)
         if: steps.key.outputs.ready != 'yes'
         run: |
