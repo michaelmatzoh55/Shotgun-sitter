@@ -403,6 +403,7 @@ welcome:()=>`<div class="pg home">${SCENE}
     <div class="perk"><i>${svg(P.check,24,'#ff6a13')}</i><span>Block or report anyone, anytime</span></div>
     <div class="perk"><i>${svg(P.road,24,'#ff6a13')}</i><span>14-day Shakedown Run once you're hired</span></div>
   </div>
+  ${ME?'':'<div class="lbl" style="text-align:center;color:#d4d8dc;margin-bottom:-4px">Sign up with your email</div>'}
   <button class="btn" data-driver>${svg('<circle cx="12" cy="7" r="4" fill="#160800"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5z" fill="#160800"/>',24,'#160800')} I'm a driver</button>
   <button class="btn ghost" data-carrier>${svg(P.truck,30,'currentColor',2)} I'm hiring</button>
   ${ME&&S.role!=='carrier'||!hireLine()?'':`<p class="foot one" style="margin-top:-2px">${hireLine(1)}</p>`}
@@ -1055,7 +1056,7 @@ async function setupNext(){
   const err=await pushProfile();if(err)return;
   if(S.ver.cdl){toast('Saved');S.tab='matches';return go('app')}return go('verify')}
 function needAcct(msg){AU={mode:'up',why:msg||''};go('auth')}
-function driverStart(){S.tab='matches';if(!ME)return go(S.me.handle&&S.me.name?'app':'setup');if(ME&&S.role==='carrier')return switchRole('driver');return go(S.me.name?'app':'setup')}
+function driverStart(){S.tab='matches';if(!ME){AU={mode:'up'};return go('auth')}if(ME&&S.role==='carrier')return switchRole('driver');return go(S.me.name?'app':'setup')}
 async function switchRole(role){
   const now=role==='carrier'?'driver':'carrier';
   if(!confirm(`You're logged in with a ${now} account.\n\nLog out and make a ${role} account? (You can log back in to your ${now} account any time.)`)){if(now==='carrier'){S.ctab='jobs';return go('capp')}S.tab='matches';return go(S.me.name?'app':'setup')}
