@@ -378,7 +378,7 @@ welcome:()=>`<div class="pg home">${SCENE}
   </div>
   <button class="btn" data-driver>${svg(P.truck,24,'#160800')} I'm a driver</button>
   <button class="btn ghost" data-carrier>${svg(P.jobs,24)} I'm a carrier hiring teams</button>
-  ${ME?'':'<button class="btn ghost" data-login>Already have an account? Log in</button>'}
+  ${ME?'':'<div style="display:flex;gap:10px"><button class="btn ghost" style="flex:1" data-signup>Sign up free</button><button class="btn ghost" style="flex:1" data-login>Log in</button></div>'}
   <p class="mute sm" style="text-align:center;margin:0">${ME?`Logged in as a ${S.role==='carrier'?'carrier':'driver'}${MYEMAIL?' ('+esc(MYEMAIL)+')':''} · <a href="#" data-logout style="color:var(--org);display:inline-block;padding:12px 4px">Log out</a>`:countLine()}</p></div>`,
 
 setup:()=>`<div class="pg">
@@ -911,6 +911,7 @@ $('app').addEventListener('click',e=>{
   const b=e.target.closest('button,[data-msg],[data-drive],a[data-logout],a[data-login]');if(!b)return;const ds=b.dataset;if(b.tagName==='A')e.preventDefault();
   if('driver' in ds)return driverStart();
   if('login' in ds){AU={mode:'in'};return go('auth')}
+  if('signup' in ds){AU={mode:'up'};return go('auth')}
   if('signup' in ds)return needAcct(ds.signup);
   if('auth' in ds)return doAuth();
   if('authmode' in ds){syncAU();AU={mode:AU.mode==='in'?'up':'in',email:AU.email,role:AU.role,handle:AU.handle,real:AU.real};return draw()}
