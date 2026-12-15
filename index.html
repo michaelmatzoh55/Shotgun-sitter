@@ -158,24 +158,27 @@ const P={
 };
 const Q=[
   ['rig','You drive as',['Company driver','Owner-operator','Lease-purchase']],
-  ['yrs','Years driving',['Under 1','1-3','3-10','10+']],
+  ['yrs','Years with a CDL',['Under 1','1-3','3-10','10+']],
+  ['teamx','Driven team before?',['Yes','No, first time']],
   ['home','Home time',['Weekly','Every 2 wks','Monthly']],
   ['run','How hard you run',['Max miles','Steady','Easy']],
-  ['smoke','Smoke / vape',['None','Smokes','Vapes','Outside only']],
-  ['pets','Pets',['No pets','I have one','Pets OK']],
+  ['smoke','You smoke or vape',['No','Smoke','Vape']],
+  ['cab','Smoking in the cab',['No smoking','Outside only','Fine with it']],
+  ['pets','Pets',['No pets please','I have a pet','No pet, but pets OK']],
   ['sleep','Your driving shift',['Days','Nights','Either']],
+  ['bunk','In the bunk',['Light sleeper','Heavy sleeper','I snore']],
   ['music','Music in the cab',['Loud is fine','Keep it low','Quiet cab']],
   ['sex','You are',['Male','Female']],
   ['gender','Partner you want',['Anyone','Male','Female']]
 ];
 const YRS=['Under 1 yr','1-3 yrs','3-10 yrs','10+ yrs'],YLOW=[0,1,3,10],YMAX=[0,3,10,99];
 const DRIVERS=[
-  {id:'ray',name:'Ray J.',age:41,sex:1,home:'Tulsa, OK',mi:250,cdl:'CDL-A · 12 yrs · Hazmat',truck:1,hm:0,run:0,smoke:0,pets:1,stars:4.8,past:3,verified:1,clean:1,review:'Keeps the truck clean, never late for his shift.'},
-  {id:'dana',name:'Dana K.',age:36,sex:2,home:'Little Rock, AR',mi:320,cdl:'CDL-A · 7 yrs · Tanker',truck:1,hm:0,run:1,smoke:0,pets:0,stars:4.9,past:2,verified:1,clean:1,review:'Steady hands, no drama.'},
-  {id:'luis',name:'Luis M.',age:29,sex:1,home:'Shreveport, LA',mi:190,cdl:'CDL-A · 3 yrs',truck:0,hm:1,run:0,smoke:3,pets:0,stars:4.5,past:1,verified:1,clean:1,review:'Hustles. Wants miles.'},
-  {id:'tina',name:'Tina R.',age:52,sex:2,home:'Amarillo, TX',mi:360,cdl:'CDL-A · 20 yrs · Hazmat',truck:1,hm:1,run:1,smoke:0,pets:2,stars:5.0,past:4,verified:1,clean:1,review:'Twenty years and drives like it.'},
-  {id:'carl',name:'Carl B.',age:47,sex:1,home:'Waco, TX',mi:95,cdl:'CDL-A · 15 yrs',truck:1,hm:2,run:0,smoke:1,pets:0,stars:0,past:0,verified:0,clean:0,review:''},
-  {id:'mo',name:'Mo A.',age:33,sex:1,home:'Oklahoma City, OK',mi:200,cdl:'CDL-A · 5 yrs · Doubles',truck:0,hm:0,run:0,smoke:2,pets:0,stars:4.7,past:2,verified:1,clean:1,review:'On time every shift.'}
+  {id:'ray',name:'Ray J.',age:41,sex:1,home:'Tulsa, OK',mi:250,cdl:'CDL-A · 12 yrs · Hazmat',truck:1,hm:0,run:0,smoke:0,cab:1,pets:1,bunk:[1],teamx:0,stars:4.8,past:3,verified:1,clean:1,review:'Keeps the truck clean, never late for his shift.'},
+  {id:'dana',name:'Dana K.',age:36,sex:2,home:'Little Rock, AR',mi:320,cdl:'CDL-A · 7 yrs · Tanker',truck:1,hm:0,run:1,smoke:0,cab:0,pets:0,bunk:[0],teamx:0,stars:4.9,past:2,verified:1,clean:1,review:'Steady hands, no drama.'},
+  {id:'luis',name:'Luis M.',age:29,sex:1,home:'Shreveport, LA',mi:190,cdl:'CDL-A · 3 yrs',truck:0,hm:1,run:0,smoke:0,cab:1,pets:0,bunk:[1,2],teamx:1,stars:4.5,past:1,verified:1,clean:1,review:'Hustles. Wants miles.'},
+  {id:'tina',name:'Tina R.',age:52,sex:2,home:'Amarillo, TX',mi:360,cdl:'CDL-A · 20 yrs · Hazmat',truck:1,hm:1,run:1,smoke:0,cab:0,pets:2,bunk:[0],teamx:0,stars:5.0,past:4,verified:1,clean:1,review:'Twenty years and drives like it.'},
+  {id:'carl',name:'Carl B.',age:47,sex:1,home:'Waco, TX',mi:95,cdl:'CDL-A · 15 yrs',truck:1,hm:2,run:0,smoke:1,cab:2,pets:0,bunk:[1,2],teamx:0,stars:0,past:0,verified:0,clean:0,review:''},
+  {id:'mo',name:'Mo A.',age:33,sex:1,home:'Oklahoma City, OK',mi:200,cdl:'CDL-A · 5 yrs · Doubles',truck:0,hm:0,run:0,smoke:2,cab:2,pets:0,bunk:[1],teamx:0,stars:4.7,past:2,verified:1,clean:1,review:'On time every shift.'}
 ];
 const fresh=()=>({v:'welcome',me:{name:'',city:''},ver:{cdl:0,selfie:0,record:0},passed:[],with:null,chats:{},driving:false,trial:null,tab:'matches',role:null,co:{name:'',city:'',freight:[0],hm:0,trucks:2,pets:0,haz:0,minYrs:0,dot:'',mc:'',auth:false},cver:0,cRej:false,ctab:'jobs',real:[]});
 let S;
@@ -226,11 +229,11 @@ function fit(d){
   const rl=rigLine(me.rig,d.rig);if(rl)say(true,rl,0);
   say(ov(me.home,d.hm),ov(me.home,d.hm)?'Home time works':'Different home time',15);
   say(ov(me.run,d.run),ov(me.run,d.run)?'Runs at a pace you want':'Different pace',10);
-  const smokeOk=sOk(me.smoke,d.smoke),habit=['','Smokes','Vapes'],sv=A(d.smoke).find(v=>!sOk(me.smoke,v));
-  say(smokeOk,smokeOk?'Smoke / vape: no problem':(sv===1||sv===2?`${habit[sv]} in the cab — you don't`:`Doesn't want ${A(me.smoke).includes(1)?'smoke':'vaping'} in the cab`),25);
+  {const [ok,txt]=smokeFit(me,d);say(ok,txt,25)}
   const petOk=!(me.pets===0&&d.pets===1)&&!(d.pets===0&&me.pets===1);
   say(petOk,petOk?'Pets: no problem':(d.pets===1?'Rides with a dog — you said no pets':"No pets allowed — you have one"),20);
   const sh=shiftOk(me.sleep,d.sleep);if(sh!==null)say(sh,sh?(me.sleep===2||d.sleep===2?'Shifts can work':'Shifts fit: one days, one nights'):`You both want ${me.sleep===0?'days':'nights'}, and someone has to take the other shift`,15);
+  const bk=bunkOk(me.bunk,d.bunk);if(bk!==null)say(bk,bk?'Sleep in the bunk: no problem':(A(d.bunk).includes(2)?"Snores — you're a light sleeper":"Light sleeper — you snore"),10);
   const mu=musicOk(me.music,d.music);if(mu!==null)say(mu,mu?'Music in the cab: no problem':(d.music===0?'Likes the radio loud, you want quiet':'Wants a quiet cab, you like it loud'),10);
   if(d.real&&!d.hasCdl){s-=10;why.push([false,'No CDL info added yet'])}
   return {score:Math.max(5,s),why};
@@ -238,7 +241,16 @@ function fit(d){
 const A=x=>[].concat(x);
 const has=x=>typeof x==='number';
 const shiftOk=(a,b)=>!has(a)||!has(b)?null:!(a===b&&a!==2);
-const musicOk=(a,b)=>!has(a)||!has(b)?null:!((a===0&&b===2)||(a===2&&b===0));const MULTI=['home','run','smoke'],CMULTI=['freight','end'];
+const musicOk=(a,b)=>!has(a)||!has(b)?null:!((a===0&&b===2)||(a===2&&b===0));const MULTI=['home','smoke','bunk'],CMULTI=['freight','end'];
+const smk=x=>A(x).some(v=>v===1||v===2),HAB=x=>{const v=A(x);return v.includes(1)&&v.includes(2)?'Smokes and vapes':v.includes(1)?'Smokes':'Vapes'};
+/* returns [ok,text]. Uses "smoking in the cab" when both answered it, else the old one-row answer. */
+const smokeFit=(me,d)=>{if(has(me.cab)&&has(d.cab)){
+    if(smk(d.smoke)&&me.cab===0)return [false,`${HAB(d.smoke)} — you want no smoking in the cab`];
+    if(smk(me.smoke)&&d.cab===0)return [false,"Wants no smoking in the cab — you smoke or vape"];
+    if((smk(d.smoke)&&me.cab===1)||(smk(me.smoke)&&d.cab===1))return [true,'Smoking: OK if it stays outside the truck'];
+    return [true,'Smoking: no problem']}
+  const ok=sOk(me.smoke,d.smoke);return [ok,ok?'Smoking: no problem':'Different on smoking or vaping']};
+const bunkOk=(a,b)=>{const x=A(a).filter(has),y=A(b).filter(has);if(!x.length||!y.length)return null;return !((x.includes(0)&&y.includes(2))||(y.includes(0)&&x.includes(2)))};
 const sOk=(a,b)=>{const M=A(a);return A(b).every(v=>M.includes(v)||((v===0||v===3)&&M.every(x=>x===0||x===3)))};
 const ov=(a,b)=>A(a).some(v=>A(b).includes(v));
 const mA=x=>{const v=A(x==null?0:x).filter(has);return v.length?v:[0]};
@@ -264,7 +276,7 @@ const genderOk=d=>{const mySex=has(S.me.sex)?S.me.sex+1:0,myPref=f1(S.me.gender)
   return (!myPref||!d.sex||d.sex===myPref)&&(!d.pref||!mySex||mySex===d.pref)};
 for(const r of (S.real||[]))if(!DRIVERS.some(d=>d.id===r.id))DRIVERS.unshift(r);
 DRIVERS.forEach(d=>{if(!d.real){d.verified=0;d.clean=0;d.past=0;d.review='';d.rig=d.truck===1?0:1}else if(d.rig===undefined)d.rig=rigOf(d)});
-const migMe=()=>{const m=S.me;if(m.rig===undefined&&m.truck===1)m.rig=0};migMe();
+const migMe=()=>{const m=S.me;if(m.rig===undefined&&m.truck===1)m.rig=0;if(A(m.smoke).includes(3)){const v=[...new Set(A(m.smoke).map(x=>x===3?0:x))];m.smoke=v.length>1?v.filter(x=>x):v;if(!has(m.cab))m.cab=1}if(Array.isArray(m.run)&&m.run.length)m.run=m.run[0]};migMe();
 const drv=id=>DRIVERS.find(d=>d.id===id);
 
 function lite(p){return `<div class="pg">
@@ -376,8 +388,8 @@ setup:()=>`<div class="pg">
   <label class="fl"><span class="lbl">Real name <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· first &amp; last</span></span><input id="nm" placeholder="e.g. Mike Smith" value="${esc(S.me.name)}" aria-label="Real name" autocomplete="name"></label>
   <label class="fl"><span class="lbl">Home city</span><input id="ct" placeholder="e.g. Clearwater, FL" value="${esc(S.me.city)}" aria-label="Home city"></label>
   <p class="mute sm" style="margin:0">Your real name stays private until you both say yes: a driver accepts your team-up, or a carrier you applied to moves you to interview.</p>
-  ${Q.map(([k,l,o])=>`<div style="display:flex;flex-direction:column;gap:7px"><span class="lbl">${l}${MULTI.includes(k)?' <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· pick all that fit</span>':''}</span><div class="row">${o.map((t,i)=>`<button class="pill ${A(S.me[k]).includes(i)?'on':''}" data-q="${k}" data-i="${i}">${t}</button>`).join('')}</div></div>`).join('')}
-  <button class="btn" data-next>${S.ver.cdl?'Save':'Next: Your CDL'}</button></div>`,
+  ${Q.map(([k,l,o])=>`<div style="display:flex;flex-direction:column;gap:7px"><span class="lbl">${l} <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· ${MULTI.includes(k)?'pick all that fit':'pick one'}</span></span><div class="row">${o.map((t,i)=>`<button class="pill ${A(S.me[k]).includes(i)?'on':''}" data-q="${k}" data-i="${i}">${t}</button>`).join('')}</div></div>`).join('')}
+  <button class="btn" data-next>${S.ver.cdl?'Save':'Next: Your CDL'}</button><div aria-hidden="true" style="flex:none;height:calc(72px + env(safe-area-inset-bottom))"></div></div>`,
 
 verify:()=>{const c=S.ver.cdl,psp=S.psp;
   return `<div class="pg">
@@ -448,7 +460,7 @@ matches:()=>{
 
 profile:()=>{const d=drv(S.with);if(!d){const p=who(S.with);if(p&&p.real&&p.role!=='carrier')return lite(p);S.v='app';S.tab='matches';return V.matches()}const me=S.me,{score}=fit(d);
   const L=(k,i)=>A(i).map(x=>Q.find(q=>q[0]===k)[2][x]).join(' / ');
-  const rows=[...(has(me.rig)&&has(d.rig)?[['Drives as',L('rig',me.rig),L('rig',d.rig),true]]:[]),...(has(me.yrs)&&has(d.yrs)?[['Years',L('yrs',me.yrs),L('yrs',d.yrs),true]]:[]),['Home',L('home',me.home),L('home',d.hm),ov(me.home,d.hm)],['Pace',L('run',me.run),L('run',d.run),ov(me.run,d.run)],['Smoke',L('smoke',me.smoke),L('smoke',d.smoke),sOk(me.smoke,d.smoke)],['Pets',L('pets',me.pets),L('pets',d.pets),!(me.pets===0&&d.pets===1)&&!(d.pets===0&&me.pets===1)],...(has(me.sleep)&&has(d.sleep)?[['Shift',L('sleep',me.sleep),L('sleep',d.sleep),shiftOk(me.sleep,d.sleep)]]:[]),...(has(me.music)&&has(d.music)?[['Music',L('music',me.music),L('music',d.music),musicOk(me.music,d.music)]]:[])];
+  const rows=[...(has(me.rig)&&has(d.rig)?[['Drives as',L('rig',me.rig),L('rig',d.rig),true]]:[]),...(has(me.yrs)&&has(d.yrs)?[['Years',L('yrs',me.yrs),L('yrs',d.yrs),true]]:[]),['Home',L('home',me.home),L('home',d.hm),ov(me.home,d.hm)],['Pace',L('run',me.run),L('run',d.run),ov(me.run,d.run)],['Smokes',L('smoke',me.smoke),L('smoke',d.smoke),smokeFit(me,d)[0]],...(has(me.cab)&&has(d.cab)?[['In the cab',L('cab',me.cab),L('cab',d.cab),smokeFit(me,d)[0]]]:[]),['Pets',L('pets',me.pets),L('pets',d.pets),!(me.pets===0&&d.pets===1)&&!(d.pets===0&&me.pets===1)],...(has(me.sleep)&&has(d.sleep)?[['Shift',L('sleep',me.sleep),L('sleep',d.sleep),shiftOk(me.sleep,d.sleep)]]:[]),...(bunkOk(me.bunk,d.bunk)!==null?[['Bunk',L('bunk',me.bunk),L('bunk',d.bunk),bunkOk(me.bunk,d.bunk)]]:[]),...(has(me.teamx)&&has(d.teamx)?[['Team before',L('teamx',me.teamx),L('teamx',d.teamx),true]]:[]),...(has(me.music)&&has(d.music)?[['Music',L('music',me.music),L('music',d.music),musicOk(me.music,d.music)]]:[])];
   return `<div class="pg">
   <button class="pill" style="align-self:flex-start;padding:0 16px;display:flex;align-items:center;gap:4px" data-back>${svg(P.back,20)}Matches</button>
   <div class="card"><div class="vs">${meAv(72)}<b>VS</b>${av(d,72)}</div>
@@ -675,7 +687,7 @@ const coDef=o=>{if(!Array.isArray(o.end))o.end=o.haz?[1]:[0];for(const [k,d] of 
 const togEnd=(o,i)=>{let v=A(o.end).filter(x=>x!==0);v=i===0?[]:v.includes(i)?v.filter(x=>x!==i):[...v,i].sort();o.end=v.length?v:[0];o.haz=v.includes(1)?1:0};
 const jEnd=i=>Array.isArray(i.end)?A(i.end).filter(x=>x>0):i.haz?[1]:[];
 const qSub=t=>`<div class="lbl" style="font-size:17px;color:var(--org);margin-top:6px">${t}</div>`;
-const qBlock=(src,attr,list,multi,rl)=>list.map(([k,l,o])=>`<div class="fl"><span class="lbl">${rl?rl(l):l}${multi.includes(k)?' <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· pick all that fit</span>':''}</span>${pills(src,k,attr,o)}</div>`).join('');
+const qBlock=(src,attr,list,multi,rl)=>list.map(([k,l,o])=>`<div class="fl"><span class="lbl">${rl?rl(l):l} <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· ${multi.includes(k)?'pick all that fit':'pick one'}</span></span>${pills(src,k,attr,o)}</div>`).join('');
 const MINY=[0,2,5];
 const CTABS=['jobs','apps','teams','chat','co'];if(!CTABS.includes(S.ctab))S.ctab='jobs';
 const CVIEWS=['capp','csetup','cverify','cpost'];
@@ -713,7 +725,7 @@ function addPerson(p){if(PEOPLE[p.id]&&PEOPLE[p.id].hq)return;const c=p.role==='
     verified:c?(p.carrier_status==='approved'?1:0):0,hasCdl:!c&&!!(p.answers&&p.answers.cdl),founding:!!p.founding,psp:!!p.psp_shared,idv:p.id_status==='verified',answers:p.answers||{}};return PEOPLE[p.id]}
 function dInfo(p){const m=p.answers&&p.answers.me,a=m||{},c=(p.answers&&p.answers.cdl)||null;
   return {cdl:c?`CDL-${clean(c.cls)}${c.end&&c.end.length?' · '+A(c.end).map(clean).join(''):''}${c.st?' · '+clean(c.st):''}`:'CDL not added yet',
-    prefs:m?[...(has(rigOf(a))?[RIG[rigOf(a)]]:[]),...(has(a.yrs)?[YRS[a.yrs]+' driving']:[]),'Home '+mA(a.home).map(i=>HM[i]).join(' / ').toLowerCase(),['No pets','Has a pet','Pets OK'][f1(a.pets)]]:[]}}
+    prefs:m?[...(has(rigOf(a))?[RIG[rigOf(a)]]:[]),...(has(a.yrs)?[YRS[a.yrs]+' driving']:[]),'Home '+mA(a.home).map(i=>HM[i]).join(' / ').toLowerCase(),['No pets please','Has a pet','Pets OK'][f1(a.pets)]]:[]}}
 function jobFit(i){const why=[],me=S.me,end=S.cdl?A(S.cdl.end):[];
   const hm=A(me.home).includes(i.hm);why.push([hm,hm?'Home time fits you':`Home ${(HM[i.hm]||'').toLowerCase()} — not what you picked`]);
   if(i.trucks===1&&has(me.rig))why.push([me.rig>0,me.rig>0?'Owner-ops wanted — you have a truck':'Owner-ops only — you need your own truck']);
@@ -724,8 +736,8 @@ function jobFit(i){const why=[],me=S.me,end=S.cdl?A(S.cdl.end):[];
   if(i.rec)why.push([!!S.psp,S.psp?'Wants a clean record: your safety report is shared':'Wants a clean record for the last 3 years']);
   if(i.kind!=='oo'&&i.team===0){const t=partners().length>0;why.push([t,t?'Ready teams only: you have a partner':'Ready teams only: team up with a driver first'])}
   if(i.kind==='oo'){const sm=A(me.smoke);
-    if(i.smoke===0){const ok=sm.every(v=>v===0||v===3);why.push([ok,ok?'Smoke / vape: fits their truck':'No smoking or vaping in their truck'])}
-    else if(i.smoke===2&&sm.length&&sm.every(v=>v===0))why.push([false,'They allow smoke or vape in the truck, and you don\'t'])
+    if(i.smoke===0){const ok=!smk(sm);why.push([ok,ok?'Smoke / vape: fits their truck':'No smoking or vaping in their truck'])}
+    else if(i.smoke===2&&(has(me.cab)?me.cab===0:sm.length&&sm.every(v=>v===0)))why.push([false,'They allow smoke or vape in the truck, and you want none'])
     else if(i.smoke===1)why.push([true,'Smoke / vape outside only']);
     const mu=musicOk(me.music,i.music);if(mu!==null)why.push([mu,mu?'Music in the cab: no problem':(i.music===0?'Likes the radio loud, you want quiet':'Wants a quiet cab, you like it loud')]);
     const sh=shiftOk(me.sleep,i.sleep);if(sh!==null)why.push([sh,sh?'Driving shifts can work':`You both want ${me.sleep===0?'days':'nights'}`])}
@@ -944,7 +956,7 @@ $('app').addEventListener('click',e=>{
   if('jwith' in ds){JA.with=partners().includes(ds.jwith)?ds.jwith:null;return draw()}
   if(ds.jsend)return applyJob(ds.jsend);
   if(ds.withdraw)return withdrawApp(ds.withdraw,ds.job);
-  if(ds.q){MULTI.includes(ds.q)?tog(S.me,ds.q,+ds.i):S.me[ds.q]=+ds.i;S.answered=1;S.me.name=$('nm').value;S.me.city=$('ct').value;S.me.handle=$('hd').value;save();return draw()}
+  if(ds.q){const qi=+ds.i;if(MULTI.includes(ds.q)){tog(S.me,ds.q,qi);const ex=ds.q==='smoke'?(qi===0?[1,2]:[0]):ds.q==='bunk'&&qi<2?[1-qi]:[];S.me[ds.q]=A(S.me[ds.q]).filter(x=>has(x)&&!(A(S.me[ds.q]).includes(qi)&&ex.includes(x)))}else S.me[ds.q]=qi;S.answered=1;S.me.name=$('nm').value;S.me.city=$('ct').value;S.me.handle=$('hd').value;save();return draw()}
   if('next' in ds)return setupNext();
   if(ds.cls){D.cls=ds.cls;return draw()}
   if(ds.end){D.end=D.end.includes(ds.end)?D.end.filter(x=>x!==ds.end):[...D.end,ds.end];return draw()}
@@ -1090,7 +1102,7 @@ async function loadDrivers(){
   const real=data.map(p=>{const a=(p.answers&&p.answers.me)||{},c=(p.answers&&p.answers.cdl)||null;
     return {id:p.id,real:1,hd:1,name:clean(p.handle)||'Driver',realName:(drv(p.id)||{}).realName||'',age:'',home:clean(p.city)||'Home city not set',mi:null,
       cdl:c?`CDL-${clean(c.cls)}${has(a.yrs)&&YRS[a.yrs]?' · '+YRS[a.yrs]:p.years_exp?' · '+clean(p.years_exp)+' yrs':''}${c.end&&c.end.length?' · '+A(c.end).map(clean).join(''):''}`:has(a.yrs)&&YRS[a.yrs]?'CDL not added yet · '+YRS[a.yrs]:'CDL not added yet',
-      rig:rigOf(a),yrs:has(a.yrs)?a.yrs:null,sex:has(a.sex)?a.sex+1:0,pref:f1(a.gender),hm:mA(a.home),run:mA(a.run),smoke:mA(a.smoke),pets:f1(a.pets),sleep:a.sleep==null?null:f1(a.sleep),music:a.music==null?null:f1(a.music),stars:0,past:0,verified:0,hasCdl:!!c,founding:!!p.founding,psp:!!p.psp_shared,idv:p.id_status==='verified',clean:0,review:''}});
+      rig:rigOf(a),yrs:has(a.yrs)?a.yrs:null,sex:has(a.sex)?a.sex+1:0,pref:f1(a.gender),hm:mA(a.home),run:mA(a.run),smoke:mA(a.smoke).map(v=>v===3?0:v),cab:has(a.cab)?a.cab:null,bunk:a.bunk==null?null:A(a.bunk).filter(has),teamx:has(a.teamx)?a.teamx:null,pets:f1(a.pets),sleep:a.sleep==null?null:f1(a.sleep),music:a.music==null?null:f1(a.music),stars:0,past:0,verified:0,hasCdl:!!c,founding:!!p.founding,psp:!!p.psp_shared,idv:p.id_status==='verified',clean:0,review:''}});
   for(let i=DRIVERS.length-1;i>=0;i--)if(DRIVERS[i].real)DRIVERS.splice(i,1);
   DRIVERS.unshift(...real);S.real=real;save();fillNames(real.map(x=>x.id));
   if(S.v==='app'||S.v==='profile')draw();
