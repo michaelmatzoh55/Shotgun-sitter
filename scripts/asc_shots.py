@@ -2,7 +2,7 @@
 # It only adds pictures. It never submits anything for review.
 import glob, hashlib, json, os, sys, time, urllib.error, urllib.parse, urllib.request, jwt
 KID, ISS = os.environ['ASC_KEY_ID'], os.environ['ASC_ISSUER_ID']
-KEY = open(os.path.expanduser(f'~/.appstoreconnect/private_keys/AuthKey_{KID}.p8')).read()
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import asc_key; KEY = asc_key.load(KID)
 BUNDLE, TYPE = os.environ.get('BUNDLE_ID', 'com.shotgunsitter.app'), 'APP_IPHONE_67'
 def call(method, path, body=None, **q):
     tok = jwt.encode({'iss': ISS, 'iat': int(time.time()), 'exp': int(time.time()) + 600, 'aud': 'appstoreconnect-v1'},

@@ -2,7 +2,7 @@
 # and a list of builds and whether TestFlight can show them. It never submits anything for review.
 import json, os, sys, time, urllib.error, urllib.parse, urllib.request, jwt
 KID, ISS = os.environ['ASC_KEY_ID'], os.environ['ASC_ISSUER_ID']
-KEY = open(os.path.expanduser(f'~/.appstoreconnect/private_keys/AuthKey_{KID}.p8')).read()
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import asc_key; KEY = asc_key.load(KID)
 BUNDLE, GROUP = os.environ.get('BUNDLE_ID', 'com.shotgunsitter.app'), 'Shotgun Sitter testers'
 def call(method, path, body=None, ok_fail=False, **q):
     tok = jwt.encode({'iss': ISS, 'iat': int(time.time()), 'exp': int(time.time()) + 600, 'aud': 'appstoreconnect-v1'},
