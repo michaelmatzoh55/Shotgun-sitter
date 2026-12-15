@@ -160,15 +160,19 @@ const P={
 const Q=[
   ['rig','You drive as',['Company driver','Owner-operator','Lease-purchase']],
   ['yrs','Years with a CDL',['Under 1','1-3','3-10','10+']],
+  ['trans','Gears',['Manual or automatic','Automatic only']],
   ['teamx','Driven team before?',['Yes','No, first time']],
   ['home','Home time',['Weekly','Every 2 wks','Monthly']],
   ['run','How hard you run',['Max miles','Steady','Easy']],
+  ['freight','Freight you want',['Dry van','Reefer','Flatbed','Tanker']],
   ['smoke','You smoke or vape',['No','Smoke','Vape']],
   ['cab','Smoking in the cab',['No smoking','Outside only','Fine with it']],
   ['pets','Pets',['No pets please','I have a pet','No pet, but pets OK']],
   ['sleep','Your driving shift',['Days','Nights','Either']],
   ['bunk','In the bunk',['Light sleeper','Heavy sleeper','I snore']],
   ['music','Music in the cab',['Loud is fine','Keep it low','Quiet cab']],
+  ['cam','In-cab cameras',['Fine with them','Rather not']],
+  ['temp','Cab temperature',['Keep it cool','Keep it warm','Either is fine']],
   ['sex','You are',['Male','Female']],
   ['gender','Partner you want',['Anyone','Male','Female']]
 ];
@@ -244,7 +248,7 @@ function fit(d){
 const A=x=>[].concat(x);
 const has=x=>typeof x==='number';
 const shiftOk=(a,b)=>!has(a)||!has(b)?null:!(a===b&&a!==2);
-const musicOk=(a,b)=>!has(a)||!has(b)?null:!((a===0&&b===2)||(a===2&&b===0));const MULTI=['home','smoke','bunk'],CMULTI=['freight','end'];
+const musicOk=(a,b)=>!has(a)||!has(b)?null:!((a===0&&b===2)||(a===2&&b===0));const MULTI=['home','smoke','bunk','freight'],CMULTI=['freight','end'];
 const smk=x=>A(x).some(v=>v===1||v===2),HAB=x=>{const v=A(x);return v.includes(1)&&v.includes(2)?'Smokes and vapes':v.includes(1)?'Smokes':'Vapes'};
 /* returns [ok,text]. Uses "smoking in the cab" when both answered it, else the old one-row answer. */
 const smokeFit=(me,d)=>{if(has(me.cab)&&has(d.cab)){
@@ -256,6 +260,7 @@ const smokeFit=(me,d)=>{if(has(me.cab)&&has(d.cab)){
 const bunkOk=(a,b)=>{const x=A(a).filter(has),y=A(b).filter(has);if(!x.length||!y.length)return null;return !((x.includes(0)&&y.includes(2))||(y.includes(0)&&x.includes(2)))};
 const sOk=(a,b)=>{const M=A(a);return A(b).every(v=>M.includes(v)||((v===0||v===3)&&M.every(x=>x===0||x===3)))};
 const ov=(a,b)=>A(a).some(v=>A(b).includes(v));
+const noContact=t=>String(t||'').replace(/\S+@\S+/g,'').replace(/[\d\s().+-]{7,}/g,' ').replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,60);
 const mA=x=>{const v=A(x==null?0:x).filter(has);return v.length?v:[0]};
 /* truck: 0 company driver (carrier gives the truck), 1 owner-operator, 2 lease-purchase. Never a deal-breaker. */
 const RIG=['Company driver','Owner-operator','Lease-purchase'];
@@ -393,6 +398,7 @@ setup:()=>`<div class="pg">
   <label class="fl"><span class="lbl">Home city</span><input id="ct" placeholder="e.g. Clearwater, FL" value="${esc(S.me.city)}" aria-label="Home city"></label>
   <p class="mute sm" style="margin:0">Your real name stays private until you both say yes: a driver accepts your team-up, or a carrier you applied to moves you to interview.</p>
   ${Q.map(([k,l,o])=>`<div style="display:flex;flex-direction:column;gap:7px"><span class="lbl">${l} <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· ${MULTI.includes(k)?'pick all that fit':'pick one'}</span></span><div class="row">${o.map((t,i)=>`<button class="pill ${A(S.me[k]).includes(i)?'on':''}" data-q="${k}" data-i="${i}">${t}</button>`).join('')}</div></div>`).join('')}
+  <label class="fl"><span class="lbl">Your biggest pet peeve in the cab <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· optional</span></span><input id="pv" placeholder="e.g. Dirty bunk, loud phone calls" maxlength="60" value="${esc(S.me.peeve||'')}" aria-label="Pet peeve"></label>
   <button class="btn" data-next>${S.ver.cdl?'Save':'Next: Your CDL'}</button><div aria-hidden="true" style="flex:none;height:calc(72px + env(safe-area-inset-bottom))"></div></div>`,
 
 verify:()=>{const c=S.ver.cdl,psp=S.psp;
@@ -464,7 +470,7 @@ matches:()=>{
 
 profile:()=>{const d=drv(S.with);if(!d){const p=who(S.with);if(p&&p.real&&p.role!=='carrier')return lite(p);S.v='app';S.tab='matches';return V.matches()}const me=S.me,{score}=fit(d);
   const L=(k,i)=>A(i).map(x=>Q.find(q=>q[0]===k)[2][x]).join(' / ');
-  const rows=[...(has(me.rig)&&has(d.rig)?[['Drives as',L('rig',me.rig),L('rig',d.rig),true]]:[]),...(has(me.yrs)&&has(d.yrs)?[['Years',L('yrs',me.yrs),L('yrs',d.yrs),true]]:[]),['Home',L('home',me.home),L('home',d.hm),ov(me.home,d.hm)],['Pace',L('run',me.run),L('run',d.run),ov(me.run,d.run)],['Smokes',L('smoke',me.smoke),L('smoke',d.smoke),smokeFit(me,d)[0]],...(has(me.cab)&&has(d.cab)?[['In the cab',L('cab',me.cab),L('cab',d.cab),smokeFit(me,d)[0]]]:[]),['Pets',L('pets',me.pets),L('pets',d.pets),!(me.pets===0&&d.pets===1)&&!(d.pets===0&&me.pets===1)],...(has(me.sleep)&&has(d.sleep)?[['Shift',L('sleep',me.sleep),L('sleep',d.sleep),shiftOk(me.sleep,d.sleep)]]:[]),...(bunkOk(me.bunk,d.bunk)!==null?[['Bunk',L('bunk',me.bunk),L('bunk',d.bunk),bunkOk(me.bunk,d.bunk)]]:[]),...(has(me.teamx)&&has(d.teamx)?[['Team before',L('teamx',me.teamx),L('teamx',d.teamx),true]]:[]),...(has(me.music)&&has(d.music)?[['Music',L('music',me.music),L('music',d.music),musicOk(me.music,d.music)]]:[])];
+  const rows=[...(has(me.rig)&&has(d.rig)?[['Drives as',L('rig',me.rig),L('rig',d.rig),true]]:[]),...(has(me.yrs)&&has(d.yrs)?[['Years',L('yrs',me.yrs),L('yrs',d.yrs),true]]:[]),['Home',L('home',me.home),L('home',d.hm),ov(me.home,d.hm)],['Pace',L('run',me.run),L('run',d.run),ov(me.run,d.run)],['Smokes',L('smoke',me.smoke),L('smoke',d.smoke),smokeFit(me,d)[0]],...(has(me.cab)&&has(d.cab)?[['In the cab',L('cab',me.cab),L('cab',d.cab),smokeFit(me,d)[0]]]:[]),['Pets',L('pets',me.pets),L('pets',d.pets),!(me.pets===0&&d.pets===1)&&!(d.pets===0&&me.pets===1)],...(has(me.sleep)&&has(d.sleep)?[['Shift',L('sleep',me.sleep),L('sleep',d.sleep),shiftOk(me.sleep,d.sleep)]]:[]),...(bunkOk(me.bunk,d.bunk)!==null?[['Bunk',L('bunk',me.bunk),L('bunk',d.bunk),bunkOk(me.bunk,d.bunk)]]:[]),...(has(me.teamx)&&has(d.teamx)?[['Team before',L('teamx',me.teamx),L('teamx',d.teamx),true]]:[]),...(has(me.music)&&has(d.music)?[['Music',L('music',me.music),L('music',d.music),musicOk(me.music,d.music)]]:[]),...(A(me.freight).length&&A(d.freight).length?[['Freight',L('freight',me.freight),L('freight',d.freight),ov(me.freight,d.freight)]]:[]),...(has(me.trans)&&has(d.trans)?[['Gears',L('trans',me.trans),L('trans',d.trans),true]]:[]),...(has(me.cam)&&has(d.cam)?[['Cameras',L('cam',me.cam),L('cam',d.cam),me.cam===d.cam]]:[]),...(has(me.temp)&&has(d.temp)?[['Cab temp',L('temp',me.temp),L('temp',d.temp),!((me.temp===0&&d.temp===1)||(me.temp===1&&d.temp===0))]]:[])];
   return `<div class="pg">
   <button class="pill" style="align-self:flex-start;padding:0 16px;display:flex;align-items:center;gap:4px" data-back>${svg(P.back,20)}Matches</button>
   <div class="card"><div class="vs">${meAv(72)}<b>VS</b>${av(d,72)}</div>
@@ -473,7 +479,7 @@ profile:()=>{const d=drv(S.with);if(!d){const p=who(S.with);if(p&&p.real&&p.role
   ${badges(d)?`<div style="text-align:center">${badges(d)}</div>`:''}
   ${d.realName?`<div class="mute" style="text-align:center">Real name: <b style="color:var(--txt,#fff)">${esc(d.realName)}</b> · you both said yes to teaming up</div>`:''}
   <div class="cmp"><div class="k"></div><div class="k" style="text-align:center">You</div><div class="k" style="text-align:center">${first(d)}</div>
-  ${rows.map(r=>`<div class="k">${r[0]}</div><div class="${r[3]?'y':'n'}">${r[1]}</div><div class="${r[3]?'y':'n'}">${r[2]}</div>`).join('')}</div></div>
+  ${rows.map(r=>`<div class="k">${r[0]}</div><div class="${r[3]?'y':'n'}">${r[1]}</div><div class="${r[3]?'y':'n'}">${r[2]}</div>`).join('')}</div>${d.peeve?`<div style="font-size:17px"><span class="mute">${first(d)}'s pet peeve:</span> <b>${esc(d.peeve)}</b></div>`:''}</div>
   ${revCard(d)}
   ${d.real?`<div class="row"><button class="btn ghost" data-msg="${d.id}">Message</button>${(()=>{const c=curTrial();return c&&tOther(c)===d.id?'<button class="btn" data-tabgo="trial">View team-up</button>':`<button class="btn" data-trial="${d.id}">Team up</button>`})()}</div>`:`<div class="card" style="border-left:4px solid var(--org);font-weight:700">This is an example profile, so you can't message it. Real drivers show up in Matches as they join.</div>`}
   ${d.real?`<div class="row"><button class="btn ghost" data-block="${d.id}">Block</button><button class="btn ghost" data-report="${d.id}">Report</button></div>`:''}</div>`},
@@ -502,7 +508,7 @@ trial:()=>{
   if(!TR.busy&&Date.now()-(TR.at||0)>30000)setTimeout(loadTrial,0);
   if(!TR.loaded)return `<div class="pg">${plate('Team up')}${spinCard('Loading…')}</div>`;
   const inc=incoming(),cur=curTrial(),rv=toReview(),run=curRun();
-  const how=`<div class="card"><div class="lbl">How teaming up works</div><div class="mute" style="display:flex;flex-direction:column;gap:6px"><span>1. Invite a driver from their profile.</span><span>2. Meet up first: a video call, or coffee at a truck stop.</span><span>3. When it feels right, you both lock in as a ready team.</span><span>4. Apply to team jobs together.</span><span>5. Once a carrier hires you both, your 14-day Shakedown Run starts here. Either of you can split up during it.</span></div></div>`;
+  const how=`<div class="card"><div class="lbl">How teaming up works</div><div class="mute" style="display:flex;flex-direction:column;gap:6px"><span>1. Invite a driver from their profile.</span><span>2. Meet up first: a video call, or coffee at a truck stop.</span><span>3. When it feels right, you both lock in as a ready team.</span><span>4. Apply to team jobs together.</span><span>5. Once a carrier hires you both, your 14-day Shakedown Run starts. It's a trial: either of you can walk away on any day, for any reason. It costs drivers nothing.</span></div></div>`;
   const incCards=inc.map(t=>{const d=who(tOther(t));return `<div class="card" style="border-left:4px solid var(--org)"><div style="display:flex;gap:12px;align-items:center">${av(d,48)}<div style="flex:1;font-size:19px;font-weight:700">${esc(first(d))} wants to team up</div></div><span class="mute sm">Accepting starts your meet-up. It cancels any other invites.</span>${drv(d.id)?`<button class="pill" style="align-self:flex-start;padding:0 14px" data-open="${d.id}">View ${esc(first(d))}</button>`:''}<div class="row"><button class="btn ghost" data-tans="0" data-tid="${t.id}">No thanks</button><button class="btn" data-tans="1" data-tid="${t.id}">Accept</button></div></div>`}).join('');
   const rvCards=rv.map(t=>{const d=who(tOther(t)),f=TRF[t.id]||{};return `<div class="card"><div class="lbl" style="font-size:18px">How was running with ${esc(first(d))}?</div>
    <div class="row" role="group" aria-label="Stars">${[1,2,3,4,5].map(n=>`<button class="pill ${f.s===n?'on':''}" data-rstar="${n}" data-tid="${t.id}" aria-label="${n} star${n>1?'s':''}">${n} ★</button>`).join('')}</div>
@@ -520,7 +526,7 @@ trial:()=>{
     if(st==='running')return `<div class="pg">${head}${incCards}
      <p class="mute sm" style="margin:0">${oo?`You were hired${where?' '+where:''} on`:`You and ${nm} were hired as a team${where?' '+where:''} on`} ${new Date(run.hired_at).toLocaleDateString(undefined,{month:'short',day:'numeric'})}. You both see this.</p>
      ${road}${pair}
-     <div class="card"><span class="mute">If it isn't working, either of you can split up during these 14 days.${oo?'':' You both go back to finding a co-driver, and the carrier is told to re-pair you.'} After day 14, you're a proven team.</span></div>
+     <div class="card"><div class="lbl">This is a 14-day trial</div><span class="mute">If it isn't working, either of you can walk away on any day by tapping Split up below. It costs drivers nothing.${oo?'':' You both go back to finding a co-driver, and the carrier is told to re-pair you.'} After day 14, you're a proven team.</span></div>${(()=>{const t=TR.rows.find(x=>[x.user_a,x.user_b].includes(o.id)&&[x.user_a,x.user_b].includes(ME)&&PLAN.some(([k])=>has(myPlan(x)[k])));return t?planView(t,nm):''})()}
      <div class="spacer"></div>
      <button class="btn ghost" data-msg="${o.id}">Message ${nm}</button>
      <div class="row"><a class="btn ghost" href="tel:911" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--bad)">Call 911</a><a class="btn ghost" href="sms:&body=${encodeURIComponent(`Heads up: I'm running a truck with ${o.name}${o.home?' ('+o.home+')':''} from Shotgun Sitter. If you don't hear from me, check on me.`)}" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Text family</a></div>
@@ -530,7 +536,7 @@ trial:()=>{
   if(!cur)return `<div class="pg">${plate('Team up')}${incCards}${rvCards}${inc.length?'':`<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">No co-driver yet.</div><p class="mute">Open a match and tap Team up.</p></div>`}${how}<button class="btn" data-tabgo="matches">Find a co-driver</button>${refresh}</div>`;
   const d=who(tOther(cur)),nm=esc(first(d));
   if(cur.status==='invited')return `<div class="pg">${plate('Invite sent',`TEAM UP · ${esc(d.name.toUpperCase())}`)}${incCards}${rvCards}<div class="card" style="align-items:center;text-align:center;gap:14px"><div class="vs">${meAv(72)}<b>+</b>${av(d,72)}</div><p style="margin:0;font-size:19px;font-weight:700">Waiting for ${nm} to accept.</p><span class="mute sm">Once ${nm} accepts, you set up a meet-up.</span></div>${how}<button class="btn ghost" data-tpart="${cur.id}">Cancel invite</button>${refresh}</div>`;
-  if(cur.status==='team')return `<div class="pg">${plate('Ready team',`YOU + ${esc(d.name.toUpperCase())}`)}${rvCards}<div class="card" style="align-items:center;text-align:center;gap:14px"><div class="vs">${meAv(84)}<b>+</b>${av(d,84)}</div><div class="locked">TEAM</div><p style="margin:0;font-size:19px;font-weight:700">You and ${nm} are a ready team.</p><span class="mute sm">Apply to a team job together. Your 14-day Shakedown Run starts when a carrier hires you both.</span></div>
+  if(cur.status==='team')return `<div class="pg">${plate('Ready team',`YOU + ${esc(d.name.toUpperCase())}`)}${rvCards}<div class="card" style="align-items:center;text-align:center;gap:14px"><div class="vs">${meAv(84)}<b>+</b>${av(d,84)}</div><div class="locked">TEAM</div><p style="margin:0;font-size:19px;font-weight:700">You and ${nm} are a ready team.</p><span class="mute sm">Apply to a team job together. When a carrier hires you both, your 14-day Shakedown Run starts: a trial where either of you can walk away on any day.</span></div>${PLAN.some(([k])=>has(myPlan(cur)[k]))?planView(cur,nm):''}
    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-weight:700">Show our team to carriers</div><span class="mute sm">${cur.listed?'Checked carriers can see you and invite you to jobs.':'Hidden. Carriers can\'t see your team.'}</span></div><button class="pill ${cur.listed?'on':''}" style="padding:0 16px;flex:none" data-tlist="${cur.id}">${cur.listed?'On':'Off'}</button></div></div>
    <div class="spacer"></div><button class="btn" data-tabgo="jobs">Find a carrier for your team</button><button class="btn ghost" data-tpart="${cur.id}">Part ways</button></div>`;
   const mine=cur.user_a===ME?cur.lock_a:cur.lock_b,theirs=cur.user_a===ME?cur.lock_b:cur.lock_a,mt=(S.meet=S.meet||{})[cur.id]||[];
@@ -542,9 +548,10 @@ trial:()=>{
   <p class="mute sm" style="margin:0">Get to know ${nm} before you apply anywhere together. You can't run loads together until a carrier hires you both.</p>
   <div class="card">${steps.map((s,i)=>`<button class="toggle ${mt.includes(i)?'on':''}" style="text-transform:none;letter-spacing:0;font:700 16px Barlow;text-align:left" data-meet="${i}" data-tid="${cur.id}"><span>${s}</span>${mt.includes(i)?svg(P.check,22,'#4ade80',3):'<span class="mute sm">Tap when done</span>'}</button>`).join('')}<span class="mute sm">Only you see this checklist.</span></div>
   <div class="card" style="border-left:4px solid var(--org)"><span><b>Stay safe:</b> meet in public, get there on your own, and never send money to someone you haven't worked with. Report anyone who makes you uneasy.</span><div class="row"><a class="btn ghost" href="tel:911" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--bad)">Call 911</a><a class="btn ghost" href="sms:&body=${encodeURIComponent(`Heads up: I'm meeting up with ${d.name}${d.home?' ('+d.home+')':''} from Shotgun Sitter. If you don't hear from me, check on me.`)}" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Text family</a></div></div>
+  ${(()=>{const a=myPlan(cur),b=theirPlan(cur);return `<div class="card" style="gap:12px"><div><div class="lbl">Your exit plan</div><span class="mute sm">Agree on this with ${nm} before your first load, so a split never turns into a fight. It's saved with your team.</span></div>${PLAN.map(([k,l,o])=>`<div style="display:flex;flex-direction:column;gap:7px"><span class="lbl" style="font-size:15px">${l} <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· pick one</span></span><div class="row" style="flex-wrap:wrap">${o.map((x,i)=>`<button class="pill ${a[k]===i?'on':''}" style="flex:1 1 100%" data-plan="${k}" data-i="${i}" data-tid="${cur.id}">${x}</button>`).join('')}</div><span class="sm ${has(b[k])&&b[k]===a[k]?'ok':'mute'}">${has(b[k])?(b[k]===a[k]?`${svg(P.check,14,'#4ade80',3)} ${nm} picked the same`:`${nm} picked: ${o[b[k]]}`):`${nm} hasn't picked yet`}</span></div>`).join('')}<span class="sm ${planOk(cur)?'ok':'mute'}" style="font-weight:700">${planOk(cur)?'You both agree. You can lock in.':'Pick the same answers to lock in. If they differ, talk it through.'}</span></div>`})()}
   <div class="card">${lk(mine,'You')}${lk(theirs,nm)}<span class="mute sm">When you both lock in, you're a ready team. Checked carriers can see you and invite you to jobs.</span></div>
   <div class="spacer"></div>
-  <button class="btn" data-tlock="${cur.id}" ${mine?'disabled':''}>${mine?`Waiting on ${nm} to lock in`:'Lock in as a team'}</button>
+  <button class="btn" data-tlock="${cur.id}" ${mine||!planOk(cur)?'disabled':''}>${mine?`Waiting on ${nm} to lock in`:planOk(cur)?'Lock in as a team':'Agree on your exit plan first'}</button>
   <button class="btn ghost" data-msg="${d.id}">Message ${nm}</button>
   <button class="btn ghost" data-tpart="${cur.id}">Part ways</button></div>`},
 
@@ -964,7 +971,7 @@ $('app').addEventListener('click',e=>{
   if('jwith' in ds){JA.with=partners().includes(ds.jwith)?ds.jwith:null;return draw()}
   if(ds.jsend)return applyJob(ds.jsend);
   if(ds.withdraw)return withdrawApp(ds.withdraw,ds.job);
-  if(ds.q){const qi=+ds.i;if(MULTI.includes(ds.q)){tog(S.me,ds.q,qi);const ex=ds.q==='smoke'?(qi===0?[1,2]:[0]):ds.q==='bunk'&&qi<2?[1-qi]:[];S.me[ds.q]=A(S.me[ds.q]).filter(x=>has(x)&&!(A(S.me[ds.q]).includes(qi)&&ex.includes(x)))}else S.me[ds.q]=qi;S.answered=1;S.me.name=$('nm').value;S.me.city=$('ct').value;S.me.handle=$('hd').value;save();return draw()}
+  if(ds.q){const qi=+ds.i;if(MULTI.includes(ds.q)){tog(S.me,ds.q,qi);const ex=ds.q==='smoke'?(qi===0?[1,2]:[0]):ds.q==='bunk'&&qi<2?[1-qi]:[];S.me[ds.q]=A(S.me[ds.q]).filter(x=>has(x)&&!(A(S.me[ds.q]).includes(qi)&&ex.includes(x)))}else S.me[ds.q]=qi;S.answered=1;S.me.peeve=noContact($('pv').value);S.me.name=$('nm').value;S.me.city=$('ct').value;S.me.handle=$('hd').value;save();return draw()}
   if('next' in ds)return setupNext();
   if(ds.cls){D.cls=ds.cls;return draw()}
   if(ds.end){D.end=D.end.includes(ds.end)?D.end.filter(x=>x!==ds.end):[...D.end,ds.end];return draw()}
@@ -984,6 +991,8 @@ $('app').addEventListener('click',e=>{
   if(ds.quick)return sendMsg(ds.quick);
   if(ds.trial)return startTrial(ds.trial);
   if(ds.tans)return trialAnswer(ds.tid,ds.tans==='1');
+  if(ds.plan&&ds.tid)return (async()=>{const t=TR.rows.find(x=>x.id===ds.tid);if(!t)return;const key=t.user_a===ME?'plan_a':'plan_b',old=t[key];t[key]=Object.assign({},t[key]||{},{[ds.plan]:+ds.i});t.lock_a=t.lock_b=false;draw();
+    const {error}=await sb.rpc('trial_plan',{tid:t.id,p:t[key]});if(error){t[key]=old;draw();return toast(tErr(error))}notify('trial',t.id)})();
   if(ds.tlock)return trialLock(ds.tlock);
   if(ds.tpart)return trialPart(ds.tpart);
   if(ds.split)return shakeSplit(ds.split);
@@ -1010,7 +1019,7 @@ const f1=x=>{const v=A(x==null?0:x)[0];return typeof v==='number'?v:0};
 const friendly=m=>/invalid login/i.test(m)?'Wrong email or password. Tap "Forgot password?" below to set a new one.':/already registered/i.test(m)?'That email already has an account. Tap "Log in" below.':/rate limit/i.test(m)?'Too many tries. Wait a minute and try again.':/not confirmed/i.test(m)?'Confirm your email first: tap the link we emailed you. Check Spam too.':/fetch|network/i.test(m)?'No connection. Check your signal and try again.':m;
 const HRE=/^[A-Za-z0-9][A-Za-z0-9 _.'-]{1,19}$/;
 async function setupNext(){
-  S.me.handle=$('hd').value.trim().replace(/\s+/g,' ');S.me.name=$('nm').value.trim();S.me.city=$('ct').value.trim();save();
+  S.me.peeve=noContact($('pv').value);S.me.handle=$('hd').value.trim().replace(/\s+/g,' ');S.me.name=$('nm').value.trim();S.me.city=$('ct').value.trim();save();
   if(!HRE.test(S.me.handle))return toast('Pick a CB handle: 2 to 20 letters or numbers');
   if(S.me.name.length<2)return toast('Add your real name. It stays private until you both say yes.');
   if(!S.me.city)return toast('Add your home city so we can match you with drivers near you.');
@@ -1101,7 +1110,7 @@ async function afterLogin(uid,nav){
   if(/idcheck=done/.test(location.search)){try{history.replaceState(null,'',location.pathname)}catch(e){}go('verify');idStatus()}
 }
 async function pushProfile(){
-  if(!ME)return;const pm=Object.assign({},S.me);delete pm.name;delete pm.handle;if(has(pm.rig))pm.truck=pm.rig===0?1:0;else delete pm.truck;const a={me:pm};if(S.cdl)a.cdl={cls:S.cdl.cls,end:S.cdl.end,st:S.cdl.st,exp:S.cdl.exp||''};
+  if(!ME)return;const pm=Object.assign({},S.me);pm.peeve=noContact(pm.peeve);delete pm.name;delete pm.handle;if(has(pm.rig))pm.truck=pm.rig===0?1:0;else delete pm.truck;const a={me:pm};if(S.cdl)a.cdl={cls:S.cdl.cls,end:S.cdl.end,st:S.cdl.st,exp:S.cdl.exp||''};
   const row={handle:clean(S.me.handle||'')||null,name:clean(S.me.name),city:clean(S.me.city),answers:a,looking:true};if(has(S.me.yrs))row.years_exp=YLOW[S.me.yrs];
   let {error}=await sb.from('profiles').update(row).eq('id',ME);
   if(error&&/years_exp/.test(error.message||'')){delete row.years_exp;({error}=await sb.from('profiles').update(row).eq('id',ME))}
@@ -1114,7 +1123,7 @@ async function loadDrivers(){
   const real=data.map(p=>{const a=(p.answers&&p.answers.me)||{},c=(p.answers&&p.answers.cdl)||null;
     return {id:p.id,real:1,hd:1,name:clean(p.handle)||'Driver',realName:(drv(p.id)||{}).realName||'',age:'',home:clean(p.city)||'Home city not set',mi:null,
       cdl:c?`CDL-${clean(c.cls)}${has(a.yrs)&&YRS[a.yrs]?' · '+YRS[a.yrs]:p.years_exp?' · '+clean(p.years_exp)+' yrs':''}${c.end&&c.end.length?' · '+A(c.end).map(clean).join(''):''}`:has(a.yrs)&&YRS[a.yrs]?'CDL not added yet · '+YRS[a.yrs]:'CDL not added yet',
-      rig:rigOf(a),yrs:has(a.yrs)?a.yrs:null,sex:has(a.sex)?a.sex+1:0,pref:f1(a.gender),hm:mA(a.home),run:mA(a.run),smoke:mA(a.smoke).map(v=>v===3?0:v),cab:has(a.cab)?a.cab:null,bunk:a.bunk==null?null:A(a.bunk).filter(has),teamx:has(a.teamx)?a.teamx:null,pets:f1(a.pets),sleep:a.sleep==null?null:f1(a.sleep),music:a.music==null?null:f1(a.music),stars:0,past:0,verified:0,hasCdl:!!c,founding:!!p.founding,psp:!!p.psp_shared,idv:p.id_status==='verified',clean:0,review:''}});
+      rig:rigOf(a),yrs:has(a.yrs)?a.yrs:null,sex:has(a.sex)?a.sex+1:0,pref:f1(a.gender),hm:mA(a.home),run:mA(a.run),smoke:mA(a.smoke).map(v=>v===3?0:v),cab:has(a.cab)?a.cab:null,bunk:a.bunk==null?null:A(a.bunk).filter(has),teamx:has(a.teamx)?a.teamx:null,pets:f1(a.pets),sleep:a.sleep==null?null:f1(a.sleep),music:a.music==null?null:f1(a.music),trans:has(a.trans)?a.trans:null,freight:a.freight==null?null:A(a.freight).filter(has),cam:has(a.cam)?a.cam:null,temp:has(a.temp)?a.temp:null,peeve:noContact(a.peeve),stars:0,past:0,verified:0,hasCdl:!!c,founding:!!p.founding,psp:!!p.psp_shared,idv:p.id_status==='verified',clean:0,review:''}});
   for(let i=DRIVERS.length-1;i>=0;i--)if(DRIVERS[i].real)DRIVERS.splice(i,1);
   DRIVERS.unshift(...real);S.real=real;save();fillNames(real.map(x=>x.id));
   if(S.v==='app'||S.v==='profile')draw();
@@ -1328,11 +1337,15 @@ const runState=a=>a.shake==='split'&&a.split_state!=='disputed'?'split':(Date.no
 const curRun=()=>TR.runs.find(a=>runState(a)==='running')||TR.runs.find(a=>a.shake==='split'&&a.split_state==='pending');
 const runWith=o=>TR.runs.find(a=>aOther(a)===o&&Date.now()-new Date(a.hired_at)>=2*86400000);
 const tDay=t=>{const st=new Date(t.accepted_at||Date.now());st.setHours(0,0,0,0);const now=new Date();now.setHours(0,0,0,0);return Math.max(1,Math.min(14,Math.round((now-st)/86400000)+1))};
-const tErr=e=>{const m=(e&&e.message)||'';return /already running/.test(m)?'You already have a team-up going. Finish it first.':/partner busy/.test(m)?'That driver is already teamed up.':/blocked|not available/.test(m)?"That driver isn't available.":/too soon/.test(m)?'Reviews open two days into your Shakedown Run together.':"Didn't go through. Check your signal and try again."};
+const PLAN=[['n','Notice before either of you quits',["Finish the load we're on",'3 days','1 week']],['k','If you split, who keeps the truck',['The truck owner','The driver who stays','The carrier decides']],['l','If you split mid-load, the load',['We finish it together','The driver who stays finishes it','The carrier decides']]];
+const myPlan=t=>(t.user_a===ME?t.plan_a:t.plan_b)||{},theirPlan=t=>(t.user_a===ME?t.plan_b:t.plan_a)||{};
+const planOk=t=>{const a=myPlan(t),b=theirPlan(t);return PLAN.every(([k])=>has(a[k])&&a[k]===b[k])};
+const planView=(t,nm)=>{const a=myPlan(t);return `<div class="card"><div class="lbl">Your exit plan</div>${PLAN.map(([k,l,o])=>`<div style="display:flex;justify-content:space-between;gap:10px"><span class="mute">${l}</span><b style="text-align:right">${has(a[k])?o[a[k]]:'Not set'}</b></div>`).join('')}<span class="mute sm">You and ${nm} agreed on this before your first load.</span></div>`};
+const tErr=e=>{const m=(e&&e.message)||'';return /plan differs/.test(m)?'Agree on your exit plan first.':/already running/.test(m)?'You already have a team-up going. Finish it first.':/partner busy/.test(m)?'That driver is already teamed up.':/blocked|not available/.test(m)?"That driver isn't available.":/too soon/.test(m)?'Reviews open two days into your Shakedown Run together.':"Didn't go through. Check your signal and try again."};
 async function loadTrial(){
   if(!ME||!sb||TR.busy)return;TR.busy=1;TR.at=Date.now();
   try{
-    const {data,error}=await sb.from('trials').select('id,user_a,user_b,status,accepted_at,lock_a,lock_b,ended_by,listed,updated_at').or(`user_a.eq.${ME},user_b.eq.${ME}`).order('updated_at',{ascending:false}).limit(30);
+    const {data,error}=await sb.from('trials').select('id,user_a,user_b,status,accepted_at,lock_a,lock_b,ended_by,listed,updated_at,plan_a,plan_b').or(`user_a.eq.${ME},user_b.eq.${ME}`).order('updated_at',{ascending:false}).limit(30);
     if(error)throw error;
     const rows=(data||[]).filter(t=>t.status!=='declined');
     const ids=[...new Set(rows.map(tOther))].filter(id=>!who(id));
