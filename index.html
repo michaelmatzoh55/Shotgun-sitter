@@ -168,7 +168,7 @@ const Q=[
   ['freight','Freight you want',['Dry van','Reefer','Flatbed','Tanker']],
   ['smoke','You smoke or vape',['No','Smoke','Vape']],
   ['cab','Smoking in the cab',['No smoking','Outside only','Fine with it']],
-  ['pets','Pets',['No pets please','I have a pet','No pet, but pets OK']],
+  ['pets','Pets',['No pets please','I have a pet','Pets are fine']],
   ['sleep','Your driving shift',['Days','Nights','Either']],
   ['bunk','In the bunk',['Light sleeper','Heavy sleeper','I snore']],
   ['music','Music in the cab',['Loud is fine','Keep it low','Quiet cab']],
@@ -400,7 +400,7 @@ setup:()=>`<div class="pg">
   <label class="fl"><span class="lbl">Real name <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· first &amp; last</span></span><input id="nm" placeholder="e.g. Mike Smith" value="${esc(S.me.name)}" aria-label="Real name" autocomplete="name"></label>
   <label class="fl"><span class="lbl">Home city</span><input id="ct" placeholder="e.g. Clearwater, FL" value="${esc(S.me.city)}" aria-label="Home city"></label>
   <p class="mute sm" style="margin:0">Your real name stays private until you both say yes: a driver accepts your team-up, or a carrier you applied to moves you to interview.</p>
-  ${Q.map(([k,l,o])=>`<div style="display:flex;flex-direction:column;gap:7px"><span class="lbl">${l} <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· ${MULTI.includes(k)?'pick all that fit':'pick one'}</span></span><div class="row${o.some(t=>/^\S+-\S+$/.test(t)&&t.length>12)?' tight':''}">${o.map((t,i)=>`<button class="pill ${A(S.me[k]).includes(i)?'on':''}" data-q="${k}" data-i="${i}">${t}</button>`).join('')}</div></div>`).join('')}
+  ${Q.map(([k,l,o])=>`<div style="display:flex;flex-direction:column;gap:7px"><span class="lbl">${l} <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· ${MULTI.includes(k)?'pick all that fit':'pick one'}</span></span><div class="row tight">${o.map((t,i)=>`<button class="pill ${A(S.me[k]).includes(i)?'on':''}" data-q="${k}" data-i="${i}">${t}</button>`).join('')}</div></div>`).join('')}
   <label class="fl"><span class="lbl">Your biggest pet peeve in the cab <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· optional</span></span><input id="pv" placeholder="e.g. Dirty bunk, loud phone calls" maxlength="60" value="${esc(S.me.peeve||'')}" aria-label="Pet peeve"></label>
   <button class="btn" data-next>${S.ver.cdl?'Save':'Next: Your CDL'}</button><div aria-hidden="true" style="flex:none;height:calc(72px + env(safe-area-inset-bottom))"></div></div>`,
 
