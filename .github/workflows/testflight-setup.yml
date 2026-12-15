@@ -1,0 +1,27 @@
+# Adds the account holder as a TestFlight tester for Shotgun Sitter and lists the builds. It never submits for review.
+name: TestFlight setup
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        description: "Your Apple ID email (only needed if the run asks for it)"
+        required: false
+        default: ""
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ASC_KEY: ${{ secrets.ASC_KEY }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || vars.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || vars.ASC_ISSUER_ID }}
+      BUNDLE_ID: com.shotgunsitter.app
+      TESTER_EMAIL: ${{ inputs.email }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add you as a tester and list builds
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s\n' "$ASC_KEY" > ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
+          pip3 install -q pyjwt cryptography
+          python3 scripts/asc_testflight.py
