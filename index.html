@@ -20,7 +20,7 @@
    PICTURE: big rig front-on with headlights burning down a desert highway; match score as a tach
    COLOUR and TYPE: gunmetal + steel, one safety orange, green/red only for go/no-go; Saira Stencil for the brand, Oswald for headers, Barlow body
    LAYOUT: one phone column, riveted plate headers, square heavy buttons, dash tab bar */
-:root{color-scheme:dark;--bg:#111315;--steel:#22262b;--steel2:#2c3137;--line:#3a4047;--ink:#eef0f2;--mute:#a3abb4;--org:#ff6a13;--ok:#4ade80;--bad:#f05252}
+:root{color-scheme:dark;--bg:#111315;--steel:#22262b;--steel2:#2c3137;--line:#3a4047;--ink:#eef0f2;--mute:#c2c9d1;--org:#ff6a13;--ok:#4ade80;--bad:#f05252}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#070808;color:var(--ink);font:17px/1.4 Barlow,system-ui,sans-serif;min-height:100vh;min-height:100dvh;overscroll-behavior:none}
 html{overscroll-behavior:none}
@@ -130,7 +130,7 @@ input[type=date]{color-scheme:dark}
 .pg.home{height:100vh;height:100dvh;min-height:0;overflow:hidden;gap:10px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
 .pg.home .scene{height:auto;flex:1 1 0;min-height:120px}
 .pg.home h1{font-size:clamp(24px,7vw,32px)}
-.pg.home .perk{font-size:16px}.pg.home .perk i{width:38px;height:38px}
+.pg.home .perk{font-size:16px}.pg.home .perk i{width:38px;height:38px;background:#ff6a131f;border-color:#ff6a1399}.pg.home .perk em{font-style:normal;color:var(--org)}.pg.home h1 em{font-style:normal;color:var(--org)}.pg.home .sub{color:#dfe3e7;margin:0;font-size:18px}.pg.home .foot{color:#dfe3e7;font-size:16px;text-align:center;margin:0;line-height:1.5}
 .pg.home .btn{min-height:54px}
 
 </style>
@@ -371,17 +371,17 @@ function countLine(){setTimeout(loadCounts,0);const c=CNT;if(!c)return 'Free for
 const FEE_LINE="Free to post jobs. You pay only when a hire works out: $999 per team, $199 per owner-operator co-driver, charged on day 15 if they're still together. Founding Carriers: first team free.";
 const V={
 welcome:()=>`<div class="pg home">${SCENE}
-  <div style="display:flex;flex-direction:column;gap:6px"><h1>Twice the miles. Half the wait.</h1>
-  <p class="mute" style="margin:0;font-size:18px">Find a co-driver who pulls their weight, matched on what matters in the cab.</p></div>
+  <div style="display:flex;flex-direction:column;gap:6px"><h1>Twice the miles. <em>Half the wait.</em></h1>
+  <p class="sub">Find a co-driver who pulls their weight, matched on what matters in the cab.</p></div>
   <div style="display:grid;gap:10px">
-    <div class="perk"><i>${svg(P.shield,24,'#ff6a13')}</i>Carriers checked against FMCSA records</div>
-    <div class="perk"><i>${svg(P.check,24,'#ff6a13')}</i>Block or report anyone, anytime</div>
-    <div class="perk"><i>${svg(P.road,24,'#ff6a13')}</i>14-day Shakedown Run once you're hired</div>
+    <div class="perk"><i>${svg(P.shield,24,'#ff6a13')}</i>Carriers <em>checked against FMCSA</em> records</div>
+    <div class="perk"><i>${svg(P.check,24,'#ff6a13')}</i><em>Block or report</em> anyone, anytime</div>
+    <div class="perk"><i>${svg(P.road,24,'#ff6a13')}</i><em>14-day Shakedown Run</em> once you're hired</div>
   </div>
   <button class="btn" data-driver>${svg(P.truck,24,'#160800')} I'm a driver</button>
-  <button class="btn ghost" data-carrier>${svg(P.jobs,24)} I'm hiring: carrier or owner-op</button>
+  <button class="btn ghost" data-carrier>${svg(P.jobs,24)} I'm hiring</button>
   ${ME?'':'<div style="display:flex;gap:10px"><button class="btn ghost" style="flex:1" data-signup>Sign up free</button><button class="btn ghost" style="flex:1" data-login>Log in</button></div>'}
-  <p class="mute sm" style="text-align:center;margin:0">${ME?`Logged in as a ${S.role==='carrier'?'carrier':'driver'}${MYEMAIL?' ('+esc(MYEMAIL)+')':''} · <a href="#" data-logout style="color:var(--org);display:inline-block;padding:12px 4px">Log out</a>`:countLine()+'<br>'+PSP_NOTE}</p></div>`,
+  <p class="foot">${ME?`Logged in as a ${S.role==='carrier'?'carrier':'driver'}${MYEMAIL?' ('+esc(MYEMAIL)+')':''} · <a href="#" data-logout style="color:var(--org);display:inline-block;padding:12px 4px">Log out</a>`:countLine()+'<br>'+PSP_NOTE}</p></div>`,
 
 setup:()=>`<div class="pg">
   ${backBtn('data-go="welcome"','Back')}
