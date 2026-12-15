@@ -127,10 +127,10 @@ input[type=date]{color-scheme:dark}
 .nosig{position:fixed;left:0;right:0;top:0;z-index:60;padding:calc(env(safe-area-inset-top) + 6px) 14px 8px;background:#3a2a00;border-bottom:2px solid #e8c547;color:#ffe9a8;font:600 15px Barlow,sans-serif;text-align:center}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:linear-gradient(#4a5159,#2a2f35);border:1px solid #6b737c;border-left:5px solid var(--org);color:#fff;font:600 16px Oswald;letter-spacing:1px;text-transform:uppercase;padding:12px 18px;border-radius:4px;max-width:90vw;box-shadow:0 10px 30px #000c}
 .empty{text-align:center;align-items:center;padding:30px 16px}
-.pg.home{height:100vh;height:100dvh;min-height:0;overflow:hidden;gap:10px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
-.pg.home .scene{height:auto;flex:1 1 0;min-height:120px}
+.pg.home{min-height:100vh;min-height:100dvh;gap:10px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+.pg.home .scene{height:auto;flex:1 0 auto;min-height:clamp(230px,34vh,330px)}
 .pg.home h1{font-size:clamp(24px,7vw,32px)}
-.pg.home .perk{font-size:16px}.pg.home .perk i{width:38px;height:38px;background:#ff6a131f;border-color:#ff6a1399}.pg.home .perk em{font-style:normal;color:var(--org)}.pg.home h1 em{font-style:normal;color:var(--org)}.pg.home .sub{color:#dfe3e7;margin:0;font-size:18px}.pg.home .foot{color:#dfe3e7;font-size:16px;text-align:center;margin:0;line-height:1.5}
+.pg.home .perk{font-size:16px}.pg.home .perk i{width:38px;height:38px;background:#ff6a131f;border-color:#ff6a1399}.pg.home .sub{color:#dfe3e7;margin:0;font-size:18px}.pg.home .foot{color:#dfe3e7;font-size:16px;text-align:center;margin:0;line-height:1.5}
 .pg.home .btn{min-height:54px}
 
 </style>
@@ -363,7 +363,7 @@ ${wheel(80)}${wheel(262)}${wheel(318)}
 let CNT=null;
 async function loadCounts(){if(!sb||CNT)return;try{const {data}=await sb.rpc('app_counts');if(data&&data[0]){CNT=data[0];if(S.v==='welcome')draw()}}catch(e){}}
 const SHOW_TOTALS_AT=500;
-const PSP_NOTE='The FMCSA safety report is optional. FMCSA charges $10 if you want to share it.';
+const PSP_NOTE='Optional: add your FMCSA safety report so carriers can see your record. FMCSA charges $10 for it.';
 function countLine(){setTimeout(loadCounts,0);const c=CNT;if(!c)return 'Free for drivers. Always.';
   if(c.drivers>=SHOW_TOTALS_AT)return `Free for drivers. ${c.drivers.toLocaleString()} drivers · ${c.carriers.toLocaleString()} checked carriers`;
   if(c.founding_left>0)return `Free for drivers. <b style="color:var(--org)">★ ${c.founding_left} Founding Driver spot${c.founding_left===1?'':'s'} left</b>`;
@@ -371,12 +371,12 @@ function countLine(){setTimeout(loadCounts,0);const c=CNT;if(!c)return 'Free for
 const FEE_LINE="Free to post jobs. You pay only when a hire works out: $999 per team, $199 per owner-operator co-driver, charged on day 15 if they're still together. Founding Carriers: first team free.";
 const V={
 welcome:()=>`<div class="pg home">${SCENE}
-  <div style="display:flex;flex-direction:column;gap:6px"><h1>Twice the miles. <em>Half the wait.</em></h1>
+  <div style="display:flex;flex-direction:column;gap:6px"><h1>Twice the miles. Half the wait.</h1>
   <p class="sub">Find a co-driver who pulls their weight, matched on what matters in the cab.</p></div>
   <div style="display:grid;gap:10px">
-    <div class="perk"><i>${svg(P.shield,24,'#ff6a13')}</i><span>Carriers <em>checked against FMCSA</em> records</span></div>
-    <div class="perk"><i>${svg(P.check,24,'#ff6a13')}</i><span><em>Block or report</em> anyone, anytime</span></div>
-    <div class="perk"><i>${svg(P.road,24,'#ff6a13')}</i><span><em>14-day Shakedown Run</em> once you're hired</span></div>
+    <div class="perk"><i>${svg(P.shield,24,'#ff6a13')}</i><span>Carriers checked against FMCSA records</span></div>
+    <div class="perk"><i>${svg(P.check,24,'#ff6a13')}</i><span>Block or report anyone, anytime</span></div>
+    <div class="perk"><i>${svg(P.road,24,'#ff6a13')}</i><span>14-day Shakedown Run once you're hired</span></div>
   </div>
   <button class="btn" data-driver>${svg(P.truck,24,'#160800')} I'm a driver</button>
   <button class="btn ghost" data-carrier>${svg(P.jobs,24)} I'm hiring</button>
