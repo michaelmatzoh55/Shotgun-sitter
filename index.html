@@ -691,7 +691,8 @@ const CQT=[
   ['pets','Pets in your truck',['No pets','Pets OK']],
   ['smoke','Smoke / vape in your truck',['Not allowed','Outside only','OK']],
   ['music','Music in the cab',['Loud is fine','Keep it low','Quiet cab']],
-  ['sleep','Your driving shift',['Days','Nights','Either']]
+  ['sleep','Your driving shift',['Days','Nights','Either']],
+  ['gear','Your truck is',['Automatic','Manual (stick)']]
 ];
 const cqFor=oo=>CQ.filter(q=>q[3]!==(oo?'co':'oo'));
 const coDef=o=>{if(!Array.isArray(o.end))o.end=o.haz?[1]:[0];for(const [k,d] of [['rec',0],['team',1],['smoke',0],['music',1],['sleep',2]])if(!has(o[k]))o[k]=d;o.haz=A(o.end).includes(1)?1:0;return o};
@@ -721,7 +722,7 @@ function shakeCard(a){const st=runState(a),day=Math.min(14,sDay(a)),by=a.split_b
   if(st==='passed')return `<div class="card" style="border-left:4px solid var(--ok);gap:6px"><b>Passed the 14-day Shakedown Run</b><span class="mute sm">${oo?'You two stuck together.':'This team stuck together.'} ${feeLine||`The ${fee} placement fee is charged to your card on file.`}</span></div>`;
   return `<div class="card" style="border-left:4px solid var(--org);gap:6px"><b>Shakedown Run · day ${day} of 14</b><span class="mute sm">${a.fee_status==='free'?'<b style="color:var(--ink)">No fee on this one: Founding Carrier deal.</b>':a.rehire?`Re-hire after an earlier split: the ${fee} fee applies after day 14.`:`${fee} fee after day 14, only if ${oo?"you're still running together":"they're still a team"}. If ${oo?'you':'they'} split before then, you pay nothing.`}</span><button class="btn ghost" data-csplit="${a.id}" style="color:var(--bad)">${oo?'Split up':"They didn't start or they quit"}</button></div>`}
 const feeFree=a=>a.fee_status==='free';
-const jobTags=i=>`<div>${i.kind==='oo'?'<span class="tag" style="border-color:var(--org);color:var(--org)">Owner-operator · co-driver seat</span>':''}<span class="tag">${FREIGHT[i.freight]||'Freight'}</span>${i.pay?`<span class="tag g">${i.pt==='pct'?esc(i.pay)+'% of each load':'$'+esc(i.pay)+(i.kind==='oo'?'/mi':'/mi team')}</span>`:''}${i.bonus?`<span class="tag g">$${(+i.bonus).toLocaleString()} sign-on bonus</span>`:''}<span class="tag">Home ${(HM[i.hm]||'').toLowerCase()}</span><span class="tag">${i.kind==='oo'?'Their truck':i.trucks===0?'Truck supplied':i.trucks===1?'Owner-ops only':'Company truck or own'}</span>${jEnd(i).map(x=>`<span class="tag">${ENDQ[x]}</span>`).join('')}${i.rec?'<span class="tag">Clean record, 3 yrs</span>':''}${i.kind!=='oo'&&i.team===0?'<span class="tag">Ready teams only</span>':''}${i.pets?'<span class="tag">Pets OK</span>':'<span class="tag">No pets</span>'}${MINY[i.minYrs]?`<span class="tag">${MINY[i.minYrs]}+ yrs</span>`:''}</div>`;
+const jobTags=i=>`<div>${i.kind==='oo'?'<span class="tag" style="border-color:var(--org);color:var(--org)">Owner-operator · co-driver seat</span>':''}<span class="tag">${FREIGHT[i.freight]||'Freight'}</span>${i.pay?`<span class="tag g">${i.pt==='pct'?esc(i.pay)+'% of each load':'$'+esc(i.pay)+(i.kind==='oo'?'/mi':'/mi team')}</span>`:''}${i.bonus?`<span class="tag g">$${(+i.bonus).toLocaleString()} sign-on bonus</span>`:''}<span class="tag">Home ${(HM[i.hm]||'').toLowerCase()}</span>${i.kind==='oo'&&has(i.gear)?`<span class="tag">${i.gear===1?'Manual (stick)':'Automatic'}</span>`:''}<span class="tag">${i.kind==='oo'?'Their truck':i.trucks===0?'Truck supplied':i.trucks===1?'Owner-ops only':'Company truck or own'}</span>${jEnd(i).map(x=>`<span class="tag">${ENDQ[x]}</span>`).join('')}${i.rec?'<span class="tag">Clean record, 3 yrs</span>':''}${i.kind!=='oo'&&i.team===0?'<span class="tag">Ready teams only</span>':''}${i.pets?'<span class="tag">Pets OK</span>':'<span class="tag">No pets</span>'}${MINY[i.minYrs]?`<span class="tag">${MINY[i.minYrs]}+ yrs</span>`:''}</div>`;
 const route=(a,b)=>`<div class="route">${esc(a)}<span class="ln"></span>${svg(P.truck,22,'#ff6a13')}<span class="ln"></span>${esc(b)}</div>`;
 const coLogo=(n,s=48)=>`<div class="logo2" style="width:${s}px;height:${s}px;font-size:${s*.4}px">${esc(ini(n))}</div>`;
 const NQ=new Set();let nqT=0;
@@ -751,19 +752,20 @@ function jobFit(i){const why=[],me=S.me,end=S.cdl?A(S.cdl.end):[];
     else if(i.smoke===2&&(has(me.cab)?me.cab===0:sm.length&&sm.every(v=>v===0)))why.push([false,'They allow smoke or vape in the truck, and you want none'])
     else if(i.smoke===1)why.push([true,'Smoke / vape outside only']);
     const mu=musicOk(me.music,i.music);if(mu!==null)why.push([mu,mu?'Music in the cab: no problem':(i.music===0?'Likes the radio loud, you want quiet':'Wants a quiet cab, you like it loud')]);
-    const sh=shiftOk(me.sleep,i.sleep);if(sh!==null)why.push([sh,sh?'Driving shifts can work':`You both want ${me.sleep===0?'days':'nights'}`])}
+    const sh=shiftOk(me.sleep,i.sleep);if(sh!==null)why.push([sh,sh?'Driving shifts can work':`You both want ${me.sleep===0?'days':'nights'}`]);
+    if(i.gear===1&&has(me.trans))why.push([me.trans===0,me.trans===0?'Manual truck: you drive stick':"Their truck is a manual (stick), and you said you can't drive one"])}
   return why}
 const partners=()=>{const t=myTeam();return t&&who(tOther(t))?[tOther(t)]:[]};
 const ctabs=()=>{const n=Object.keys(S.chats).filter(id=>{const d=who(id);return d&&!(d.hq&&!S.chats[id].length)}).length;return `<nav class="tabs" aria-label="Carrier">${[['jobs','jobs',S.co.kind==='oo'?'MY SEAT':'JOBS'],['apps','matches','APPLIED'],['teams','star','TEAMS'],['chat','chat','CB CHAT'],['co','truck','MY CO']].filter(x=>!(x[0]==='teams'&&S.co.kind==='oo')).map(([t,ic,l])=>`<button class="tab ${S.ctab===t&&S.v==='capp'?'on':''}" data-ctab="${t}">${svg(P[ic])}${l}${t==='chat'&&n?`<em>${n}</em>`:''}</button>`).join('')}</nav>`};
 const CD={};let CP={},CF='';
-const goPost=()=>{if(S.cver!==1){toast(S.cver==='rev'?"You can post once we finish checking your company.":S.cver==='code'?CODE_MSG:'Verify your company first. Then you can post jobs.');return S.cver==='rev'?draw():go('cverify')}const c=coDef(S.co);CP={oo:c.kind==='oo',pt:'mi',a:'',b:'',pay:'',bonus:'',freight:A(c.freight)[0]||0,hm:c.hm,trucks:c.kind==='oo'?0:c.trucks,pets:c.pets,haz:c.haz,end:A(c.end).slice(),minYrs:c.minYrs,rec:c.rec,team:c.team,smoke:c.smoke,music:c.music,sleep:c.sleep,d:''};go('cpost')};
+const goPost=()=>{if(S.cver!==1){toast(S.cver==='rev'?"You can post once we finish checking your company.":S.cver==='code'?CODE_MSG:'Verify your company first. Then you can post jobs.');return S.cver==='rev'?draw():go('cverify')}const c=coDef(S.co);CP={oo:c.kind==='oo',pt:'mi',a:'',b:'',pay:'',bonus:'',freight:A(c.freight)[0]||0,hm:c.hm,trucks:c.kind==='oo'?0:c.trucks,pets:c.pets,haz:c.haz,end:A(c.end).slice(),minYrs:c.minYrs,rec:c.rec,team:c.team,smoke:c.smoke,music:c.music,sleep:c.sleep,gear:c.gear,d:''};go('cpost')};
 function csErr(){const e={};if((S.co.name||'').trim().length<2)e.name=S.co.kind==='oo'?'Enter your business name':'Enter your company name';if(!(S.co.city||'').trim())e.city=S.co.kind==='oo'?'Enter your home base city':'Enter your home terminal city';return e}
 function cvErr(){const e={},dot=(S.co.dot||'').replace(/\D/g,''),mc=(S.co.mc||'').replace(/\D/g,'');
   if(dot.length<5||dot.length>8)e.dot='5 to 8 digits — it is on your truck doors';
   if(mc&&(mc.length<5||mc.length>8))e.mc='Should be 5 to 8 digits, like MC-123456';
   if(!S.co.auth)e.auth='Check the box to confirm';return e}
 function cpErr(){const e={};if((CP.a||'').trim().length<2)e.a='Where does it pick up?';if((CP.b||'').trim().length<2)e.b='Where does it deliver?';
-  const p=+CP.pay;if(CP.pay){if(CP.oo&&CP.pt==='pct'){if(!(p>=5&&p<=60))e.pay='A share like 25 (percent)'}else if(CP.oo){if(!(p>=0.2&&p<=2))e.pay='Pay per mile, like 0.45'}else if(!(p>=0.4&&p<=3))e.pay='Team pay per mile, like 0.85'}const bn=+CP.bonus;if(CP.bonus&&!(bn>=100&&bn<=50000))e.bonus='A dollar amount, like 2500';return e}
+  const p=+CP.pay;if(CP.pay){if(CP.oo&&CP.pt==='pct'){if(!(p>=5&&p<=60))e.pay='A share like 25 (percent)'}else if(CP.oo){if(!(p>=0.2&&p<=2))e.pay='Pay per mile, like 0.45'}else if(!(p>=0.4&&p<=3))e.pay='Team pay per mile, like 0.85'}const bn=+CP.bonus;if(CP.bonus&&!(bn>=100&&bn<=50000))e.bonus='A dollar amount, like 2500';if(CP.oo&&!has(CP.gear))e.gear='Pick Automatic or Manual (stick)';return e}
 const CODE_MSG='Tap the link we emailed to your company email to finish checking your company.';
 const coBanner=()=>S.cver===1?'':S.cver==='rev'?note("We're checking your company by hand. You can post jobs as soon as it's done."):S.cver==='code'?`<div class="card" style="flex-direction:row;align-items:center;border-left:4px solid var(--org)"><span style="flex:1;font-weight:700">${CODE_MSG}</span><button class="pill on" style="padding:0 14px;flex:none" data-go="cverify">See how</button></div>`:
   `<div class="card" style="flex-direction:row;align-items:center;border-left:4px solid ${S.cRej?'var(--bad)':'var(--org)'}"><span style="flex:1;font-weight:700">${S.cRej?"Your FMCSA check didn't pass. Tap Verify to see why and try again.":(S.co.kind==='oo'?'Verify your business to post your co-driver seat.':'Verify your company to post jobs.')+' We check your USDOT number against FMCSA records.'}</span><button class="pill on" style="padding:0 14px;flex:none" data-go="cverify">Verify</button></div>`;
@@ -831,7 +833,7 @@ cpost:()=>{if(S.cver!==1){S.v='capp';S.ctab='jobs';return V.cjobs()}const e=CP.t
   ${CP.oo?`<div class="fl"><span class="lbl">How you pay your co-driver</span><div class="row"><button class="pill ${CP.pt!=='pct'?'on':''}" data-cppt="mi">Per mile</button><button class="pill ${CP.pt==='pct'?'on':''}" data-cppt="pct">% of each load</button></div></div>`:''}
   <label class="fl"><span class="lbl">${CP.oo&&CP.pt==='pct'?'Co-driver\'s share (% of each load, optional)':CP.oo?'Co-driver pay per mile ($, optional)':'Team pay per mile (both drivers combined, $, optional)'}</span><input data-p="pay" type="number" inputmode="decimal" step="${CP.oo&&CP.pt==='pct'?'1':'0.01'}" value="${esc(CP.pay)}" placeholder="${CP.oo&&CP.pt==='pct'?'25':CP.oo?'0.45':'0.85'}"><div class="err">${e.pay||''}</div></label>
   ${CP.oo?'':`<label class="fl"><span class="lbl">Sign-on bonus per driver ($, optional)</span><input data-p="bonus" type="number" inputmode="numeric" step="100" value="${esc(CP.bonus||'')}" placeholder="2500"><span class="mute sm">You pay this to the driver yourself, the same way you always do. Shotgun Sitter only shows it on your post.</span><div class="err">${e.bonus||''}</div></label>`}
-  ${(coDef(CP),qBlock(CP,'cp',cqFor(CP.oo),['end'],l=>l==='Home time you give'?'Home time':l))}${CP.oo?qSub('Life in your truck')+qBlock(CP,'cp',CQT,[]):''}
+  ${(coDef(CP),qBlock(CP,'cp',cqFor(CP.oo),['end'],l=>l==='Home time you give'?'Home time':l))}${CP.oo?qSub('Life in your truck')+qBlock(CP,'cp',CQT,[])+(e.gear?`<div class="err">${e.gear}</div>`:''):''}
   <label class="fl"><span class="lbl">Anything else (optional)</span><textarea data-p="d" rows="3" maxlength="500" style="font:inherit;padding:12px;border-radius:12px" placeholder="No-touch freight, start date…">${esc(CP.d||'')}</textarea></label>
   <button class="btn" data-postit ${CP.busy?'disabled':''}>${CP.busy?(CP.edit?'Saving…':'Posting…'):CP.edit?'Save changes':CP.oo?'Post my seat':'Post job'}</button></div>`},
 
@@ -1421,7 +1423,7 @@ async function inviteTeam(job,tid){const k=job+':'+tid;if(RT.inv[k])return;
   RT.inv[k]=1;notify('invite',data);toast('Invite sent. The team sees it on their Team jobs board.');draw()}
 const isTeam=(a,b)=>RT.rows.some(r=>(r.a===a&&r.b===b)||(r.a===b&&r.b===a));
 /* ---------- Carriers: company, jobs, applicants ---------- */
-function coAnswers(){const c=coDef(S.co);return {co:{kind:c.kind==='oo'?'oo':'co',freight:A(c.freight),hm:c.hm,trucks:c.trucks,pets:c.pets,haz:c.haz,end:A(c.end),minYrs:c.minYrs,rec:c.rec,team:c.team,smoke:c.smoke,music:c.music,sleep:c.sleep,dot:(c.dot||'').replace(/\D/g,''),mc:(c.mc||'').replace(/\D/g,'')}}}
+function coAnswers(){const c=coDef(S.co);return {co:{kind:c.kind==='oo'?'oo':'co',freight:A(c.freight),hm:c.hm,trucks:c.trucks,pets:c.pets,haz:c.haz,end:A(c.end),minYrs:c.minYrs,rec:c.rec,team:c.team,smoke:c.smoke,music:c.music,sleep:c.sleep,gear:has(c.gear)?c.gear:null,dot:(c.dot||'').replace(/\D/g,''),mc:(c.mc||'').replace(/\D/g,'')}}}
 /* carrier check state from a profile row: 1 checked, 'code' waiting on the emailed code, 'rev' owner review, 0 none */
 function cvSet(p){const st=p.carrier_status,f=p.fmcsa;S.cRej=st==='rejected';
   if(st==='approved'){S.cver=1;S.cCodeTo='';return}
@@ -1502,7 +1504,7 @@ async function postJob(){
   if(S.cver!==1)return goPost();
   CP.tried=1;if(Object.keys(cpErr()).length)return draw();
   const pct=CP.oo&&CP.pt==='pct';const a=clean(CP.a),b=clean(CP.b),pay=CP.pay?(pct?String(Math.round(+CP.pay)):(+CP.pay).toFixed(2)):'',det=String(CP.d||'').replace(/[<>]/g,'').trim().slice(0,500);
-  const info={kind:CP.oo?'oo':'co',pt:pct?'pct':'mi',bonus:!CP.oo&&CP.bonus?String(Math.round(+CP.bonus)):'',a,b,pay,freight:CP.freight,hm:CP.hm,trucks:CP.trucks,pets:CP.pets,end:A(CP.end||[0]),haz:A(CP.end).includes(1)?1:0,minYrs:CP.minYrs,rec:CP.rec||0,...(CP.oo?{smoke:CP.smoke,music:CP.music,sleep:CP.sleep}:{team:has(CP.team)?CP.team:1})};
+  const info={kind:CP.oo?'oo':'co',pt:pct?'pct':'mi',bonus:!CP.oo&&CP.bonus?String(Math.round(+CP.bonus)):'',a,b,pay,freight:CP.freight,hm:CP.hm,trucks:CP.trucks,pets:CP.pets,end:A(CP.end||[0]),haz:A(CP.end).includes(1)?1:0,minYrs:CP.minYrs,rec:CP.rec||0,...(CP.oo?{smoke:CP.smoke,music:CP.music,sleep:CP.sleep,...(has(CP.gear)?{gear:CP.gear}:{})}:{team:has(CP.team)?CP.team:1})};
   CP.busy=1;draw();
   const row={title:CP.oo?`Co-driver for my truck: ${a} to ${b}`:`${a} to ${b}`,lanes:`${a} to ${b}`,equipment:FREIGHT[CP.freight]||'',pay:pay?(pct?`${pay}% of each load`:CP.oo?`$${pay}/mi`:`$${pay}/mi team`):'',home_time:HM[CP.hm]||'',details:det,info};
   if(CP.edit){const id=CP.edit,{data:up,error}=await sb.from('jobs').update(row).eq('id',id).select('id');CP.busy=0;
@@ -1516,7 +1518,7 @@ async function jobActive(id){const j=CJ.find(x=>x.id===id);if(!j)return;
   j.active=!j.active;toast(j.active?'Job reopened':'Job closed. Drivers no longer see it.');draw()}
 function editJob(id){const j=CJ.find(x=>x.id===id);if(!j)return;if(S.cver!==1)return goPost();
   const i=j.info||{},c=coDef(S.co),v=(x,d)=>x==null||x===''?d:x,oo=i.kind?i.kind==='oo':c.kind==='oo';
-  CP={edit:id,oo,pt:i.pt==='pct'?'pct':'mi',a:v(i.a,''),b:v(i.b,''),pay:v(i.pay,''),bonus:v(i.bonus,''),freight:v(i.freight,A(c.freight)[0]||0),hm:v(i.hm,c.hm),trucks:oo?0:v(i.trucks,c.trucks),pets:v(i.pets,c.pets),haz:v(i.haz,c.haz),end:Array.isArray(i.end)?i.end.slice():i.haz?[1]:A(c.end).slice(),minYrs:v(i.minYrs,c.minYrs),rec:v(i.rec,c.rec),team:v(i.team,c.team),smoke:v(i.smoke,c.smoke),music:v(i.music,c.music),sleep:v(i.sleep,c.sleep),d:j.details||''};
+  CP={edit:id,oo,pt:i.pt==='pct'?'pct':'mi',a:v(i.a,''),b:v(i.b,''),pay:v(i.pay,''),bonus:v(i.bonus,''),freight:v(i.freight,A(c.freight)[0]||0),hm:v(i.hm,c.hm),trucks:oo?0:v(i.trucks,c.trucks),pets:v(i.pets,c.pets),haz:v(i.haz,c.haz),end:Array.isArray(i.end)?i.end.slice():i.haz?[1]:A(c.end).slice(),minYrs:v(i.minYrs,c.minYrs),rec:v(i.rec,c.rec),team:v(i.team,c.team),smoke:v(i.smoke,c.smoke),music:v(i.music,c.music),sleep:v(i.sleep,c.sleep),gear:v(i.gear,c.gear),d:j.details||''};
   go('cpost')}
 const HIRE_DEL="This job has a hire on it, so it can't be deleted. Close it instead to hide it from drivers.";
 async function jobDel(id){if(CA.some(a=>a.job_id===id&&a.hired_at))return toast(HIRE_DEL);
