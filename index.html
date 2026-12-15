@@ -367,7 +367,7 @@ ${wheel(80)}${wheel(262)}${wheel(318)}
 
 let CNT=null;
 async function loadCounts(){if(!sb||CNT)return;try{const {data}=await sb.rpc('app_counts');if(data&&data[0]){CNT=data[0];try{const r=await sb.rpc('hire_founding_left');if(r&&typeof r.data==='number')CNT.hire_left=r.data}catch(e){}if(S.v==='welcome'||S.v==='auth')draw()}}catch(e){}}
-function hireLine(){const n=CNT&&CNT.hire_left;if(n===0)return '';return `<b style="color:var(--org)">★ First 10 companies get their first hire free${typeof n==='number'?` · ${n} spot${n===1?'':'s'} left`:''}</b>`}
+function hireLine(){const n=CNT&&CNT.hire_left;if(n===0)return '';return `<b style="color:var(--org)">★ First 10 companies get their first hire free${typeof n==='number'?`<br>${n} spot${n===1?'':'s'} left`:''}</b>`}
 const SHOW_TOTALS_AT=500;
 const PSP_NOTE='Optional: add your FMCSA safety report so carriers can see your record. FMCSA charges $10 for it.';
 function countLine(){setTimeout(loadCounts,0);const c=CNT;if(!c)return 'Free for drivers. Always.';
@@ -386,7 +386,7 @@ welcome:()=>`<div class="pg home">${SCENE}
   </div>
   <button class="btn" data-driver>${svg(P.truck,24,'#160800')} I'm a driver</button>
   <button class="btn ghost" data-carrier>${svg(P.jobs,24)} I'm hiring</button>
-  ${ME&&S.role!=='carrier'||!hireLine()?'':`<p class="foot" style="margin-top:-2px">${hireLine()}</p>`}
+  ${ME&&S.role!=='carrier'||!hireLine()?'':`<p class="foot" style="margin-top:-2px;font-size:15px">${hireLine()}</p>`}
   ${ME?'':'<div style="display:flex;gap:10px"><button class="btn ghost" style="flex:1" data-signup>Sign up free</button><button class="btn ghost" style="flex:1" data-login>Log in</button></div>'}
   <p class="foot">${ME?`Logged in as a ${S.role==='carrier'?'carrier':'driver'}${MYEMAIL?' ('+esc(MYEMAIL)+')':''} · <a href="#" data-logout style="color:var(--org);display:inline-block;padding:12px 4px">Log out</a>`:countLine()+'<br>'+PSP_NOTE}</p></div>`,
 
