@@ -362,6 +362,7 @@ ${wheel(80)}${wheel(262)}${wheel(318)}
 let CNT=null;
 async function loadCounts(){if(!sb||CNT)return;try{const {data}=await sb.rpc('app_counts');if(data&&data[0]){CNT=data[0];if(S.v==='welcome')draw()}}catch(e){}}
 const SHOW_TOTALS_AT=500;
+const PSP_NOTE='The FMCSA safety report is optional. FMCSA charges $10 if you want to share it.';
 function countLine(){setTimeout(loadCounts,0);const c=CNT;if(!c)return 'Free for drivers. Always.';
   if(c.drivers>=SHOW_TOTALS_AT)return `Free for drivers. ${c.drivers.toLocaleString()} drivers · ${c.carriers.toLocaleString()} checked carriers`;
   if(c.founding_left>0)return `Free for drivers. <b style="color:var(--org)">★ ${c.founding_left} Founding Driver spot${c.founding_left===1?'':'s'} left</b>`;
@@ -379,7 +380,7 @@ welcome:()=>`<div class="pg home">${SCENE}
   <button class="btn" data-driver>${svg(P.truck,24,'#160800')} I'm a driver</button>
   <button class="btn ghost" data-carrier>${svg(P.jobs,24)} I'm hiring: carrier or owner-op</button>
   ${ME?'':'<div style="display:flex;gap:10px"><button class="btn ghost" style="flex:1" data-signup>Sign up free</button><button class="btn ghost" style="flex:1" data-login>Log in</button></div>'}
-  <p class="mute sm" style="text-align:center;margin:0">${ME?`Logged in as a ${S.role==='carrier'?'carrier':'driver'}${MYEMAIL?' ('+esc(MYEMAIL)+')':''} · <a href="#" data-logout style="color:var(--org);display:inline-block;padding:12px 4px">Log out</a>`:countLine()}</p></div>`,
+  <p class="mute sm" style="text-align:center;margin:0">${ME?`Logged in as a ${S.role==='carrier'?'carrier':'driver'}${MYEMAIL?' ('+esc(MYEMAIL)+')':''} · <a href="#" data-logout style="color:var(--org);display:inline-block;padding:12px 4px">Log out</a>`:countLine()+'<br>'+PSP_NOTE}</p></div>`,
 
 setup:()=>`<div class="pg">
   ${backBtn('data-go="welcome"','Back')}
@@ -419,7 +420,7 @@ vpsp:()=>`<div class="pg">
   <div class="card" style="gap:12px">
    <div class="lbl">1 · Get your report</div>
    <div class="mute">Order it on the official FMCSA site. It costs $10, paid to FMCSA, and you download it right away as a PDF.</div>
-   <a class="btn" href="https://www.psp.fmcsa.dot.gov/psp/Driver" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Get my PSP report</a></div>
+   <a class="btn" href="https://www.psp.fmcsa.dot.gov/driver/1" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Get my PSP report</a></div>
   <div class="card" style="gap:12px">
    <div class="lbl">2 · Upload it here</div>
    <div class="mute">PDF or a photo of it. Only carriers you apply to can open it. Other drivers only see the badge.</div>
@@ -599,7 +600,7 @@ auth:()=>`<div class="pg">
   <button class="btn" data-auth ${AU.busy?'disabled':''}>${AU.busy?'One sec…':AU.mode==='in'?'Log in':'Create account'}</button>
   ${AU.mode==='in'?'<button class="alink" data-forgot>Forgot password?</button>':''}
   <button class="alink" data-authmode>${AU.mode==='in'?'New here? <b>Make an account</b>':'Already have an account? <b>Log in</b>'}</button>
-  ${AU.role==='carrier'?`<p class="mute sm" style="text-align:center;margin:0">${FEE_LINE}</p>`:'<p class="mute sm" style="text-align:center;margin:0">Free for drivers. Always.</p>'}</div>`,
+  ${AU.role==='carrier'?`<p class="mute sm" style="text-align:center;margin:0">${FEE_LINE}</p>`:'<p class="mute sm" style="text-align:center;margin:0">Free for drivers. Always.<br>'+PSP_NOTE+'</p>'}</div>`,
 newpw:()=>`<div class="pg">
   ${plate('New password','SHOTGUN SITTER')}
   <label class="fl"><span class="lbl">New password</span><input type="password" data-a="pw" value="${esc(AU.pw||'')}" autocomplete="new-password" placeholder="At least 8 characters"></label>
