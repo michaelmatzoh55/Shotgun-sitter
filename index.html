@@ -377,7 +377,7 @@ welcome:()=>`<div class="pg home">${SCENE}
     <div class="perk"><i>${svg(P.road,24,'#ff6a13')}</i>14-day Shakedown Run once you're hired</div>
   </div>
   <button class="btn" data-driver>${svg(P.truck,24,'#160800')} I'm a driver</button>
-  <button class="btn ghost" data-carrier>${svg(P.jobs,24)} I'm a carrier hiring teams</button>
+  <button class="btn ghost" data-carrier>${svg(P.jobs,24)} I'm hiring: carrier or owner-op</button>
   ${ME?'':'<div style="display:flex;gap:10px"><button class="btn ghost" style="flex:1" data-signup>Sign up free</button><button class="btn ghost" style="flex:1" data-login>Log in</button></div>'}
   <p class="mute sm" style="text-align:center;margin:0">${ME?`Logged in as a ${S.role==='carrier'?'carrier':'driver'}${MYEMAIL?' ('+esc(MYEMAIL)+')':''} · <a href="#" data-logout style="color:var(--org);display:inline-block;padding:12px 4px">Log out</a>`:countLine()}</p></div>`,
 
@@ -565,7 +565,7 @@ jobs:()=>{
    <div class="why">${why.map(([g,t])=>`<div style="--c:${g?'#4ade80':'#f05252'}"><span class="${g?'':'bad'}">${t}</span></div>`).join('')}</div>
    ${ap?`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${statTag(ap.status)}${ap.driver_b?`<span class="mute sm">Team application${ap.driver_a===ME?'':' — your co-driver added you'}</span>`:''}</div>
      <div class="row"><button class="btn ghost" data-msg="${j.carrier_id}">Message carrier</button>${ap.status==='hired'?'':`<button class="btn ghost" data-withdraw="${ap.id}" data-job="${j.id}">Withdraw</button>`}</div>`:
-    JA.job===j.id?`<div class="fl"><span class="lbl">Apply with</span><div class="row" style="flex-wrap:wrap"><button class="pill ${!JA.with?'on':''}" data-jwith="">Just me</button>${pts.map(id=>`<button class="pill ${JA.with===id?'on':''}" data-jwith="${id}">Me + ${esc(first(who(id)))}</button>`).join('')}</div>${pts.length?'':'<span class="mute sm">Lock in as a ready team to apply together.</span>'}</div>
+    JA.job===j.id?`${i.kind==='oo'?'<span class="mute sm">You apply on your own. You would ride in their truck as their co-driver.</span>':`<div class="fl"><span class="lbl">Apply with</span><div class="row" style="flex-wrap:wrap"><button class="pill ${!JA.with?'on':''}" data-jwith="">Just me</button>${pts.map(id=>`<button class="pill ${JA.with===id?'on':''}" data-jwith="${id}">Me + ${esc(first(who(id)))}</button>`).join('')}</div>${pts.length?'':'<span class="mute sm">Lock in as a ready team to apply together.</span>'}</div>`}
      <div class="row"><button class="btn ghost" data-japply="">Cancel</button><button class="btn" data-jsend="${j.id}" ${JA.busy?'disabled':''}>${JA.busy?'Sending…':'Send application'}</button></div>`:
     `<div class="row"><button class="btn ghost" data-msg="${j.carrier_id}">Message</button><button class="btn" data-japply="${j.id}">Apply</button></div>`}</div>`}).join('')}
   <button class="btn ghost" data-jreload>Refresh</button></div>`},
@@ -708,9 +708,9 @@ function shakeCard(a){const st=runState(a),day=Math.min(14,sDay(a)),by=a.split_b
   const oo=S.co.kind==='oo',mine=a.split_by===ME;
   if(a.shake==='split'&&a.split_state==='pending')return `<div class="card" style="border-left:4px solid #e8c547;gap:6px"><b>Split reported</b><span class="mute sm">${mine&&!oo?"You reported that this team didn't start or quit. We're checking with both drivers.":`${esc(by)} reported a split. We're checking with the other side.`} If they agree (or don't answer in 7 days), no fee is due.</span>${!mine?`<div class="row"><button class="btn ghost" data-sans="0" data-id="${a.id}">${oo?"No, we're still running":"No, they're still driving for us"}</button><button class="btn" data-sans="1" data-id="${a.id}">${oo?'Yes, we split':'Yes, they split'}</button></div>`:''}</div>`;
   if(a.shake==='split'&&a.split_state==='disputed')return `<div class="card" style="border-left:4px solid var(--bad);gap:6px"><b>Split disputed</b><span class="mute sm">${mine&&!oo?"The drivers say they're still driving for you":"The other side says they're still driving together"}, so the ${fee} placement fee stands after day 14.</span></div>`;
-  if(st==='split')return `<div class="card" style="border-left:4px solid var(--bad);gap:6px"><b>Split up during the Shakedown Run</b><span class="mute sm">${a.rehire?`This was a re-hire after an earlier split, so the ${fee} fee still applies.`:feeLine||'<b style="color:var(--ink)">No placement fee.</b>'} Both drivers are still yours, so you can re-pair them or run them solo.</span></div>`;
-  if(st==='passed')return `<div class="card" style="border-left:4px solid var(--ok);gap:6px"><b>Passed the 14-day Shakedown Run</b><span class="mute sm">This team stuck together. ${feeLine||`The ${fee} placement fee is charged to your card on file.`}</span></div>`;
-  return `<div class="card" style="border-left:4px solid var(--org);gap:6px"><b>Shakedown Run · day ${day} of 14</b><span class="mute sm">${a.fee_status==='free'?'<b style="color:var(--ink)">No fee on this one: Founding Carrier deal.</b>':a.rehire?`Re-hire after an earlier split: the ${fee} fee applies after day 14.`:`${fee} fee after day 14, only if they're still a team. If they split before then, you pay nothing.`}</span><button class="btn ghost" data-csplit="${a.id}" style="color:var(--bad)">${oo?'Split up':"They didn't start or they quit"}</button></div>`}
+  if(st==='split')return `<div class="card" style="border-left:4px solid var(--bad);gap:6px"><b>Split up during the Shakedown Run</b><span class="mute sm">${a.rehire?`This was a re-hire after an earlier split, so the ${fee} fee still applies.`:feeLine||'<b style="color:var(--ink)">No placement fee.</b>'}${oo?'':' Both drivers are still yours, so you can re-pair them or run them solo.'}</span></div>`;
+  if(st==='passed')return `<div class="card" style="border-left:4px solid var(--ok);gap:6px"><b>Passed the 14-day Shakedown Run</b><span class="mute sm">${oo?'You two stuck together.':'This team stuck together.'} ${feeLine||`The ${fee} placement fee is charged to your card on file.`}</span></div>`;
+  return `<div class="card" style="border-left:4px solid var(--org);gap:6px"><b>Shakedown Run · day ${day} of 14</b><span class="mute sm">${a.fee_status==='free'?'<b style="color:var(--ink)">No fee on this one: Founding Carrier deal.</b>':a.rehire?`Re-hire after an earlier split: the ${fee} fee applies after day 14.`:`${fee} fee after day 14, only if ${oo?"you're still running together":"they're still a team"}. If ${oo?'you':'they'} split before then, you pay nothing.`}</span><button class="btn ghost" data-csplit="${a.id}" style="color:var(--bad)">${oo?'Split up':"They didn't start or they quit"}</button></div>`}
 const feeFree=a=>a.fee_status==='free';
 const jobTags=i=>`<div>${i.kind==='oo'?'<span class="tag" style="border-color:var(--org);color:var(--org)">Owner-operator · co-driver seat</span>':''}<span class="tag">${FREIGHT[i.freight]||'Freight'}</span>${i.pay?`<span class="tag g">${i.pt==='pct'?esc(i.pay)+'% of each load':'$'+esc(i.pay)+(i.kind==='oo'?'/mi':'/mi team')}</span>`:''}${i.bonus?`<span class="tag g">$${(+i.bonus).toLocaleString()} sign-on bonus</span>`:''}<span class="tag">Home ${(HM[i.hm]||'').toLowerCase()}</span><span class="tag">${i.kind==='oo'?'Their truck':i.trucks===0?'Truck supplied':i.trucks===1?'Owner-ops only':'Company truck or own'}</span>${jEnd(i).map(x=>`<span class="tag">${ENDQ[x]}</span>`).join('')}${i.rec?'<span class="tag">Clean record, 3 yrs</span>':''}${i.kind!=='oo'&&i.team===0?'<span class="tag">Ready teams only</span>':''}${i.pets?'<span class="tag">Pets OK</span>':'<span class="tag">No pets</span>'}${MINY[i.minYrs]?`<span class="tag">${MINY[i.minYrs]}+ yrs</span>`:''}</div>`;
 const route=(a,b)=>`<div class="route">${esc(a)}<span class="ln"></span>${svg(P.truck,22,'#ff6a13')}<span class="ln"></span>${esc(b)}</div>`;
@@ -745,10 +745,10 @@ function jobFit(i){const why=[],me=S.me,end=S.cdl?A(S.cdl.end):[];
     const sh=shiftOk(me.sleep,i.sleep);if(sh!==null)why.push([sh,sh?'Driving shifts can work':`You both want ${me.sleep===0?'days':'nights'}`])}
   return why}
 const partners=()=>{const t=myTeam();return t&&who(tOther(t))?[tOther(t)]:[]};
-const ctabs=()=>{const n=Object.keys(S.chats).filter(id=>{const d=who(id);return d&&!(d.hq&&!S.chats[id].length)}).length;return `<nav class="tabs" aria-label="Carrier">${[['jobs','jobs','JOBS'],['apps','matches','APPLIED'],['teams','star','TEAMS'],['chat','chat','CB CHAT'],['co','truck','MY CO']].map(([t,ic,l])=>`<button class="tab ${S.ctab===t&&S.v==='capp'?'on':''}" data-ctab="${t}">${svg(P[ic])}${l}${t==='chat'&&n?`<em>${n}</em>`:''}</button>`).join('')}</nav>`};
-const CD={};let CP={};
+const ctabs=()=>{const n=Object.keys(S.chats).filter(id=>{const d=who(id);return d&&!(d.hq&&!S.chats[id].length)}).length;return `<nav class="tabs" aria-label="Carrier">${[['jobs','jobs',S.co.kind==='oo'?'MY SEAT':'JOBS'],['apps','matches','APPLIED'],['teams','star','TEAMS'],['chat','chat','CB CHAT'],['co','truck','MY CO']].filter(x=>!(x[0]==='teams'&&S.co.kind==='oo')).map(([t,ic,l])=>`<button class="tab ${S.ctab===t&&S.v==='capp'?'on':''}" data-ctab="${t}">${svg(P[ic])}${l}${t==='chat'&&n?`<em>${n}</em>`:''}</button>`).join('')}</nav>`};
+const CD={};let CP={},CF='';
 const goPost=()=>{if(S.cver!==1){toast(S.cver==='rev'?"You can post once we finish checking your company.":S.cver==='code'?CODE_MSG:'Verify your company first. Then you can post jobs.');return S.cver==='rev'?draw():go('cverify')}const c=coDef(S.co);CP={oo:c.kind==='oo',pt:'mi',a:'',b:'',pay:'',bonus:'',freight:A(c.freight)[0]||0,hm:c.hm,trucks:c.kind==='oo'?0:c.trucks,pets:c.pets,haz:c.haz,end:A(c.end).slice(),minYrs:c.minYrs,rec:c.rec,team:c.team,smoke:c.smoke,music:c.music,sleep:c.sleep,d:''};go('cpost')};
-function csErr(){const e={};if((S.co.name||'').trim().length<2)e.name=S.co.kind==='oo'?'Enter your business name':'Enter your company name';if(!(S.co.city||'').trim())e.city='Enter your home terminal city';return e}
+function csErr(){const e={};if((S.co.name||'').trim().length<2)e.name=S.co.kind==='oo'?'Enter your business name':'Enter your company name';if(!(S.co.city||'').trim())e.city=S.co.kind==='oo'?'Enter your home base city':'Enter your home terminal city';return e}
 function cvErr(){const e={},dot=(S.co.dot||'').replace(/\D/g,''),mc=(S.co.mc||'').replace(/\D/g,'');
   if(dot.length<5||dot.length>8)e.dot='5 to 8 digits — it is on your truck doors';
   if(mc&&(mc.length<5||mc.length>8))e.mc='Should be 5 to 8 digits, like MC-123456';
@@ -757,12 +757,12 @@ function cpErr(){const e={};if((CP.a||'').trim().length<2)e.a='Where does it pic
   const p=+CP.pay;if(CP.pay){if(CP.oo&&CP.pt==='pct'){if(!(p>=5&&p<=60))e.pay='A share like 25 (percent)'}else if(CP.oo){if(!(p>=0.2&&p<=2))e.pay='Pay per mile, like 0.45'}else if(!(p>=0.4&&p<=3))e.pay='Team pay per mile, like 0.85'}const bn=+CP.bonus;if(CP.bonus&&!(bn>=100&&bn<=50000))e.bonus='A dollar amount, like 2500';return e}
 const CODE_MSG='Tap the link we emailed to your company email to finish checking your company.';
 const coBanner=()=>S.cver===1?'':S.cver==='rev'?note("We're checking your company by hand. You can post jobs as soon as it's done."):S.cver==='code'?`<div class="card" style="flex-direction:row;align-items:center;border-left:4px solid var(--org)"><span style="flex:1;font-weight:700">${CODE_MSG}</span><button class="pill on" style="padding:0 14px;flex:none" data-go="cverify">See how</button></div>`:
-  `<div class="card" style="flex-direction:row;align-items:center;border-left:4px solid ${S.cRej?'var(--bad)':'var(--org)'}"><span style="flex:1;font-weight:700">${S.cRej?"Your FMCSA check didn't pass. Tap Verify to see why and try again.":'Verify your company to post jobs. We check your USDOT number against FMCSA records.'}</span><button class="pill on" style="padding:0 14px;flex:none" data-go="cverify">Verify</button></div>`;
+  `<div class="card" style="flex-direction:row;align-items:center;border-left:4px solid ${S.cRej?'var(--bad)':'var(--org)'}"><span style="flex:1;font-weight:700">${S.cRej?"Your FMCSA check didn't pass. Tap Verify to see why and try again.":(S.co.kind==='oo'?'Verify your business to post your co-driver seat.':'Verify your company to post jobs.')+' We check your USDOT number against FMCSA records.'}</span><button class="pill on" style="padding:0 14px;flex:none" data-go="cverify">Verify</button></div>`;
 
 Object.assign(V,{
 csetup:()=>{const c=S.co,e=CD.stried?csErr():{};return `<div class="pg">
   ${backBtn(S.co.saved?'data-ctab="co"':'data-go="welcome"','Back')}
-  <div class="steps"><i class="on">01 COMPANY</i><b></b><i>02 VERIFY</i><b></b><i>03 HIRE</i></div>
+  <div class="steps"><i class="on">${c.kind==='oo'?'01 BUSINESS':'01 COMPANY'}</i><b></b><i>02 VERIFY</i><b></b><i>03 HIRE</i></div>
   ${plate(c.kind==='oo'?'Your business':'Your company','CARRIER · STEP 1')}
   <div class="fl"><span class="lbl">What are you?</span><div class="row"><button class="pill ${c.kind!=='oo'?'on':''}" data-cokind="co">Company hiring teams</button><button class="pill ${c.kind==='oo'?'on':''}" data-cokind="oo">Owner-operator · my own truck</button></div></div>
   ${c.kind==='oo'?'<p class="mute sm" style="margin:0">For owner-operators with your own USDOT number and authority who want a co-driver to run your truck as a team. If you\'re leased onto a bigger carrier, they hire your co-driver, so check with them first.</p>':''}
@@ -771,37 +771,37 @@ csetup:()=>{const c=S.co,e=CD.stried?csErr():{};return `<div class="pg">
   ${(coDef(c),qSub('What you need from a driver'))}${qBlock(c,'cq',cqFor(c.kind==='oo'),CMULTI)}
   ${c.kind==='oo'?qSub('Life in your truck')+'<p class="mute sm" style="margin:0">You ride along, so drivers see how these fit them.</p>'+qBlock(c,'cq',CQT,[]):''}
   <p class="mute sm" style="margin:0">These fill in your job posts. You can change them on each post.</p>
-  <button class="btn" data-cnext ${CD.busy?'disabled':''}>${CD.busy?'Saving…':S.cver===1||S.cver==='rev'?'Save':'Next: Verify company'}</button></div>`},
+  <button class="btn" data-cnext ${CD.busy?'disabled':''}>${CD.busy?'Saving…':S.cver===1||S.cver==='rev'?'Save':S.co.kind==='oo'?'Next: Verify business':'Next: Verify company'}</button></div>`},
 
-cverify:()=>{const c=S.co,e=CD.vtried?cvErr():{};
-  const head=`<div class="steps"><i class="on">01 COMPANY</i><b class="on"></b><i class="on">02 VERIFY</i><b></b><i>03 HIRE</i></div>${plate('Verify company','CARRIER · STEP 2')}`;
-  if(S.cver==='rev'&&!CD.reform)return `<div class="pg">${backBtn('data-ctab="jobs"','Back')}${head}<div class="card" style="flex-direction:row;align-items:center;border-left:4px solid #e8c547"><span class="spin" aria-label="In review"></span><div><div class="lbl">In review</div><div class="mute sm">We're checking your company by hand and will let you know. Your jobs show to drivers once it's done.</div></div></div><div class="spacer"></div><button class="btn" data-ctab="jobs">Go to my jobs</button><button class="btn ghost" data-cagain ${CD.busy?'disabled':''}>${CD.busy?'Checking FMCSA…':'Check again'}</button></div>`;
-  if(S.cver==='code'&&!CD.reform)return `<div class="pg">${backBtn('data-ctab="jobs"','Back')}${head}<div class="card" style="gap:10px;border-left:4px solid var(--org)"><div class="lbl">Check your company email</div><span>We sent a link to <b>${esc(S.cCodeTo||'the email FMCSA has on file')}</b>, the email FMCSA has on file for your USDOT number. Tap the link in that email. That proves you run this company.</span>
+cverify:()=>{const c=S.co,e=CD.vtried?cvErr():{},oo=c.kind==='oo',biz=oo?'business':'company';
+  const head=`<div class="steps"><i class="on">${oo?'01 BUSINESS':'01 COMPANY'}</i><b class="on"></b><i class="on">02 VERIFY</i><b></b><i>03 HIRE</i></div>${plate('Verify '+biz,'CARRIER · STEP 2')}`;
+  if(S.cver==='rev'&&!CD.reform)return `<div class="pg">${backBtn('data-ctab="jobs"','Back')}${head}<div class="card" style="flex-direction:row;align-items:center;border-left:4px solid #e8c547"><span class="spin" aria-label="In review"></span><div><div class="lbl">In review</div><div class="mute sm">We're checking your ${biz} by hand and will let you know. Your ${oo?'seat shows':'jobs show'} to drivers once it's done.</div></div></div><div class="spacer"></div><button class="btn" data-ctab="jobs">${oo?'Go to my seat':'Go to my jobs'}</button><button class="btn ghost" data-cagain ${CD.busy?'disabled':''}>${CD.busy?'Checking FMCSA…':'Check again'}</button></div>`;
+  if(S.cver==='code'&&!CD.reform)return `<div class="pg">${backBtn('data-ctab="jobs"','Back')}${head}<div class="card" style="gap:10px;border-left:4px solid var(--org)"><div class="lbl">Check your company email</div><span>We sent a link to <b>${esc(S.cCodeTo||'the email FMCSA has on file')}</b>, the email FMCSA has on file for your USDOT number. Tap the link in that email. That proves you run this ${biz}.</span>
   <span class="mute sm">That email becomes your sign-in email for Shotgun Sitter. If you also get a link at your current sign-in email, tap that one too.</span>
   <div class="err">${esc(CD.cerr||'')}</div>
   <button class="btn" data-ccode ${CD.busy?'disabled':''}>${CD.busy?'Checking…':'I tapped the link'}</button>
   <button class="pill" style="align-self:flex-start;padding:0 16px;min-height:44px" data-cresend ${CD.busy?'disabled':''}>Send the link again</button>
   <span class="mute sm">Can't get that email? Email <a href="mailto:shotgunsitterapp@gmail.com" style="color:inherit">shotgunsitterapp@gmail.com</a> and we'll check by hand.</span></div>
   <div class="spacer"></div><button class="btn ghost" data-cfix>Fix my USDOT number</button></div>`;
-  if(S.cver===1)return `<div class="pg">${backBtn('data-ctab="co"','Back')}${head}<div class="card" style="align-items:center;text-align:center;gap:14px"><div class="locked">CHECKED</div><div style="font:700 22px Oswald;text-transform:uppercase">${esc(c.name)}</div><div class="mute">USDOT ${esc(c.dot)}${c.mc?' · MC '+esc(c.mc):''}</div><span class="tag g">${svg(P.check,14,'#4ade80',3)}Checked carrier</span></div><div class="spacer"></div><button class="btn" data-ctab="jobs">Go to my jobs</button></div>`;
+  if(S.cver===1)return `<div class="pg">${backBtn('data-ctab="co"','Back')}${head}<div class="card" style="align-items:center;text-align:center;gap:14px"><div class="locked">CHECKED</div><div style="font:700 22px Oswald;text-transform:uppercase">${esc(c.name)}</div><div class="mute">USDOT ${esc(c.dot)}${c.mc?' · MC '+esc(c.mc):''}</div><span class="tag g">${svg(P.check,14,'#4ade80',3)}Checked carrier</span></div><div class="spacer"></div><button class="btn" data-ctab="jobs">${oo?'Go to my seat':'Go to my jobs'}</button></div>`;
   return `<div class="pg">${backBtn('data-ctab="jobs"','Back')}${head}
-  <p class="mute" style="margin:0">We check your USDOT number against FMCSA records right away: allowed to operate, liability insurance on file, and the company name matches. Drivers only see jobs from checked carriers.</p>
+  <p class="mute" style="margin:0">We check your USDOT number against FMCSA records right away: allowed to operate, liability insurance on file, and the ${biz} name matches. Drivers only see ${oo?'seats':'jobs'} from checked carriers.</p>
   ${S.cRej?note(esc(S.cRejMsg||"Your last check didn't pass. Make sure the USDOT number and company name match FMCSA."),'var(--bad)'):''}
-  <label class="fl"><span class="lbl">Company name (as FMCSA has it)</span><input data-c="name" value="${esc(c.name)}" placeholder="Legal company name"></label>
+  <label class="fl"><span class="lbl">${oo?'Business':'Company'} name (as FMCSA has it)</span><input data-c="name" value="${esc(c.name)}" placeholder="Legal ${biz} name"></label>
   <div class="row"><label class="fl"><span class="lbl">USDOT #</span><input data-c="dot" inputmode="numeric" value="${esc(c.dot)}" placeholder="1234567"><div class="err">${e.dot||''}</div></label>
   <label class="fl"><span class="lbl">MC # (if you have one)</span><input data-c="mc" value="${esc(c.mc)}" placeholder="MC-123456"><div class="err">${e.mc||''}</div></label></div>
-  <label class="toggle ${c.auth?'on':''}" style="text-transform:none;letter-spacing:0;font:700 16px Barlow"><span>I'm allowed to hire drivers for this company.</span><input type="checkbox" data-c="auth" ${c.auth?'checked':''} style="width:26px;min-height:26px;accent-color:#ff6a13"></label><div class="err">${e.auth||''}</div>
+  <label class="toggle ${c.auth?'on':''}" style="text-transform:none;letter-spacing:0;font:700 16px Barlow"><span>${oo?"I own this business, or I'm allowed to hire for it.":"I'm allowed to hire drivers for this company."}</span><input type="checkbox" data-c="auth" ${c.auth?'checked':''} style="width:26px;min-height:26px;accent-color:#ff6a13"></label><div class="err">${e.auth||''}</div>
   <div class="spacer"></div>
-  <button class="btn" data-csubver ${CD.busy?'disabled':''}>${CD.busy?'Checking FMCSA…':'Check my company'}</button>
+  <button class="btn" data-csubver ${CD.busy?'disabled':''}>${CD.busy?'Checking FMCSA…':'Check my '+biz}</button>
   <button class="btn ghost" data-ctab="jobs">Later — look around first</button></div>`},
 
 cjobs:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);
-  const cnt=id=>CA.filter(a=>a.job_id===id&&PEOPLE[a.driver_a]).length;
+  const cnt=id=>CA.filter(a=>a.job_id===id&&PEOPLE[a.driver_a]).length,oo=S.co.kind==='oo';
   return `<div class="pg">
-  ${plate('My jobs',`${CJ.length} POSTED`)}
+  ${plate(oo?'My co-driver seats':'My jobs',`${CJ.length} POSTED`)}
   ${coBanner()}
   ${CL.err?`<div class="err">${esc(CL.err)}</div>`:''}
-  ${S.cver===1?`<button class="btn" data-cpost>${svg(P.jobs,24,'#160800')} ${S.co.kind==='oo'?'Post a co-driver seat':'Post a team job'}</button>`:''}
+  ${S.cver===1?(oo&&CJ.some(j=>j.active)?'<button class="btn ghost" data-cpost>Post another seat</button>':`<button class="btn" data-cpost>${svg(P.jobs,24,'#160800')} ${oo?'Post a co-driver seat':'Post a team job'}</button>`):''}
   ${CL.busy&&!CL.loaded?spinCard('Loading…'):''}
   ${CJ.length?CJ.map(j=>{const i=j.info||{},n=cnt(j.id),live=j.active&&S.cver===1;
    return `<div class="card">
@@ -809,13 +809,13 @@ cjobs:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);
    ${jobTags(i)}
    ${j.details?`<div class="mute sm">${esc(j.details)}</div>`:''}
    <div style="font-weight:700">${live?'<span class="ok">Live — drivers can see it</span>':!j.active?'Closed — hidden from drivers':'Waiting on your company check'} · ${n} applicant${n===1?'':'s'}</div>
-   <button class="btn" data-ctab="apps">Applicants (${n})</button>
+   <button class="btn" data-capps="${j.id}">${n?`See ${n} applicant${n===1?'':'s'}`:'No applicants yet'}</button>
    <div class="row"><button class="btn ghost" data-jedit="${j.id}">Edit</button><button class="btn ghost" data-jactive="${j.id}">${j.active?'Close':'Reopen'}</button><button class="btn ghost" style="flex:0 0 62px" data-jdel="${j.id}" aria-label="Delete job">${svg(P.x,24,'#f05252',3)}</button></div></div>`}).join(''):
-  (CL.loaded?`<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">No jobs posted.</div><p class="mute">${S.cver===1?'Post one. Drivers see it on their Team jobs board right away.':'Once your company is checked, post one. Drivers see it on their Team jobs board.'}</p></div>`:'')}</div>`},
+  (CL.loaded?`<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">${oo?'No seat posted.':'No jobs posted.'}</div><p class="mute">${S.cver===1?(oo?'Post your co-driver seat. Drivers see it on their Team jobs board right away.':'Post one. Drivers see it on their Team jobs board right away.'):(oo?'Once your business is checked, post your co-driver seat.':'Once your company is checked, post one.')+' Drivers see it on their Team jobs board.'}</p></div>`:'')}</div>`},
 
 cpost:()=>{if(S.cver!==1){S.v='capp';S.ctab='jobs';return V.cjobs()}const e=CP.tried?cpErr():{};return `<div class="pg">
-  ${backBtn('data-ctab="jobs"','My jobs')}
-  ${plate(CP.edit?'Edit job':CP.oo?'Co-driver wanted':'Post a team job',CP.edit?'APPLICANTS ARE KEPT':S.cver===1?'DRIVERS SEE IT RIGHT AWAY':'SHOWS ONCE YOUR COMPANY IS CHECKED')}
+  ${backBtn('data-ctab="jobs"',CP.oo?'My seats':'My jobs')}
+  ${plate(CP.edit?(CP.oo?'Edit seat':'Edit job'):CP.oo?'Co-driver wanted':'Post a team job',CP.edit?'APPLICANTS ARE KEPT':S.cver===1?'DRIVERS SEE IT RIGHT AWAY':'SHOWS ONCE YOUR COMPANY IS CHECKED')}
   ${CP.oo?'<p class="mute sm" style="margin:0">Looking for someone to team-drive your truck. Put the lanes you usually run.</p>':''}
   <div class="row"><label class="fl"><span class="lbl">From</span><input data-p="a" value="${esc(CP.a)}" placeholder="Dallas, TX" maxlength="40"><div class="err">${e.a||''}</div></label>
   <label class="fl"><span class="lbl">To</span><input data-p="b" value="${esc(CP.b)}" placeholder="Atlanta, GA" maxlength="40"><div class="err">${e.b||''}</div></label></div>
@@ -824,23 +824,24 @@ cpost:()=>{if(S.cver!==1){S.v='capp';S.ctab='jobs';return V.cjobs()}const e=CP.t
   ${CP.oo?'':`<label class="fl"><span class="lbl">Sign-on bonus per driver ($, optional)</span><input data-p="bonus" type="number" inputmode="numeric" step="100" value="${esc(CP.bonus||'')}" placeholder="2500"><span class="mute sm">You pay this to the driver yourself, the same way you always do. Shotgun Sitter only shows it on your post.</span><div class="err">${e.bonus||''}</div></label>`}
   ${(coDef(CP),qBlock(CP,'cp',cqFor(CP.oo),['end'],l=>l==='Home time you give'?'Home time':l))}${CP.oo?qSub('Life in your truck')+qBlock(CP,'cp',CQT,[]):''}
   <label class="fl"><span class="lbl">Anything else (optional)</span><textarea data-p="d" rows="3" maxlength="500" style="font:inherit;padding:12px;border-radius:12px" placeholder="No-touch freight, start date…">${esc(CP.d||'')}</textarea></label>
-  <button class="btn" data-postit ${CP.busy?'disabled':''}>${CP.busy?(CP.edit?'Saving…':'Posting…'):CP.edit?'Save changes':'Post job'}</button></div>`},
+  <button class="btn" data-postit ${CP.busy?'disabled':''}>${CP.busy?(CP.edit?'Saving…':'Posting…'):CP.edit?'Save changes':CP.oo?'Post my seat':'Post job'}</button></div>`},
 
 capps:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);else if(CL.loaded)setTimeout(markViewed,0);
-  const jobOf=id=>CJ.find(j=>j.id===id),list=CA.filter(a=>PEOPLE[a.driver_a]&&jobOf(a.job_id));
+  const jobOf=id=>CJ.find(j=>j.id===id);if(CF&&!jobOf(CF))CF='';const list=CA.filter(a=>PEOPLE[a.driver_a]&&jobOf(a.job_id)&&(!CF||a.job_id===CF)),fj=CF&&jobOf(CF),fi=fj&&fj.info||{};
   if(ME&&S.cver===1&&!RT.loaded&&!RT.busy)setTimeout(loadTeams,0);
   return `<div class="pg">
   ${plate('Applicants',`${list.length} APPLIED`)}
+  ${fj&&CJ.length>1?`<div class="card" style="flex-direction:row;align-items:center"><span style="flex:1" class="mute">Only ${esc(fi.a||fj.title)}${fi.b?' → '+esc(fi.b):''}</span><button class="pill" style="padding:0 14px;flex:none" data-capps="">Show all</button></div>`:''}
   ${CL.err?`<div class="err">${esc(CL.err)}</div>`:''}
   ${CL.busy&&!CL.loaded?spinCard('Loading…'):''}
   ${list.length?list.map(a=>{const j=jobOf(a.job_id),i=j.info||{},fin=a.status==='hired'||a.status==='declined';
    return `<div class="card">
    <div class="mute sm">For ${esc(i.a||j.title)}${i.b?' → '+esc(i.b):''}</div>
    ${dcard(a.driver_a)}${a.driver_b?dcard(a.driver_b):''}
-   <div>${a.driver_b?(isTeam(a.driver_a,a.driver_b)?`<span class="tag g">${svg(P.check,14,'#4ade80',3)}Ready team</span>`:'<span class="tag y">Applied as a team</span>'):i.kind==='oo'?'<span class="tag" style="border-color:var(--org);color:var(--org)">Co-driver for your truck</span>':'<span class="tag">Solo — needs a co-driver</span>'}${statTag(a.status)}</div>
+   <div>${a.driver_b&&i.kind==='oo'?'<span class="tag y">Two drivers applied together, but your seat is for one</span>':a.driver_b?(isTeam(a.driver_a,a.driver_b)?`<span class="tag g">${svg(P.check,14,'#4ade80',3)}Ready team</span>`:'<span class="tag y">Applied as a team</span>'):i.kind==='oo'?'<span class="tag" style="border-color:var(--org);color:var(--org)">Co-driver for your truck</span>':'<span class="tag">Solo — needs a co-driver</span>'}${statTag(a.status)}</div>
    ${a.hired_at&&(a.driver_b||i.kind==='oo')?shakeCard(a):''}
    <div class="row"><button class="btn ghost" data-msg="${a.driver_a}">Message${a.driver_b?' '+esc(first(PEOPLE[a.driver_a])):''}</button>${a.driver_b&&PEOPLE[a.driver_b]?`<button class="btn ghost" data-msg="${a.driver_b}">Message ${esc(first(PEOPLE[a.driver_b]))}</button>`:''}</div>
-   ${fin?(a.status==='hired'&&a.hired_at&&Date.now()-new Date(a.hired_at)>864e5?'':`<button class="btn ghost" data-astat="viewed" data-id="${a.id}">Undo${a.status==='hired'&&a.hired_at?' (first 24 hours only)':''}</button>`):`<div class="row"><button class="btn ghost" data-astat="declined" data-id="${a.id}" style="color:var(--bad)">Decline</button><button class="btn ghost" data-astat="interview" data-id="${a.id}" ${a.status==='interview'?'disabled':''}>Interview</button><button class="btn" data-astat="hired" data-id="${a.id}">${a.driver_b?'Hire both':'Hire'}</button></div>`}</div>`}).join(''):
+   ${fin?(a.status==='hired'&&a.hired_at&&Date.now()-new Date(a.hired_at)>864e5?'':`<button class="btn ghost" data-astat="viewed" data-id="${a.id}">Undo${a.status==='hired'&&a.hired_at?' (first 24 hours only)':''}</button>`):`<div class="row"><button class="btn ghost" data-astat="declined" data-id="${a.id}" style="color:var(--bad)">Decline</button><button class="btn ghost" data-astat="interview" data-id="${a.id}" ${a.status==='interview'?'disabled':''}>Interview</button>${a.driver_b&&i.kind==='oo'?'':`<button class="btn" data-astat="hired" data-id="${a.id}">${a.driver_b?'Hire both':'Hire'}</button>`}</div>`}</div>`}).join(''):
   (CL.loaded?'<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">No applicants yet.</div><p class="mute">Drivers apply from their Team jobs board. They show up here.</p></div>':'')}
   <button class="btn ghost" data-creload>Refresh</button></div>`},
 
@@ -865,11 +866,11 @@ cchat:()=>V.chat(),
 
 cco:()=>{const c=S.co;return `<div class="pg">
   <div class="card" style="align-items:center;text-align:center">${coLogo(c.name||'Co',84)}<div style="font:700 28px Oswald;text-transform:uppercase">${esc(c.name||'My company')}</div><span class="mute" style="display:flex;gap:4px;align-items:center">${svg(P.pin,16)}${esc(c.city||'Terminal not set')}</span>
-  ${S.cfounding?'<span class="tag" style="border-color:var(--org);color:var(--org)">★ Founding Carrier · first team free</span>':''}${S.cver===1?`<span class="tag g">${svg(P.check,14,'#4ade80',3)}Checked carrier${c.dot?' · USDOT '+esc(c.dot):''}</span>`:S.cver==='rev'?'<span class="tag y">Company in review</span>':S.cver==='code'?'<span class="tag y">Check your company email</span>':'<span class="tag y">Not checked yet</span>'}</div>
+  ${S.cfounding?'<span class="tag" style="border-color:var(--org);color:var(--org)">★ Founding Carrier · '+(c.kind==='oo'?'first co-driver free':'first team free')+'</span>':''}${S.cver===1?`<span class="tag g">${svg(P.check,14,'#4ade80',3)}Checked carrier${c.dot?' · USDOT '+esc(c.dot):''}</span>`:S.cver==='rev'?'<span class="tag y">Company in review</span>':S.cver==='code'?'<span class="tag y">Check your company email</span>':'<span class="tag y">Not checked yet</span>'}</div>
   ${c.kind==='oo'?'<div class="card" style="border-left:4px solid var(--org)"><b>Owner-operator</b><span class="mute sm">You post co-driver seats for your own truck. When you hire, your co-driver needs the same paperwork as any carrier\'s driver: MVR, drug test, Clearinghouse query and a qualification file.</span></div>':''}
   <div class="card">${(coDef(c),[...cqFor(c.kind==='oo'),...(c.kind==='oo'?CQT.slice(1):[])]).map(([k,l,o])=>`<div style="display:flex;justify-content:space-between;gap:8px"><span class="mute">${l}</span><b>${A(c[k]).map(i=>o[i]).join(' / ')}</b></div>`).join('')}${c.kind==='oo'?`<div style="display:flex;justify-content:space-between;gap:8px"><span class="mute">Pets in your truck</span><b>${CQT[0][2][c.pets]||''}</b></div>`:''}</div>
-  <div class="row"><button class="btn ghost" data-go="csetup">Edit</button><button class="btn ghost" data-go="cverify">Verify</button></div>
-  <div class="card" style="border-left:4px solid ${S.card?'var(--ok)':'var(--org)'}"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-weight:700">Payment card</div><span class="mute sm">${S.card?`Card ending ${esc(S.card)} on file.`:(c.kind==='oo'?'Needed to hire a co-driver.':'Needed to hire a team.')} ${c.kind==='oo'?'$199 per co-driver':'$999 per team'} you hire, charged on day 15 only if they're still together.${S.cfounding?' Your first team is free.':''}${c.kind==='oo'?'':' No fee on a solo hire.'} ${FEE_RULE}</span></div><button class="pill ${S.card?'':'on'}" style="padding:0 14px;flex:none" data-card>${BL.busy?'Opening…':S.card?'Change':'Add card'}</button></div></div>
+  <div class="row"><button class="btn ghost" data-go="csetup">Edit</button>${S.cver===1?'':'<button class="btn ghost" data-go="cverify">Verify</button>'}</div>
+  <div class="card" style="border-left:4px solid ${S.card?'var(--ok)':'var(--org)'}"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-weight:700">Payment card</div><span class="mute sm">${S.card?`Card ending ${esc(S.card)} on file.`:(c.kind==='oo'?'Needed to hire a co-driver.':'Needed to hire a team.')} ${c.kind==='oo'?'$199 per co-driver':'$999 per team'} you hire, charged on day 15 only if ${c.kind==='oo'?"you're still running together":"they're still together"}.${S.cfounding?(c.kind==='oo'?' Your first co-driver is free.':' Your first team is free.'):''}${c.kind==='oo'?'':' No fee on a solo hire.'} ${FEE_RULE}</span></div><button class="pill ${S.card?'':'on'}" style="padding:0 14px;flex:none" data-card>${BL.busy?'Opening…':S.card?'Change':'Add card'}</button></div></div>
   ${S.admin?`<button class="btn" data-go="admin">Owner: reports &amp; messages</button>`:''}
   ${alertRow()}
   <button class="btn ghost" data-go="contact">Contact us</button>
@@ -881,6 +882,7 @@ cco:()=>{const c=S.co;return `<div class="pg">
 const fkey=el=>{if(!el||!el.matches||!el.matches('input,textarea,select'))return null;if(el.id)return '#'+el.id;for(const k of ['a','rp','ct','c','p','f','rw','cc']){if(k in el.dataset)return `[data-${k}="${el.dataset[k]}"]`}return null};
 function draw(){
   const ae=document.activeElement,ak=$('app').contains(ae)?fkey(ae):null,av=ak&&ae.type!=='checkbox'&&ae.type!=='file'?ae.value:null;let s0=null,s1=null;try{s0=ae.selectionStart;s1=ae.selectionEnd}catch(_){}
+  if(S.v==='capp'&&S.ctab==='teams'&&S.co.kind==='oo')S.ctab='jobs';
   let f=S.v==='app'?V[S.tab]:S.v==='capp'?V['c'+S.ctab]:V[S.v];if(!f){S.v='welcome';f=V.welcome}
   $('app').innerHTML=f()+((S.v==='app'||S.v==='profile')?tabs():S.v==='capp'?ctabs():'');
   const ms=$('msgs');if(ms)ms.scrollTop=ms.scrollHeight;
@@ -947,13 +949,14 @@ $('app').addEventListener('click',e=>{
   if('ccode' in ds)return sendCode();
   if('cresend' in ds)return resendCode();
   if(ds.jedit)return editJob(ds.jedit);
-  if(ds.ctab){CD.reform=0;S.ctab=ds.ctab;if(ds.ctab==='chat')S.with=null;S.v='capp';save();draw();return window.scrollTo(0,0)}
+  if(ds.ctab){CD.reform=0;if(ds.ctab==='apps')CF='';S.ctab=ds.ctab;if(ds.ctab==='chat')S.with=null;S.v='capp';save();draw();return window.scrollTo(0,0)}
   if('cpost' in ds)return goPost();
   if('postit' in ds)return postJob();
   if(ds.jactive)return jobActive(ds.jactive);
   if(ds.jdel)return jobDel(ds.jdel);
   if(ds.astat)return setAppStatus(ds.id,ds.astat);
   if('creload' in ds){CL.loaded=0;return draw()}
+  if('capps' in ds){CF=ds.capps;S.ctab='apps';S.v='capp';save();draw();return window.scrollTo(0,0)}
   if('jreload' in ds){JL.loaded=0;return draw()}
   if('japply' in ds){const t=myTeam();JA=ds.japply?{job:ds.japply,with:t?tOther(t):null}:{};return draw()}
   if('jwith' in ds){JA.with=partners().includes(ds.jwith)?ds.jwith:null;return draw()}
@@ -1212,7 +1215,7 @@ async function cardStart(){if(BL.busy)return;BL.busy=1;S.cardPending=Date.now();
 /* Stripe sends the iPhone app's user back to Safari, not the app, so check again when the app is opened */
 const cardWait=()=>!!S.cardPending&&Date.now()-S.cardPending<2*3600e3;let CCAT=0;
 async function cardCheck(){if(!ME||!sb||Date.now()-CCAT<8000)return false;CCAT=Date.now();
-  try{const {data}=await sb.functions.invoke('billing',{body:{action:'cardcheck'}});if(data&&data.ok){S.card=data.last4||'card';S.cardPending=0;save();toast('Card saved. Nothing is charged until a team passes day 14.');draw();return true}}catch(e){}return false}
+  try{const {data}=await sb.functions.invoke('billing',{body:{action:'cardcheck'}});if(data&&data.ok){S.card=data.last4||'card';S.cardPending=0;save();toast('Card saved. Nothing is charged until a hire passes the 14-day Shakedown Run.');draw();return true}}catch(e){}return false}
 async function pspUpload(f){
   if(!ME||!f)return;if(f.size>10*1048576)return toast('That file is too big. Max 10 MB.');
   PU.busy=1;draw();
@@ -1469,7 +1472,7 @@ async function loadCarrier(){
   try{
     let {data:pr,error:pe}=await sb.from('profiles').select('carrier_status,founding,fmcsa').eq('id',ME).maybeSingle();
     if(pe)({data:pr}=await sb.from('profiles').select('carrier_status,founding').eq('id',ME).maybeSingle());if(pr){try{const {data:pv}=await sb.rpc('me_private');if(pv){pr.card_ok=pv.card_ok;pr.card_last4=pv.card_last4}}catch(e){}}
-    if(pr){S.cfounding=!!pr.founding;S.card=pr.card_ok?(pr.card_last4||'card'):'';if(S.card&&cardWait()){S.cardPending=0;toast('Card saved. Nothing is charged until a team passes day 14.')}else if(!S.card&&cardWait())setTimeout(cardCheck,0);cvSet(pr);save()}
+    if(pr){S.cfounding=!!pr.founding;S.card=pr.card_ok?(pr.card_last4||'card'):'';if(S.card&&cardWait()){S.cardPending=0;toast('Card saved. Nothing is charged until a hire passes the 14-day Shakedown Run.')}else if(!S.card&&cardWait())setTimeout(cardCheck,0);cvSet(pr);save()}
     const {data:js,error}=await sb.from('jobs').select('id,title,pay,home_time,details,info,active,created_at').eq('carrier_id',ME).order('created_at',{ascending:false});if(error)throw error;
     CJ=js||[];CA=[];
     if(CJ.length){const {data:ap,error:e2}=await sb.from('applications').select('id,job_id,driver_a,driver_b,status,created_at,hired_at,shake,split_by,split_state,fee_status,fee_cents,rehire').in('job_id',CJ.map(j=>j.id)).order('created_at',{ascending:false});if(e2)throw e2;CA=ap||[]}
@@ -1492,7 +1495,7 @@ async function postJob(){
     const j=CJ.find(x=>x.id===id);if(j)Object.assign(j,row);CP={};toast('Job updated. Applicants are kept.');S.ctab='jobs';return go('capp')}
   const {error}=await sb.from('jobs').insert(Object.assign({carrier_id:ME},row,{active:true}));
   CP.busy=0;if(error){draw();return toast(/row-level|policy/i.test(error.message||'')?'Your company needs to be checked before you can post jobs.':"Job didn't post. Check your signal and try again.")}
-  CP={};askPush();toast('Job posted. Drivers can see it now.');S.ctab='jobs';CL.loaded=0;go('capp')}
+  const wasOO=CP.oo;CP={};askPush();toast(wasOO?'Seat posted. Drivers can see it now.':'Job posted. Drivers can see it now.');S.ctab='jobs';CL.loaded=0;go('capp')}
 async function jobActive(id){const j=CJ.find(x=>x.id===id);if(!j)return;
   const {error}=await sb.from('jobs').update({active:!j.active}).eq('id',id);if(error)return toast("Didn't save. Check your signal.");
   j.active=!j.active;toast(j.active?'Job reopened':'Job closed. Drivers no longer see it.');draw()}
@@ -1512,7 +1515,7 @@ const feeOf=a=>{const j=CJ.find(x=>x.id===a.job_id),k=((j&&j.info)||{}).kind;ret
 async function setAppStatus(id,st){const a=CA.find(x=>x.id===id);if(!a)return;
   if(st==='declined'&&!confirm(a.driver_b?'Decline this application? Both drivers will be told.':'Decline this application? The driver will be told.'))return;
   if(st==='hired'){const fee=feeOf(a),free=fee&&feeFirstFree(),oo=S.co.kind==='oo',two=!!a.driver_b;
-    const feeTxt=!fee?'No placement fee on a solo hire.':free?'No fee on this one: Founding Carrier, first team free.':`Placement fee: $${fee}. Nothing is charged today. It's charged on day 15, only if ${two?"they're":'you two are'} still a team.\n\n${FEE_RULE}`;
+    const feeTxt=!fee?'No placement fee on a solo hire.':free?`No fee on this one: Founding Carrier, first ${oo?'co-driver':'team'} free.`:`Placement fee: $${fee}. Nothing is charged today. It's charged on day 15, only if ${two?"they're":'you two are'} still a team.\n\n${FEE_RULE}`;
     if(fee&&!free&&!S.card){if(confirm(`Add a payment card first.\n\n${feeTxt}`))cardStart();return}
     const head=oo&&!two?'Hire this co-driver?':two?'Mark both drivers as hired?\n\nThis starts their 14-day Shakedown Run.':'Mark this driver as hired? They will see "Hired" on this job.';
     const ooTxt=oo?'\n\nUnder your own authority, you are their motor carrier: before they drive, you need their driving record (MVR), a pre-employment drug test, a Clearinghouse query and a driver qualification file.':'';
@@ -1532,7 +1535,7 @@ async function loadJobs(){
   }catch(e){JL.err="Couldn't load jobs. Check your signal and tap Refresh."}
   JL.busy=0;JL.loaded=1;if(S.v==='app'&&S.tab==='jobs')draw()}
 async function applyJob(jid){
-  const pb=JA.with&&partners().includes(JA.with)?JA.with:null,jj=JB.find(x=>x.id===jid),ji=(jj&&jj.info)||{};
+  const jj=JB.find(x=>x.id===jid),ji=(jj&&jj.info)||{},pb=ji.kind!=='oo'&&JA.with&&partners().includes(JA.with)?JA.with:null;
   if(ji.kind!=='oo'&&ji.team===0&&!pb)return toast('This carrier hires ready teams only. Team up with a driver first, then apply together.');
   JA.busy=1;draw();
   const {data,error}=await sb.from('applications').insert({job_id:jid,driver_a:ME,driver_b:pb}).select('id,job_id,driver_a,driver_b,status').single();
