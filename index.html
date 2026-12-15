@@ -229,7 +229,7 @@ const toast=t=>{const el=$('toast');el.textContent=t;el.hidden=false;clearTimeou
 let BACKV='welcome';const go=v=>{if(v==='auth'&&S.v!=='auth'&&S.v!=='reset')BACKV=S.v||'welcome';S.v=v;save();$('toast').hidden=true;draw();window.scrollTo(0,0)};
 const first=d=>d.hd?d.name:d.name.split(' ')[0];
 const plate=(t,sub)=>`<div class="plate">${sub?`<small>${sub}</small>`:''}<h1>${t}</h1></div>`;
-const badges=(d,sh)=>`${d.idv?`<span class="tag g">${svg(P.check,14,'#4ade80',3)}ID verified</span>`:''}${d.founding?'<span class="tag" style="border-color:var(--org);color:var(--org)">★ Founding Driver</span>':''}${d.psp?`<span class="tag g">${svg(P.shield,14,'#4ade80',2.6)}${sh?'PSP shared':'Safety history shared'}</span>`:''}${d.real&&d.hasCdl&&!sh?'<span class="tag">CDL info: driver-stated</span>':''}`;
+const badges=(d,sh)=>`${d.idv?`<span class="tag g">${svg(P.check,14,'#4ade80',3)}ID verified</span>`:''}${d.founding?'<span class="tag" style="border-color:var(--org);color:var(--org)">★ Founding Driver</span>':''}${d.psp?`<span class="tag g">${svg(P.shield,14,'#4ade80',2.6)}Safety history shared</span>`:''}${d.real&&d.hasCdl&&!sh?'<span class="tag">CDL info: driver-stated</span>':''}`;
 const BDG={},TB=[[365,'1 year strong'],[182,'6 months together'],[90,'90 days together'],[15,'Proven team']],TOPN=5;
 const teamBadge=id=>{const t=(BDG[id]||{}).t||0;return t>=15?TB.find(([n])=>t>=n)[1]:''};
 const nextBadge=t=>{const nx=[...TB].reverse().find(([n])=>t<n);return nx?{n:nx[0],l:nx[1],left:nx[0]-t}:null};
