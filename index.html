@@ -177,7 +177,7 @@ const DRIVERS=[
   {id:'carl',name:'Carl B.',age:47,sex:1,home:'Waco, TX',mi:95,cdl:'CDL-A · 15 yrs',truck:1,hm:2,run:0,smoke:1,pets:0,stars:0,past:0,verified:0,clean:0,review:''},
   {id:'mo',name:'Mo A.',age:33,sex:1,home:'Oklahoma City, OK',mi:200,cdl:'CDL-A · 5 yrs · Doubles',truck:0,hm:0,run:0,smoke:2,pets:0,stars:4.7,past:2,verified:1,clean:1,review:'On time every shift.'}
 ];
-const fresh=()=>({v:'welcome',me:{name:'',city:'',home:0,run:0,smoke:0,pets:0,sleep:2,music:1,gender:0},ver:{cdl:0,selfie:0,record:0},passed:[],with:null,chats:{},driving:false,trial:null,tab:'matches',role:null,co:{name:'',city:'',freight:[0],hm:0,trucks:2,pets:0,haz:0,minYrs:0,dot:'',mc:'',auth:false},cver:0,cRej:false,ctab:'jobs',real:[]});
+const fresh=()=>({v:'welcome',me:{name:'',city:''},ver:{cdl:0,selfie:0,record:0},passed:[],with:null,chats:{},driving:false,trial:null,tab:'matches',role:null,co:{name:'',city:'',freight:[0],hm:0,trucks:2,pets:0,haz:0,minYrs:0,dot:'',mc:'',auth:false},cver:0,cRej:false,ctab:'jobs',real:[]});
 let S;
 try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem('ss-app3'))||{})}catch(e){S=fresh()}
 const save=()=>{try{localStorage.setItem('ss-app3',JSON.stringify(S))}catch(e){}};
@@ -1484,7 +1484,7 @@ function editJob(id){const j=CJ.find(x=>x.id===id);if(!j)return;if(S.cver!==1)re
 const HIRE_DEL="This job has a hire on it, so it can't be deleted. Close it instead to hide it from drivers.";
 async function jobDel(id){if(CA.some(a=>a.job_id===id&&a.hired_at))return toast(HIRE_DEL);
   if(!confirm('Delete this job? Its applicants are removed too. To keep them, use Close or Edit instead.'))return;
-  const {error}=await sb.from('jobs').delete().eq('id',id);if(error)return toast(/fetch|network|timeout/i.test(error.message||'')?"Couldn't delete. Check your signal.":HIRE_DEL);
+  const {data:gone,error}=await sb.from('jobs').delete().eq('id',id).select('id');if(!error&&!(gone&&gone.length))return toast(HIRE_DEL);if(error)return toast(/fetch|network|timeout/i.test(error.message||'')?"Couldn't delete. Check your signal.":HIRE_DEL);
   CJ=CJ.filter(x=>x.id!==id);CA=CA.filter(x=>x.job_id!==id);toast('Job deleted');draw()}
 const FEE_RULE='Hiring them outside the app within 12 months still owes the fee.';
 const feeFirstFree=()=>S.cfounding&&!CA.some(x=>['free','pending','charged'].includes(x.fee_status));
