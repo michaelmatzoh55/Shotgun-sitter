@@ -186,6 +186,8 @@ try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem('ss-app3'))||{})}cat
 const save=()=>{try{localStorage.setItem('ss-app3',JSON.stringify(S))}catch(e){}};
 const SB_URL='https://rsffywvecqheojszwems.supabase.co',SB_KEY='sb_publishable_8dUU8IdObxV4So6T5sd-lA_ISkLdHCF';
 let RECOVER=/type=recovery/.test(location.hash);
+/* the email link adds #access_token...&type=signup (or an error) to the address */
+let LINKIN=/access_token=/.test(location.hash)&&!RECOVER,LINKERR=/error_description=/.test(location.hash)?decodeURIComponent((location.hash.match(/error_description=([^&]*)/)||[])[1]||'').replace(/\+/g,' '):'';
 let sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}
 /* inside the iPhone app (Capacitor): email links and Terms/Privacy go to the website */
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),SITE='https://shotgun-sitter.vercel.app';
@@ -1063,6 +1065,7 @@ async function doAuth(){
 }
 let MYEMAIL='';
 async function afterLogin(uid,nav){
+  const linked=LINKIN;if(LINKIN){LINKIN=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
   try{const {data:us}=await sb.auth.getUser();MYEMAIL=(us&&us.user&&us.user.email)||''}catch(e){}
   if(ME&&ME!==uid){S=fresh();save()}
   ME=uid;
@@ -1074,7 +1077,8 @@ async function afterLogin(uid,nav){
   if(p&&p.role==='carrier'){const a=p.answers||{};
     S.co=Object.assign({},S.co,a.co||{},{name:p.company||p.name||'',city:p.city||''});S.co.saved=!!(p.company||p.name);coSnap();
     cvSet(p);save();
-    if(nav){S.ctab='jobs';go(S.co.saved?'capp':'csetup')}else{if(!CVIEWS.includes(S.v)&&!['contact','admin','report','welcome'].includes(S.v)){S.v='capp'}draw()}
+    if(linked)toast("Email confirmed. You're logged in.");
+    if(nav||['auth','welcome','reset'].includes(S.v)){S.ctab='jobs';go(S.co.saved?'capp':'csetup')}else{if(!CVIEWS.includes(S.v)&&!['contact','admin','report','welcome'].includes(S.v)){S.v='capp'}draw()}
     CL.loaded=0;RT.loaded=0;loadCarrier();loadChats();listen();pushInit();
     if(/card=(done|cancel)/.test(location.search)){const ok=/card=done/.test(location.search);try{history.replaceState(null,'',location.pathname)}catch(e){}S.ctab='co';go('capp');if(ok)cardCheck();else{S.cardPending=0;save();toast('No card saved.')}}
     return}
@@ -1084,7 +1088,9 @@ async function afterLogin(uid,nav){
     migMe();save();
     /* new drivers confirm their email and log in later, so their answers were never saved: save them now */
     if(!(a.me&&Object.keys(a.me).length)&&S.answered&&S.me.handle&&S.me.name){const er=await pushProfile();if(!er&&!p.name)p.name=S.me.name}}
-  if(nav){S.tab='matches';go(p&&p.name&&(p.handle||S.me.handle)?'app':'setup')}else{if(CVIEWS.includes(S.v))S.v='app';draw()}
+  const setupDone=!!(p&&p.name&&(p.handle||S.me.handle)&&((p.answers&&p.answers.me&&Object.keys(p.answers.me).length)||S.answered));
+  if(nav||['auth','welcome','reset'].includes(S.v)){S.tab='matches';go(setupDone?'app':'setup')}else{if(CVIEWS.includes(S.v))S.v='app';draw()}
+  if(linked&&!setupDone)toast("Email confirmed. You're logged in. Finish About you to see your matches.");else if(linked)toast("Email confirmed. You're logged in.");
   JL.loaded=0;loadDrivers();loadPasses();loadChats();C19.loaded=0;loadC19();listen();loadTrial();pushInit();
   if(/idcheck=done/.test(location.search)){try{history.replaceState(null,'',location.pathname)}catch(e){}go('verify');idStatus()}
 }
@@ -1535,7 +1541,8 @@ async function withdrawApp(id,jid){if(!confirm('Withdraw this application?'))ret
   const {error}=await sb.from('applications').delete().eq('id',id);if(error)return toast("Couldn't withdraw. Check your signal.");
   delete MYAPPS[jid];toast('Application withdrawn');draw()}
 if(sb){
-  sb.auth.getSession().then(({data})=>{const s=data&&data.session;if(s&&RECOVER){AU={mode:'in'};S.v='newpw';return draw()}if(S.v==='newpw'){S.v='welcome';save();draw()}if(s)afterLogin(s.user.id,false);else if(CVIEWS.includes(S.v)||S.role==='carrier'){S.v='welcome';save();draw()}}).catch(()=>{});
+  if(LINKERR){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+  sb.auth.getSession().then(({data})=>{const s=data&&data.session;if(LINKERR&&!s){AU={mode:'in',resend:1,why:/expired|invalid/i.test(LINKERR)?'That email link expired or was already used. If you already confirmed, just log in. If not, type your email and tap Send the confirm email again.':LINKERR};S.v='auth';save();draw();LINKERR=''}if(s&&RECOVER){AU={mode:'in'};S.v='newpw';return draw()}if(S.v==='newpw'){S.v='welcome';save();draw()}if(s)afterLogin(s.user.id,false);else if(CVIEWS.includes(S.v)||S.role==='carrier'){S.v='welcome';save();draw()}}).catch(()=>{});
   sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')ME=null;if(ev==='PASSWORD_RECOVERY'&&S.v!=='newpw'){RECOVER=true;AU={mode:'in'};S.v='newpw';draw()}if(ev==='USER_UPDATED'&&S.cver==='code'&&!CD.busy)setTimeout(sendCode,300)});
 }
 /* open on the home screen: every fresh launch, and after 30+ minutes in the background.
