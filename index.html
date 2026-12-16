@@ -24,6 +24,8 @@ document.documentElement.classList.add('wait');
    The home-screen icon also measures the screen short by the status bar, which left an empty strip at the bottom */
 if(window.Capacitor||navigator.standalone)document.documentElement.classList.add('full');
 if(navigator.standalone&&!window.Capacitor)document.documentElement.classList.add('pwa');
+/* home-screen icon: the first page now fills the whole screen, so it has nothing to scroll; stop the finger from dragging it up and down */
+document.addEventListener('touchmove',e=>{const d=document.documentElement;if(d.classList.contains('pwa')&&document.querySelector('.pg.home')&&d.scrollHeight<=screen.height+2)e.preventDefault()},{passive:false});
 window.SSREADY=Promise.race([Promise.all(['700 20px Oswald','600 17px Barlow','700 17px Barlow','500 15px Barlow'].map(f=>document.fonts.load(f))).catch(()=>{}),new Promise(r=>setTimeout(r,900))]);</script>
 <style>
 /* VOICE: blunt, working-man, CB-radio short
