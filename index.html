@@ -848,11 +848,11 @@ cverify:()=>{const c=S.co,e=CD.vtried?cvErr():{},oo=c.kind==='oo',biz=oo?'busine
 cjobs:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);
   const cnt=id=>CA.filter(a=>a.job_id===id&&PEOPLE[a.driver_a]).length,oo=S.co.kind==='oo';
   return `<div class="pg">
-  ${plate(oo?'My co-driver seats':'My jobs',`${CJ.length} POSTED`)}
+  ${plate(oo?'My co-driver seats':'My jobs',CL.loaded?`${CJ.length} POSTED`:'')}
   ${coBanner()}
   ${CL.err?`<div class="err">${esc(CL.err)}</div>`:''}
   ${S.cver===1?(oo&&CJ.some(j=>j.active)?'<button class="btn ghost" data-cpost>Post another seat</button>':`<button class="btn" data-cpost>${svg(P.jobs,24,'#160800')} ${oo?'Post a co-driver seat':'Post a team job'}</button>`):''}
-  ${CL.busy&&!CL.loaded?spinCard('Loading…'):''}
+  ${!CL.loaded&&!CL.err?spinCard('Loading…'):''}
   ${CJ.length?CJ.map(j=>{const i=j.info||{},n=cnt(j.id),live=j.active&&S.cver===1;
    return `<div class="card">
    ${route(i.a||j.title,i.b||'')}
@@ -880,10 +880,10 @@ capps:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);else if(CL.load
   const jobOf=id=>CJ.find(j=>j.id===id);if(CF&&!jobOf(CF))CF='';const list=CA.filter(a=>PEOPLE[a.driver_a]&&jobOf(a.job_id)&&(!CF||a.job_id===CF)),fj=CF&&jobOf(CF),fi=fj&&fj.info||{};
   if(ME&&S.cver===1&&!RT.loaded&&!RT.busy)setTimeout(loadTeams,0);
   return `<div class="pg">
-  ${plate('Applicants',`${list.length} APPLIED`)}
+  ${plate('Applicants',CL.loaded?`${list.length} APPLIED`:'')}
   ${fj&&CJ.length>1?`<div class="card" style="flex-direction:row;align-items:center"><span style="flex:1" class="mute">Only ${esc(fi.a||fj.title)}${fi.b?' → '+esc(fi.b):''}</span><button class="pill" style="padding:0 14px;flex:none" data-capps="">Show all</button></div>`:''}
   ${CL.err?`<div class="err">${esc(CL.err)}</div>`:''}
-  ${CL.busy&&!CL.loaded?spinCard('Loading…'):''}
+  ${!CL.loaded&&!CL.err?spinCard('Loading…'):''}
   ${list.length?list.map(a=>{const j=jobOf(a.job_id),i=j.info||{},fin=a.status==='hired'||a.status==='declined';
    return `<div class="card">
    <div class="mute sm">For ${esc(i.a||j.title)}${i.b?' → '+esc(i.b):''}</div>
@@ -900,10 +900,10 @@ cteams:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);
   if(ME&&!RT.loaded&&!RT.busy)setTimeout(loadTeams,0);
   const jobs=CJ.filter(j=>j.active);
   return `<div class="pg">
-  ${plate('Ready teams',`${RT.rows.length} AVAILABLE`)}
+  ${plate('Ready teams',RT.loaded?`${RT.rows.length} AVAILABLE`:'')}
   <p class="mute sm" style="margin:0">Two drivers who met up and both locked in as a team. Invite them to a job, and they can apply as a team in one tap.</p>
   ${RT.err?`<div class="err">${esc(RT.err)}</div>`:''}
-  ${RT.busy&&!RT.loaded?spinCard('Loading teams…'):''}
+  ${!RT.loaded&&!RT.err?spinCard('Loading teams…'):''}
   ${RT.rows.length?RT.rows.map(r=>`<div class="card">
    <div><span class="tag g">${svg(P.check,14,'#4ade80',3)}Ready team</span><span class="mute sm">Since ${new Date(r.since).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span></div>
    ${dcard(r.a)}${dcard(r.b)}
