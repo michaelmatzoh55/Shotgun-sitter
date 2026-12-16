@@ -37,6 +37,9 @@ jobs:
         run: |
           if [ -z "$ASC_KEY" ] || [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ "${{ inputs.upload }}" != "true" ]; then
             echo "No key yet (or upload off): this run only checks that the app builds."; echo "ready=no" >> $GITHUB_OUTPUT; exit 0; fi
+          case "$ASC_KEY_ID" in *PRIVATE*) echo "::error::The ASC_KEY_ID secret holds the key file text. Paste only the 10-character Key ID there (and the file text in ASC_KEY)."; exit 1;; esac
+          case "$ASC_ISSUER_ID" in *PRIVATE*) echo "::error::The ASC_ISSUER_ID secret holds the key file text. Paste only the Issuer ID there."; exit 1;; esac
+          case "$ASC_KEY" in *PRIVATE*) ;; *) echo "::error::The ASC_KEY secret does not hold the key file text. Paste the whole text of the AuthKey .p8 file there."; exit 1;; esac
           ASC_KEY_ID=$(printf '%s' "$ASC_KEY_ID" | tr -d '[:space:]'); ASC_ISSUER_ID=$(printf '%s' "$ASC_ISSUER_ID" | tr -d '[:space:]')
           echo "ASC_KEY_ID=$ASC_KEY_ID" >> $GITHUB_ENV; echo "ASC_ISSUER_ID=$ASC_ISSUER_ID" >> $GITHUB_ENV
           mkdir -p ~/.appstoreconnect/private_keys
