@@ -1,4 +1,4 @@
-# Adds the account holder as a TestFlight tester for Shotgun Sitter and lists the builds. It never submits for review.
+# Adds the account holder as a TestFlight tester, sets up the outside "Truckers" group with a public link, and lists the builds. It never submits for review.
 name: TestFlight setup
 on:
   workflow_dispatch:
@@ -19,7 +19,7 @@ jobs:
       TESTER_EMAIL: ${{ inputs.email }}
     steps:
       - uses: actions/checkout@v4
-      - name: Add you as a tester and list builds
+      - name: Set up TestFlight testers and list builds
         run: |
           mkdir -p ~/.appstoreconnect/private_keys
           printf '%s\n' "$ASC_KEY" > ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
