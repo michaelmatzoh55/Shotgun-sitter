@@ -20,12 +20,6 @@
 <link rel="preload" href="fonts/Barlow-600.woff2" as="font" type="font/woff2" crossorigin>
 <script>/* show the page only once its fonts are in, so it opens at its real size and doesn't jump */
 document.documentElement.classList.add('wait');
-/* full screen (iPhone app, or the home-screen icon): the page runs under the home bar, so keep a little room for it.
-   The home-screen icon also measures the screen short by the status bar, which left an empty strip at the bottom */
-if(window.Capacitor||navigator.standalone)document.documentElement.classList.add('full');
-if(navigator.standalone&&!window.Capacitor)document.documentElement.classList.add('pwa');
-/* home-screen icon: the first page now fills the whole screen, so it has nothing to scroll; stop the finger from dragging it up and down */
-document.addEventListener('touchmove',e=>{const d=document.documentElement;if(d.classList.contains('pwa')&&document.querySelector('.pg.home')&&d.scrollHeight<=screen.height+2)e.preventDefault()},{passive:false});
 window.SSREADY=Promise.race([Promise.all(['700 20px Oswald','600 17px Barlow','700 17px Barlow','500 15px Barlow'].map(f=>document.fonts.load(f))).catch(()=>{}),new Promise(r=>setTimeout(r,900))]);</script>
 <style>
 /* VOICE: blunt, working-man, CB-radio short
@@ -157,7 +151,10 @@ textarea{width:100%;border-radius:4px;border:1px solid var(--line);background:#0
 .ans .r{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-top:1px dashed #4a525b}
 .ans .r>span{font:600 14px/1.3 Oswald;letter-spacing:1.2px;text-transform:uppercase;color:#ffb37a;flex:1 1 auto}
 .ans .r>b{text-align:right;font-size:17px;flex:0 1 auto;max-width:58%}.ans .r>em{font-style:normal;color:var(--mute);text-align:right;flex:0 1 auto;max-width:50%}
-.pg.home{min-height:100vh;min-height:100dvh;gap:8px;padding-bottom:8px}html.full .pg.home{padding-bottom:max(10px,calc(env(safe-area-inset-bottom) - 10px))}html.pwa .pg.home,html.pwa .ph:has(.pg.home){min-height:calc(100dvh + env(safe-area-inset-top))}
+/* first page: one screen, pinned to the screen edges in Safari, the home-screen icon and the app alike. The truck takes the leftover room; nothing scrolls unless a very small phone needs it */
+html:has(.pg.home),html:has(.pg.home) body{overflow:hidden}
+.ph:has(.pg.home){position:fixed;inset:0;min-height:0;overflow-y:auto;overscroll-behavior:none}
+.pg.home{min-height:0;gap:8px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
 .pg.home .scene{height:auto;flex:1 0 auto;min-height:clamp(185px,27vh,330px);margin-top:calc(-1 * max(18px,calc(env(safe-area-inset-top) + 8px)))}
 .pg.home .brand{top:max(18px,calc(env(safe-area-inset-top) + 10px))}
 .pg.home h1{font-size:clamp(21px,6.2vw,26.5px);white-space:nowrap}
