@@ -8,6 +8,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 let R,composer,bloom,cam,scene,road,posts=[],puffs=[],rig,host=null,raf=0,last=0,T=0;
 const SUN=new THREE.Vector3(-.42,.05,-1).normalize();
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DBG=/dbg/.test(location.search);let FC=0;/* TEMP debug */
 
 function skyMat(){
   return new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{sun:{value:SUN}},
@@ -194,6 +195,7 @@ function frame(now){
   cam.position.set(3.1+a*1.6,1.25+Math.sin(T*.21)*.15,10.8-Math.abs(a)*.6);
   cam.lookAt(-.1,2.05,.4);
   composer.render();
+  if(DBG&&++FC%20===0)document.title='F'+FC+' T'+T.toFixed(1)+' still'+still+' live'+(host&&host.isConnected);
   if(host&&!host.classList.contains('live'))host.classList.add('live');
 }
 
@@ -215,4 +217,4 @@ try{
   bloom=new UnrealBloomPass(new THREE.Vector2(390,380),.55,.4,.95);composer.addPass(bloom);composer.addPass(new OutputPass());
   window.__ssgl='ok';
   addEventListener('ss-draw',mount);addEventListener('resize',size);mount();
-}catch(e){window.__ssgl='fail';const el=document.getElementById('scene3d');if(el)el.classList.add('nogl');console.error(e)}
+}catch(e){if(DBG)document.title='FAIL '+e.message;window.__ssgl='fail';const el=document.getElementById('scene3d');if(el)el.classList.add('nogl');console.error(e)}
