@@ -15,7 +15,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Load the screenshots
         run: |
+          ASC_KEY_ID=$(printf '%s' "$ASC_KEY_ID" | tr -d '[:space:]'); ASC_ISSUER_ID=$(printf '%s' "$ASC_ISSUER_ID" | tr -d '[:space:]')
+          echo "ASC_KEY_ID=$ASC_KEY_ID" >> $GITHUB_ENV; echo "ASC_ISSUER_ID=$ASC_ISSUER_ID" >> $GITHUB_ENV
           mkdir -p ~/.appstoreconnect/private_keys
-          printf '%s\n' "$ASC_KEY" > ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
+          printf '%s\n' "$ASC_KEY" > "$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8"
           pip3 install -q pyjwt cryptography
           python3 scripts/asc_shots.py

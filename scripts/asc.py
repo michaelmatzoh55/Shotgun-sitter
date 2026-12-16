@@ -1,6 +1,6 @@
 # Small read-only App Store Connect helper for the cloud build (team ID and next build number). Reads the key from ~/.appstoreconnect.
 import json, os, sys, time, urllib.request, urllib.parse, jwt
-KID, ISS = os.environ['ASC_KEY_ID'], os.environ['ASC_ISSUER_ID']
+KID, ISS = ''.join(os.environ['ASC_KEY_ID'].split()), ''.join(os.environ['ASC_ISSUER_ID'].split())
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import asc_key; KEY = asc_key.load(KID)
 def get(path, **q):
     tok = jwt.encode({'iss': ISS, 'iat': int(time.time()), 'exp': int(time.time()) + 600, 'aud': 'appstoreconnect-v1'},

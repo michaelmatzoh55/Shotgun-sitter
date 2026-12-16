@@ -1,7 +1,7 @@
 # Sets up TestFlight for the account holder: an internal tester group with every build, the account holder in it,
 # and a list of builds and whether TestFlight can show them. It never submits anything for review.
 import json, os, sys, time, urllib.error, urllib.parse, urllib.request, jwt
-KID, ISS = os.environ['ASC_KEY_ID'], os.environ['ASC_ISSUER_ID']
+KID, ISS = ''.join(os.environ['ASC_KEY_ID'].split()), ''.join(os.environ['ASC_ISSUER_ID'].split())
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import asc_key; KEY = asc_key.load(KID)
 BUNDLE, GROUP = os.environ.get('BUNDLE_ID', 'com.shotgunsitter.app'), 'Shotgun Sitter testers'
 def call(method, path, body=None, ok_fail=False, **q):
