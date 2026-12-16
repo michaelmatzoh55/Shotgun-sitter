@@ -20,7 +20,7 @@
 <link rel="preload" href="fonts/Barlow-600.woff2" as="font" type="font/woff2" crossorigin>
 <script>/* show the page only once its fonts are in, so it opens at its real size and doesn't jump */
 document.documentElement.classList.add('wait');
-/* home-screen icon: the iPhone sizes the page short by the status bar, leaving an empty strip at the bottom. The first page is pinned, so stretching it down that much can't make it scroll */
+/* home-screen icon: the iPhone shows the page a status bar short of the bottom and paints only the plain page color below it, so the first page keeps everything inside the part that shows and fades into that color at its edge */
 if(navigator.standalone)document.documentElement.classList.add('pwa');
 window.SSREADY=Promise.race([Promise.all(['700 20px Oswald','600 17px Barlow','700 17px Barlow','500 15px Barlow'].map(f=>document.fonts.load(f))).catch(()=>{}),new Promise(r=>setTimeout(r,900))]);</script>
 <style>
@@ -155,7 +155,7 @@ textarea{width:100%;border-radius:4px;border:1px solid var(--line);background:#0
 .ans .r>b{text-align:right;font-size:17px;flex:0 1 auto;max-width:58%}.ans .r>em{font-style:normal;color:var(--mute);text-align:right;flex:0 1 auto;max-width:50%}
 /* first page: one screen, pinned to the screen edges in Safari, the home-screen icon and the app alike. The truck takes the leftover room; nothing scrolls unless a very small phone needs it */
 html:has(.pg.home),html:has(.pg.home) body{overflow:hidden}
-.ph:has(.pg.home){position:fixed;inset:0;min-height:0;overflow-y:auto;overscroll-behavior:none}html.pwa .ph:has(.pg.home){bottom:calc(-1 * env(safe-area-inset-top))}
+.ph:has(.pg.home){position:fixed;inset:0;min-height:0;overflow-y:auto;overscroll-behavior:none}html.pwa .ph:has(.pg.home){background-image:linear-gradient(to bottom,transparent calc(100% - 28px),#131518),repeating-linear-gradient(45deg,#ffffff06 0 3px,transparent 3px 14px),repeating-linear-gradient(-45deg,#00000040 0 3px,transparent 3px 14px)}html.pwa .pg.home{padding-bottom:10px}
 .pg.home{min-height:0;gap:8px;padding-bottom:max(12px,calc(env(safe-area-inset-bottom) - 8px))}
 .pg.home .scene{height:auto;flex:1 0 auto;min-height:clamp(185px,27vh,330px);margin-top:calc(-1 * max(18px,calc(env(safe-area-inset-top) + 8px)))}
 .pg.home .brand{top:max(18px,calc(env(safe-area-inset-top) + 10px))}
