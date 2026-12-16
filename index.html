@@ -848,7 +848,7 @@ cverify:()=>{const c=S.co,e=CD.vtried?cvErr():{},oo=c.kind==='oo',biz=oo?'busine
 cjobs:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);
   const cnt=id=>CA.filter(a=>a.job_id===id&&PEOPLE[a.driver_a]).length,oo=S.co.kind==='oo';
   return `<div class="pg">
-  ${plate(oo?'My co-driver seats':'My jobs',CL.loaded?`${CJ.length} POSTED`:'')}
+  ${plate(oo?'My co-driver seats':'My jobs',CL.loaded&&!CL.err?`${CJ.length} POSTED`:'')}
   ${coBanner()}
   ${CL.err?`<div class="err">${esc(CL.err)}</div>`:''}
   ${S.cver===1?(oo&&CJ.some(j=>j.active)?'<button class="btn ghost" data-cpost>Post another seat</button>':`<button class="btn" data-cpost>${svg(P.jobs,24,'#160800')} ${oo?'Post a co-driver seat':'Post a team job'}</button>`):''}
@@ -861,7 +861,7 @@ cjobs:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);
    <div style="font-weight:700">${live?'<span class="ok">Live — drivers can see it</span>':!j.active?'Closed — hidden from drivers':'Waiting on your company check'} · ${n} applicant${n===1?'':'s'}</div>
    <button class="btn" data-capps="${j.id}">${n?`See ${n} applicant${n===1?'':'s'}`:'No applicants yet'}</button>
    <div class="row"><button class="btn ghost" data-jedit="${j.id}">Edit</button><button class="btn ghost" data-jactive="${j.id}">${j.active?'Close':'Reopen'}</button><button class="btn ghost" style="flex:0 0 62px" data-jdel="${j.id}" aria-label="Delete job">${svg(P.x,24,'#f05252',3)}</button></div></div>`}).join(''):
-  (CL.loaded?`<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">${oo?'No seat posted.':'No jobs posted.'}</div><p class="mute">${S.cver===1?(oo?'Post your co-driver seat. Drivers see it on their Team jobs board right away.':'Post one. Drivers see it on their Team jobs board right away.'):(oo?'Once your business is checked, post your co-driver seat.':'Once your company is checked, post one.')+' Drivers see it on their Team jobs board.'}</p></div>`:'')}</div>`},
+  (CL.loaded&&!CL.err?`<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">${oo?'No seat posted.':'No jobs posted.'}</div><p class="mute">${S.cver===1?(oo?'Post your co-driver seat. Drivers see it on their Team jobs board right away.':'Post one. Drivers see it on their Team jobs board right away.'):(oo?'Once your business is checked, post your co-driver seat.':'Once your company is checked, post one.')+' Drivers see it on their Team jobs board.'}</p></div>`:'')}</div>`},
 
 cpost:()=>{if(S.cver!==1){S.v='capp';S.ctab='jobs';return V.cjobs()}const e=CP.tried?cpErr():{};return `<div class="pg">
   ${backBtn('data-ctab="jobs"',CP.oo?'My seats':'My jobs')}
@@ -880,7 +880,7 @@ capps:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);else if(CL.load
   const jobOf=id=>CJ.find(j=>j.id===id);if(CF&&!jobOf(CF))CF='';const list=CA.filter(a=>PEOPLE[a.driver_a]&&jobOf(a.job_id)&&(!CF||a.job_id===CF)),fj=CF&&jobOf(CF),fi=fj&&fj.info||{};
   if(ME&&S.cver===1&&!RT.loaded&&!RT.busy)setTimeout(loadTeams,0);
   return `<div class="pg">
-  ${plate('Applicants',CL.loaded?`${list.length} APPLIED`:'')}
+  ${plate('Applicants',CL.loaded&&!CL.err?`${list.length} APPLIED`:'')}
   ${fj&&CJ.length>1?`<div class="card" style="flex-direction:row;align-items:center"><span style="flex:1" class="mute">Only ${esc(fi.a||fj.title)}${fi.b?' → '+esc(fi.b):''}</span><button class="pill" style="padding:0 14px;flex:none" data-capps="">Show all</button></div>`:''}
   ${CL.err?`<div class="err">${esc(CL.err)}</div>`:''}
   ${!CL.loaded&&!CL.err?spinCard('Loading…'):''}
@@ -892,7 +892,7 @@ capps:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);else if(CL.load
    ${a.hired_at&&(a.driver_b||i.kind==='oo')?shakeCard(a):''}
    <div class="row"><button class="btn ghost" data-msg="${a.driver_a}">Message${a.driver_b?' '+esc(first(PEOPLE[a.driver_a])):''}</button>${a.driver_b&&PEOPLE[a.driver_b]?`<button class="btn ghost" data-msg="${a.driver_b}">Message ${esc(first(PEOPLE[a.driver_b]))}</button>`:''}</div>
    ${fin?(a.status==='hired'&&a.hired_at&&Date.now()-new Date(a.hired_at)>864e5?'':`<button class="btn ghost" data-astat="viewed" data-id="${a.id}">Undo${a.status==='hired'&&a.hired_at?' (first 24 hours only)':''}</button>`):`<div class="row"><button class="btn ghost" data-astat="declined" data-id="${a.id}" style="color:var(--bad)">Decline</button><button class="btn ghost" data-astat="interview" data-id="${a.id}" ${a.status==='interview'?'disabled':''}>Interview</button>${a.driver_b&&i.kind==='oo'?'':`<button class="btn" data-astat="hired" data-id="${a.id}">${a.driver_b?'Hire both':'Hire'}</button>`}</div>`}</div>`}).join(''):
-  (CL.loaded?'<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">No applicants yet.</div><p class="mute">Drivers apply from their Team jobs board. They show up here.</p></div>':'')}
+  (CL.loaded&&!CL.err?'<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">No applicants yet.</div><p class="mute">Drivers apply from their Team jobs board. They show up here.</p></div>':'')}
   <button class="btn ghost" data-creload>Refresh</button></div>`},
 
 cteams:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);
@@ -900,7 +900,7 @@ cteams:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);
   if(ME&&!RT.loaded&&!RT.busy)setTimeout(loadTeams,0);
   const jobs=CJ.filter(j=>j.active);
   return `<div class="pg">
-  ${plate('Ready teams',RT.loaded?`${RT.rows.length} AVAILABLE`:'')}
+  ${plate('Ready teams',RT.loaded&&!RT.err?`${RT.rows.length} AVAILABLE`:'')}
   <p class="mute sm" style="margin:0">Two drivers who met up and both locked in as a team. Invite them to a job, and they can apply as a team in one tap.</p>
   ${RT.err?`<div class="err">${esc(RT.err)}</div>`:''}
   ${!RT.loaded&&!RT.err?spinCard('Loading teams…'):''}
@@ -909,7 +909,7 @@ cteams:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);
    ${dcard(r.a)}${dcard(r.b)}
    <div class="row"><button class="btn ghost" data-msg="${r.a}">Message ${esc(first(PEOPLE[r.a]))}</button><button class="btn ghost" data-msg="${r.b}">Message ${esc(first(PEOPLE[r.b]))}</button></div>
    ${jobs.length?`<div class="fl"><span class="lbl">Invite to a job</span><div class="row" style="flex-wrap:wrap">${jobs.map(j=>{const i=j.info||{},on=RT.inv[j.id+':'+r.trial_id];return `<button class="pill ${on?'on':''}" style="padding:0 14px" data-tinv="${j.id}" data-tid="${r.trial_id}" ${on?'disabled':''}>${on?'Invited: ':''}${esc(i.a||j.title)}${i.b?' → '+esc(i.b):''}</button>`}).join('')}</div></div>`:'<span class="mute sm">Post a job to invite teams to it.</span>'}
-  </div>`).join(''):(RT.loaded?'<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">No ready teams yet.</div><p class="mute">Teams show here once two drivers meet up and both lock in.</p></div>':'')}
+  </div>`).join(''):(RT.loaded&&!RT.err?'<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">No ready teams yet.</div><p class="mute">Teams show here once two drivers meet up and both lock in.</p></div>':'')}
   <button class="btn ghost" data-treload>Refresh</button></div>`},
 
 cchat:()=>V.chat(),
