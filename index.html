@@ -812,9 +812,9 @@ const coBanner=()=>S.cver===1?'':S.cver==='rev'?note("We're checking your compan
 
 Object.assign(V,{
 csetup:()=>{const c=S.co,e=CD.stried?csErr():{};return `<div class="pg">
-  ${backBtn(S.co.saved?'data-ctab="co"':'data-go="welcome"','Back')}
-  <div class="steps"><i class="on">${c.kind==='oo'?'01 BUSINESS':'01 COMPANY'}</i><b></b><i>02 VERIFY</i><b></b><i>03 HIRE</i></div>
-  ${plate(c.kind==='oo'?'Your business':'Your company','CARRIER · STEP 1')}
+  ${S.co.saved?backBtn('data-ctab="co"','My Co'):backBtn('data-go="welcome"','Back')}
+  ${S.co.saved?'':`<div class="steps"><i class="on">${c.kind==='oo'?'01 BUSINESS':'01 COMPANY'}</i><b></b><i>02 VERIFY</i><b></b><i>03 HIRE</i></div>`}
+  ${plate(c.kind==='oo'?'Your business':'Your company',S.co.saved?'EDIT':'CARRIER · STEP 1')}
   <div class="fl"><span class="lbl">What are you?</span><div class="row"><button class="pill ${c.kind!=='oo'?'on':''}" data-cokind="co">Company hiring teams</button><button class="pill ${c.kind==='oo'?'on':''}" data-cokind="oo">Owner-operator · my own truck</button></div></div>
   ${c.kind==='oo'?'<p class="mute sm" style="margin:0">For owner-operators with your own USDOT number and authority who want a co-driver to run your truck as a team. If you\'re leased onto a bigger carrier, they hire your co-driver, so check with them first.</p>':''}
   <label class="fl"><span class="lbl">${c.kind==='oo'?'Business name (as FMCSA has it)':'Company name'}</span><input data-c="name" value="${esc(c.name)}" placeholder="e.g. Gulf Coast Freight" autocomplete="organization" maxlength="40"><div class="err">${e.name||''}</div></label>
