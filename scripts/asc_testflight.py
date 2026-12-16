@@ -111,7 +111,10 @@ if any((t['attributes'].get('email') or '').lower() == email.lower() for t in ha
 else:
     found = call('GET', '/v1/betaTesters', **{'filter[email]': email, 'limit': '5'})['data']
     if found:
-        call('POST', f"/v1/betaGroups/{g['id']}/relationships/betaTesters", {'data': [{'type': 'betaTesters', 'id': found[0]['id']}]})
+        r = call('POST', f"/v1/betaGroups/{g['id']}/relationships/betaTesters", {'data': [{'type': 'betaTesters', 'id': found[0]['id']}]}, ok_fail=True)
+        if '_error' in r:
+            print('Apple would not add you yet (' + str(r['_error']) + '). This usually clears once Apple finishes processing the first build. Run this again in about 20 minutes.')
+            sys.exit(0)
     else:
         call('POST', '/v1/betaTesters', {'data': {'type': 'betaTesters', 'attributes': {'email': email, 'firstName': first, 'lastName': last},
              'relationships': {'betaGroups': {'data': [{'type': 'betaGroups', 'id': g['id']}]}}}})
