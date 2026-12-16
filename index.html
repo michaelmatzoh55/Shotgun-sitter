@@ -120,6 +120,7 @@ input{width:100%;min-height:54px;border-radius:4px;border:1px solid var(--line);
 .fl{display:flex;flex-direction:column;gap:6px}.hint{font:500 14px Barlow,sans-serif;color:var(--mute);margin-top:-3px;letter-spacing:0;text-transform:none}.agree{display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:5px;background:#1b1f23;border:1px solid var(--line);cursor:pointer;font:600 16px/1.35 Barlow,sans-serif}.agree input{width:26px;height:26px;min-height:26px;flex:none;margin:0;padding:0;box-shadow:none;border:0;accent-color:#ff6a13}.agree a{color:var(--org)}.aerr{background:#2a1414;border:1px solid #6b2b2b;border-left:4px solid var(--bad);border-radius:5px;padding:12px 14px;color:#ffb4b4;font:700 16px/1.35 Barlow,sans-serif}.alink{background:none;border:0;color:var(--mute);font:600 16px Barlow,sans-serif;padding:10px;cursor:pointer;text-align:center}.alink b{color:var(--org)}.err:empty{display:none}.err{color:#ff8a8a;font-weight:700;font-size:15px}
 select{width:100%;min-height:54px;border-radius:4px;border:1px solid var(--line);background:#0d0f11;color:var(--ink);font:600 17px Barlow,sans-serif;padding:0 12px}
 input[type=date]{color-scheme:dark}
+textarea{width:100%;border-radius:4px;border:1px solid var(--line);background:#0d0f11;color:var(--ink);font:600 17px Barlow,sans-serif;box-shadow:inset 0 2px 6px #000;resize:vertical}textarea::placeholder{color:#8c959f}
 .spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:#e8c547;border-radius:50%;animation:sp .9s linear infinite;flex:none}@keyframes sp{to{transform:rotate(360deg)}}
 .locked{align-self:center;font:400 34px 'Saira Stencil One';color:var(--org);border:5px solid var(--org);padding:4px 16px;border-radius:4px;transform:rotate(-6deg);animation:stamp .35s cubic-bezier(.3,1.6,.5,1)}
 @keyframes stamp{from{transform:rotate(-6deg) scale(2.2);opacity:0}}
@@ -237,7 +238,7 @@ function pushGo(){const g=PUSHGO;if(!g||!ME)return;PUSHGO=null;
 const alertRow=()=>!NATIVE||!ME?'':PUSHST==='granted'?`<p class="mute sm" style="text-align:center;margin:0">Alerts are on for messages and applications.</p>`:`<button class="btn ghost" data-pushon>${PUSHST==='denied'?'Alerts are off: how to turn on':'Turn on alerts'}</button>`;
 if(NATIVE)document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(!a)return;const h=a.getAttribute('href')||'';if(/^[a-z]+:/i.test(h))return;e.preventDefault();window.open(SITE+'/'+h.replace(/^\.?\//,''),'_blank')},true);
 let ME=PV?'00000000-0000-0000-0000-000000000000':null,AU={mode:'up'},RP={},CT={},ADM={};const CH={};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const toast=t=>{const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,Math.max(2200,String(t).length*55))};
 {const ns=()=>{$('nosig').hidden=navigator.onLine!==false};addEventListener('online',ns);addEventListener('offline',ns);setTimeout(ns,0)}
@@ -549,7 +550,7 @@ trial:()=>{
   const incCards=inc.map(t=>{const d=who(tOther(t));return `<div class="card" style="border-left:4px solid var(--org)"><div style="display:flex;gap:12px;align-items:center">${av(d,48)}<div style="flex:1;font-size:19px;font-weight:700">${esc(first(d))} wants to team up</div></div><span class="mute sm">Accepting starts your meet-up. It cancels any other invites.</span>${drv(d.id)?`<button class="pill" style="align-self:flex-start;padding:0 14px" data-open="${d.id}">View ${esc(first(d))}</button>`:''}<div class="row"><button class="btn ghost" data-tans="0" data-tid="${t.id}">No thanks</button><button class="btn" data-tans="1" data-tid="${t.id}">Accept</button></div></div>`}).join('');
   const rvCards=rv.map(t=>{const d=who(tOther(t)),f=TRF[t.id]||{};return `<div class="card"><div class="lbl" style="font-size:18px">How was running with ${esc(first(d))}?</div>
    <div class="row" role="group" aria-label="Stars">${[1,2,3,4,5].map(n=>`<button class="pill ${f.s===n?'on':''}" data-rstar="${n}" data-tid="${t.id}" aria-label="${n} star${n>1?'s':''}">${n} ★</button>`).join('')}</div>
-   <textarea data-rw="${t.id}" rows="2" maxlength="200" style="font:inherit;padding:12px;border-radius:12px" placeholder="A few words (optional)">${esc(f.w||'')}</textarea>
+   <textarea data-rw="${t.id}" rows="2" maxlength="200" style="padding:12px" placeholder="A few words (optional)">${esc(f.w||'')}</textarea>
    <span class="mute sm">Other drivers and checked carriers see your stars and words on ${esc(first(d))}'s profile.</span>
    <button class="btn" data-rsend="${t.id}" ${!f.s||f.busy?'disabled':''}>${f.busy?'Sending…':'Send review'}</button></div>`}).join('');
   const refresh=`<button class="btn ghost" data-trefresh>Refresh</button>`;
@@ -658,7 +659,7 @@ contact:()=>`<div class="pg">
   ${backBtn(S.role==='carrier'?'data-ctab="co"':'data-tabgo="me"','Back')}
   ${plate('Contact us','WE READ EVERY MESSAGE')}
   ${CT.sent?`<div class="card" style="border-left:4px solid var(--ok);font-weight:700">Got it. We'll reply to the email on your account.</div>`:`
-  <label class="fl"><span class="lbl">Your message</span><textarea data-ct="t" rows="6" maxlength="2000" style="font:inherit;padding:12px;border-radius:12px" placeholder="Question, problem, or idea">${esc(CT.t||'')}</textarea></label>
+  <label class="fl"><span class="lbl">Your message</span><textarea data-ct="t" rows="6" maxlength="2000" style="padding:12px" placeholder="Question, problem, or idea">${esc(CT.t||'')}</textarea></label>
   ${CT.tried&&!(CT.t||'').trim()?'<div class="err">Type a message first</div>':''}
   <p class="mute sm" style="margin:0">To report someone, open their profile or chat and tap Report.</p>
   <p class="mute sm" style="margin:0">Or email us at <a href="mailto:shotgunsitterapp@gmail.com" style="color:inherit">shotgunsitterapp@gmail.com</a></p>
@@ -705,7 +706,7 @@ report:()=>{const d=who(S.with);if(!d){if(S.role==='carrier'){S.v='capp';return 
   ${backBtn(S.role!=='carrier'&&d.role==='carrier'?'data-tab="jobs"':S.role!=='carrier'?'data-open="'+d.id+'"':'data-msg="'+d.id+'"','Back')}
   ${plate('Report '+esc(d.role==='carrier'?d.name:first(d)),'EVERY REPORT COUNTS')}
   <div class="fl"><span class="lbl">What happened?</span><div class="row" style="flex-wrap:wrap">${['Harassment','Fake profile','Scam or spam','Unsafe','Other'].map(r=>`<button class="pill ${RP.r===r?'on':''}" style="flex:1 1 45%" data-rr="${r}">${r}</button>`).join('')}</div>${RP.tried&&!RP.r?'<div class="err">Pick one</div>':''}</div>
-  <label class="fl"><span class="lbl">Details (optional)</span><textarea data-rp="t" rows="4" maxlength="1000" style="font:inherit;padding:12px;border-radius:12px">${esc(RP.t||'')}</textarea></label>
+  <label class="fl"><span class="lbl">Details (optional)</span><textarea data-rp="t" rows="4" maxlength="1000" style="padding:12px">${esc(RP.t||'')}</textarea></label>
   <p class="mute sm" style="margin:0">We'll also block ${esc(d.role==='carrier'?d.name:first(d))} so they can't message you. If someone else reports them too, they're hidden from the whole app right away.</p>
   <div class="spacer"></div>
   <button class="btn" data-sendreport ${RP.busy?'disabled':''}>${RP.busy?'Sending…':'Send report'}</button></div>`}
@@ -873,7 +874,7 @@ cpost:()=>{if(S.cver!==1){S.v='capp';S.ctab='jobs';return V.cjobs()}const e=CP.t
   <label class="fl"><span class="lbl">${CP.oo&&CP.pt==='pct'?'Co-driver\'s share (% of each load, optional)':CP.oo?'Co-driver pay per mile ($, optional)':'Team pay per mile (both drivers combined, $, optional)'}</span><input data-p="pay" type="number" inputmode="decimal" step="${CP.oo&&CP.pt==='pct'?'1':'0.01'}" value="${esc(CP.pay)}" placeholder="${CP.oo&&CP.pt==='pct'?'25':CP.oo?'0.45':'0.85'}"><div class="err">${e.pay||''}</div></label>
   ${CP.oo?'':`<label class="fl"><span class="lbl">Sign-on bonus per driver ($, optional)</span><input data-p="bonus" type="number" inputmode="numeric" step="100" value="${esc(CP.bonus||'')}" placeholder="2500"><span class="mute sm">You pay this to the driver yourself, the same way you always do. Shotgun Sitter only shows it on your post.</span><div class="err">${e.bonus||''}</div></label>`}
   ${(coDef(CP),qBlock(CP,'cp',cqFor(CP.oo),['end'],l=>l==='Home time you give'?'Home time':l))}${CP.oo?qSub('Life in your truck')+qBlock(CP,'cp',CQT,[])+(e.gear?`<div class="err">${e.gear}</div>`:''):''}
-  <label class="fl"><span class="lbl">Anything else (optional)</span><textarea data-p="d" rows="3" maxlength="500" style="font:inherit;padding:12px;border-radius:12px" placeholder="No-touch freight, start date…">${esc(CP.d||'')}</textarea></label>
+  <label class="fl"><span class="lbl">Anything else (optional)</span><textarea data-p="d" rows="3" maxlength="500" style="padding:12px" placeholder="No-touch freight, start date…">${esc(CP.d||'')}</textarea></label>
   <button class="btn" data-postit ${CP.busy?'disabled':''}>${CP.busy?(CP.edit?'Saving…':'Posting…'):CP.edit?'Save changes':CP.oo?'Post my seat':'Post job'}</button></div>`},
 
 capps:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);else if(CL.loaded)setTimeout(markViewed,0);
