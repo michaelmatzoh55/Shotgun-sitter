@@ -8,9 +8,14 @@ on:
         description: "Upload to App Store Connect (needs the ASC_KEY secret)"
         type: boolean
         default: true
+      runner:
+        description: "Mac type (the Intel one is usually free sooner)"
+        type: choice
+        options: [macos-26-intel, macos-26]
+        default: macos-26-intel
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 60
     env:
       ASC_KEY: ${{ secrets.ASC_KEY }}
