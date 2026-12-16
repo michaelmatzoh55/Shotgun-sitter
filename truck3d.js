@@ -177,10 +177,10 @@ function truck(){
   for(const s of[-1,1])add(new THREE.BoxGeometry(.1,.08,.04),amber,s*1.2,4.12,-4.17);
   add(new THREE.BoxGeometry(2.4,.5,.4),black,0,1.0,-4.4);
   // trailer wheels: tandem axle at the back, with its frame, mud flaps and rear bumper
-  add(new THREE.BoxGeometry(1.4,.22,3.4),black,0,1.12,-16.0);
-  for(const s of[-1,1]){wheel(s*1.08,-15.35,s);wheel(s*1.08,-16.65,s);
-    add(new THREE.BoxGeometry(.46,.05,2.6),black,s*1.08,1.12,-16.0);
-    add(new THREE.BoxGeometry(.5,.62,.03),rubber,s*1.08,.55,-17.45);
+  add(new THREE.BoxGeometry(1.4,.22,3.4),black,0,1.12,-15.3);
+  for(const s of[-1,1]){wheel(s*1.08,-14.65,s);wheel(s*1.08,-15.95,s);
+    add(new THREE.BoxGeometry(.46,.05,2.6),black,s*1.08,1.12,-15.3);
+    add(new THREE.BoxGeometry(.5,.62,.03),rubber,s*1.08,.55,-16.75);
     add(new THREE.BoxGeometry(.12,.08,.03),new THREE.MeshStandardMaterial({color:0xff2a10,emissive:0xff1a00,emissiveIntensity:2}),s*1.05,1.55,-18.22)}
   add(new THREE.BoxGeometry(2.3,.12,.12),satin,0,.72,-18.0);
   for(const s of[-1,1])add(new THREE.BoxGeometry(.08,.5,.08),satin,s*.9,.97,-18.0);
