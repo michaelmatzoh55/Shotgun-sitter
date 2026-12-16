@@ -194,7 +194,6 @@ function frame(now){
   cam.position.set(3.1+a*1.6,1.25+Math.sin(T*.21)*.15,10.8-Math.abs(a)*.6);
   cam.lookAt(-.1,2.05,.4);
   composer.render();
-  if(DBG&&++FC%20===0)document.title='F'+FC+' T'+T.toFixed(1)+' still'+still+' hid'+document.hidden+' tries'+tries;
   if(host&&!host.classList.contains('live'))host.classList.add('live');
 }
 
@@ -209,18 +208,20 @@ function mount(){
 }
 
 /* the phone can briefly refuse a 3D context (too many open, just reloaded): try again a few times before falling back to the still picture */
-let tries=0;const DBG=/dbg/.test(location.search);let FC=0;/* TEMP debug */
+let tries=0;
 function start(){
 try{
   R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
   R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.9;R.outputColorSpace=THREE.SRGBColorSpace;
   R.domElement.setAttribute('aria-hidden','true');
+  /* if the phone takes the 3D away (memory, app switch), show the still picture until it comes back */
+  R.domElement.addEventListener('webglcontextlost',()=>{if(host)host.classList.remove('live')});
   build();
   composer=new EffectComposer(R);composer.addPass(new RenderPass(scene,cam));
   bloom=new UnrealBloomPass(new THREE.Vector2(390,380),.55,.4,.95);composer.addPass(bloom);composer.addPass(new OutputPass());
   window.__ssgl='ok';
   addEventListener('ss-draw',mount);addEventListener('resize',size);mount();
-}catch(e){if(DBG)document.title='FAIL'+tries+' '+e.message;R=null;if(++tries<4){window.__ssgl='';return setTimeout(start,1200*tries)}window.__ssgl='fail';const el=document.getElementById('scene3d');if(el)el.classList.add('nogl');console.error(e)}
+}catch(e){R=null;if(++tries<4){window.__ssgl='';return setTimeout(start,1200*tries)}window.__ssgl='fail';const el=document.getElementById('scene3d');if(el)el.classList.add('nogl');console.error(e)}
 }
 start();
