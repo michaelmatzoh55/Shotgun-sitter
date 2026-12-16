@@ -429,7 +429,7 @@ welcome:()=>`<div class="pg home">${SCENE}
   <button class="btn ghost" data-carrier>${svg(P.truck,30,'currentColor',2)} I'm hiring</button>
   ${ME&&S.role!=='carrier'||!hireLine()?'':`<p class="foot one" style="margin-top:-2px">${hireLine(1)}</p>`}
   ${ME?'':'<button class="alink" style="min-height:36px;align-self:center;color:#eef0f2;margin:-6px 0;padding:6px;font-size:15px" data-login>Already have an account? <b>Log in</b></button>'}
-  <p class="foot">${ME?`Logged in as a ${S.role==='carrier'?'carrier':'driver'}${MYEMAIL?' ('+esc(MYEMAIL)+')':''} · <a href="#" data-logout style="color:var(--org);display:inline-block;padding:12px 4px">Log out</a>`:'<span class="one">'+countLine()+'</span><br>'+PSP_NOTE}</p></div>`,
+  <p class="foot">${ME?`Logged in as a ${S.role==='carrier'?'carrier':'driver'}${MYEMAIL?' ('+esc(MYEMAIL)+')':''} · <a href="#" data-logout style="color:var(--org);display:inline-block;padding:12px 4px">Log out</a>`:'<span class="one">'+countLine()+'</span><br><span class="one">Optional FMCSA safety report: $10, paid to FMCSA.</span>'}</p></div>`,
 
 setup:()=>`<div class="pg">
   ${ME?backBtn('data-tabgo="me"','My Rig'):backBtn('data-go="welcome"','Back')}
