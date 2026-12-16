@@ -14,6 +14,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Shotgun Sitter</title>
 <link rel="stylesheet" href="fonts/fonts.css">
+<link rel="preload" href="fonts/Oswald.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Barlow-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<script>/* show the page only once its fonts are in, so it opens at its real size and doesn't jump */
+document.documentElement.classList.add('wait');
+window.SSREADY=Promise.race([Promise.all(['700 20px Oswald','600 17px Barlow','700 17px Barlow','500 15px Barlow'].map(f=>document.fonts.load(f))).catch(()=>{}),new Promise(r=>setTimeout(r,900))]);</script>
 <style>
 /* VOICE: blunt, working-man, CB-radio short
    IDEA: the rig itself: diamond-plate steel, riveted panels, gauges, a big rig coming at you at dusk
@@ -24,6 +30,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#070808;color:var(--ink);font:17px/1.4 Barlow,system-ui,sans-serif;min-height:100vh;min-height:100dvh;overscroll-behavior:none}
 html{overscroll-behavior:none}
+html.wait #app{visibility:hidden;animation:rv 0s 1.5s forwards}@keyframes rv{to{visibility:visible}}
 /* phones: the page pattern fills the whole screen, so no plain black band shows under the page */
 @media (max-width:440px){html,body{background-color:#131518;background-image:repeating-linear-gradient(45deg,#ffffff06 0 3px,transparent 3px 14px),repeating-linear-gradient(-45deg,#00000040 0 3px,transparent 3px 14px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -147,8 +154,8 @@ textarea{width:100%;border-radius:4px;border:1px solid var(--line);background:#0
 .pg.home .scene{height:auto;flex:1 0 auto;min-height:clamp(220px,31vh,330px);margin-top:calc(-1 * max(18px,calc(env(safe-area-inset-top) + 8px)))}
 .pg.home .brand{top:max(18px,calc(env(safe-area-inset-top) + 10px))}
 .pg.home h1{font-size:clamp(21px,6.2vw,26.5px);white-space:nowrap}
-.pg.home .perk{font-size:16px}.pg.home .perk i{width:34px;height:34px;background:#ff6a131f;border-color:#ff6a1399}.pg.home .sub{color:#dfe3e7;margin:0;font-size:18px}.pg.home .foot{color:#eef0f2;font-size:15px;text-align:center;margin:0;line-height:1.45}.pg.home .one{white-space:nowrap;font-size:clamp(11.5px,3.5vw,14px)}
-.pg.home .btn{min-height:52px}.pg.home .btn.mini{min-height:44px;font-size:16px;letter-spacing:.5px;box-shadow:inset 0 1px 0 #ffffff25,0 3px 0 #0b0c0e}
+.pg.home .perk{font-size:16px}.pg.home .perk i{width:34px;height:34px;background:#ff6a131f;border-color:#ff6a1399}.pg.home .sub{color:#dfe3e7;margin:0;font-size:18px}.pg.home .foot{color:#eef0f2;font-size:13.5px;text-align:center;margin:0;line-height:1.45}.pg.home .one{white-space:nowrap;font-size:clamp(11.5px,3.5vw,14px)}
+.pg.home .btn{min-height:48px;font-size:18px}.pg.home .btn svg{width:22px;height:22px}.pg.home .btn.mini{min-height:44px;font-size:16px;letter-spacing:.5px;box-shadow:inset 0 1px 0 #ffffff25,0 3px 0 #0b0c0e}
 
 </style>
 <div id="toast" class="toast" hidden></div>
@@ -417,11 +424,11 @@ welcome:()=>`<div class="pg home">${SCENE}
     <div class="perk"><i>${svg(P.check,24,'#ff6a13')}</i><span>Block or report anyone, anytime</span></div>
     <div class="perk"><i>${svg(P.road,24,'#ff6a13')}</i><span>14-day Shakedown Run once you're hired</span></div>
   </div>
-  ${ME?'':'<div class="lbl" style="text-align:center;color:#eef0f2;margin-bottom:-4px">Pick one to sign up</div>'}
+  ${ME?'':'<div class="lbl" style="text-align:center;color:#eef0f2;margin:2px 0 -4px;font-size:14px">Pick one to sign up</div>'}
   <button class="btn" data-driver>${svg('<circle cx="12" cy="7" r="4" fill="#160800"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5z" fill="#160800"/>',24,'#160800')} I'm a driver</button>
   <button class="btn ghost" data-carrier>${svg(P.truck,30,'currentColor',2)} I'm hiring</button>
   ${ME&&S.role!=='carrier'||!hireLine()?'':`<p class="foot one" style="margin-top:-2px">${hireLine(1)}</p>`}
-  ${ME?'':'<button class="alink" style="min-height:44px;align-self:center;color:#eef0f2;margin:-4px 0" data-login>Already have an account? <b>Log in</b></button>'}
+  ${ME?'':'<button class="alink" style="min-height:40px;align-self:center;color:#eef0f2;margin:-6px 0;font-size:15px" data-login>Already have an account? <b>Log in</b></button>'}
   <p class="foot">${ME?`Logged in as a ${S.role==='carrier'?'carrier':'driver'}${MYEMAIL?' ('+esc(MYEMAIL)+')':''} · <a href="#" data-logout style="color:var(--org);display:inline-block;padding:12px 4px">Log out</a>`:'<span class="one">'+countLine()+'</span><br>'+PSP_NOTE}</p></div>`,
 
 setup:()=>`<div class="pg">
@@ -1651,6 +1658,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 draw();
 }
+(window.SSREADY||Promise.resolve()).then(()=>requestAnimationFrame(()=>document.documentElement.classList.remove('wait')));
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module" src="truck3d.js"></script>
