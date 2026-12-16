@@ -1630,7 +1630,7 @@ async function withdrawApp(id,jid){if(!confirm('Withdraw this application?'))ret
   delete MYAPPS[jid];toast('Application withdrawn');draw()}
 if(sb){
   if(LINKERR){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-  sb.auth.getSession().then(({data})=>{const s=data&&data.session;if(!s)BOOTED=1;if(LINKERR&&!s){AU={mode:'in',resend:1,why:/expired|invalid/i.test(LINKERR)?'That email link expired or was already used. If you already confirmed, just log in. If not, type your email and tap Send the confirm email again.':LINKERR};S.v='auth';save();draw();LINKERR=''}if(s&&RECOVER){AU={mode:'in'};S.v='newpw';return draw()}if(S.v==='newpw'){S.v='welcome';save();draw()}if(s)afterLogin(s.user.id,false);else if(CVIEWS.includes(S.v)||S.role==='carrier'){S.v='welcome';save();draw()}else draw()}).catch(()=>{});
+  sb.auth.getSession().then(({data})=>{const s=data&&data.session;if(!s)BOOTED=1;if(LINKERR&&!s){AU={mode:'in',resend:1,why:/expired|invalid/i.test(LINKERR)?'That email link expired or was already used. If you already confirmed, just log in. If not, type your email and tap Send the confirm email again.':LINKERR};S.v='auth';save();draw();LINKERR=''}if(s&&RECOVER){AU={mode:'in'};S.v='newpw';return draw()}if(S.v==='newpw'){S.v='welcome';save();draw()}if(s)afterLogin(s.user.id,false);else if(!PV&&(CVIEWS.includes(S.v)||S.role==='carrier')){S.v='welcome';save();draw()}else draw()}).catch(()=>{});
   sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')ME=null;if(ev==='PASSWORD_RECOVERY'&&S.v!=='newpw'){RECOVER=true;AU={mode:'in'};S.v='newpw';draw()}if(ev==='USER_UPDATED'&&S.cver==='code'&&!CD.busy)setTimeout(sendCode,300)});
 }
 /* open on the home screen: every fresh launch, and after 30+ minutes in the background.
