@@ -438,22 +438,22 @@ setup:()=>`<div class="pg">
   <label class="fl"><span class="lbl">Your biggest pet peeve in the cab <span class="mute" style="font:600 13px Barlow;text-transform:none;letter-spacing:0">· optional</span></span><input id="pv" placeholder="e.g. Dirty bunk, loud phone calls" maxlength="60" value="${esc(S.me.peeve||'')}" aria-label="Pet peeve"></label>
   <button class="btn" data-next>${S.ver.cdl?'Save':'Next: Your CDL'}</button><div aria-hidden="true" style="flex:none;height:calc(72px + env(safe-area-inset-bottom))"></div></div>`,
 
-verify:()=>{const c=S.ver.cdl,psp=S.psp;
+verify:()=>{const c=S.ver.cdl,psp=S.psp,fm=VFROM==='me'&&ME;
   return `<div class="pg">
-  ${backBtn('data-go="setup"','Back')}
-  <div class="steps"><i class="on">01 RIG</i><b class="on"></b><i class="on">02 CDL</i><b></b><i>03 ROLL</i></div>
-  ${plate('Your CDL & record','STEP 2 · OPTIONAL')}
+  ${fm?backBtn('data-tabgo="me"','My Rig'):backBtn('data-go="setup"','Back')}
+  ${fm?'':'<div class="steps"><i class="on">01 RIG</i><b class="on"></b><i class="on">02 CDL</i><b></b><i>03 ROLL</i></div>'}
+  ${plate('Your CDL & record',fm?'OPTIONAL':'STEP 2 · OPTIONAL')}
   <p class="mute" style="margin:0">Carriers confirm your CDL and driving record with official records when they hire you. That's the law. This step helps co-drivers and carriers see you're serious first.</p>
-  <div class="card vstep" style="border-left:4px solid ${c===1?'var(--ok)':'var(--org)'}"><div class="ic">${svg(P.card,28,c===1?'#4ade80':'#ff6a13')}</div><div style="flex:1"><div class="lbl">CDL info</div><div class="mute sm">${c===1&&S.cdl?`Class ${esc(S.cdl.cls)}${S.cdl.end&&S.cdl.end.length?' · '+esc(S.cdl.end.join('')):''} · ${esc(S.cdl.st)} · shown as driver-stated`:'Class, endorsements, state. 1 minute.'}</div></div>${c===1?`<button class="pill" style="padding:0 16px" data-go="vcdl">Edit</button>`:`<button class="pill on" style="padding:0 16px" data-go="vcdl">Start</button>`}</div>
+  <div class="card vstep" style="border-left:4px solid ${c===1?'var(--ok)':'var(--org)'}"><div class="ic">${svg(P.card,28,c===1?'#4ade80':'#ff6a13')}</div><div style="flex:1"><div class="lbl">CDL info</div><div class="mute sm">${c===1&&S.cdl?`Class ${esc(S.cdl.cls)}${S.cdl.end&&S.cdl.end.length?' · '+esc(S.cdl.end.join('')):''} · ${esc(S.cdl.st)} · shown as driver-stated`:'Class, endorsements, state. 1&nbsp;minute.'}</div></div>${c===1?`<button class="pill" style="padding:0 16px" data-go="vcdl">Edit</button>`:`<button class="pill on" style="padding:0 16px" data-go="vcdl">Start</button>`}</div>
   <div class="card vstep" style="border-left:4px solid ${psp?'var(--ok)':'var(--org)'}"><div class="ic">${svg(P.shield,28,psp?'#4ade80':'#ff6a13')}</div><div style="flex:1"><div class="lbl">Safety history (PSP)</div><div class="mute sm">${psp?'Shared. Only carriers you apply to can open it.':'Your FMCSA crash and inspection report. $10 from FMCSA.'}</div></div>${psp?svg(P.check,30,'#4ade80',3):`<button class="pill on" style="padding:0 16px" data-go="vpsp">Start</button>`}</div>
-  ${(()=>{if(IDR.ready===undefined)setTimeout(idPing,0);if(!IDR.ready)return '';
+  ${(()=>{if(IDR.ready===undefined){setTimeout(idPing,0);return `<div class="card vstep" style="border-left:4px solid var(--org)"><div class="ic">${svg(P.face,28,'#ff6a13')}</div><div style="flex:1"><div class="lbl">ID + selfie check</div><div class="mute sm">Loading…</div></div></div>`}if(!IDR.ready)return '';
     const st=S.idst||'none',ok=st==='verified';
     const right=ok?svg(P.check,30,'#4ade80',3):st==='pending'?`<button class="pill" style="padding:0 14px" data-idchk>${IDR.busy?'Checking…':'Check'}</button>`:`<button class="pill on" style="padding:0 16px" data-idgo>${IDR.busy?'Opening…':st==='failed'?'Try again':'Start'}</button>`;
     const sub=ok?'Verified. Your profile shows an ID verified badge.':st==='pending'?'Finish the scan in the window that opened, then tap Check.':st==='failed'?'That one didn\'t pass. Use your real license in good light.':'Scan your license and take a quick selfie. 2 minutes, free for you.';
     return `<div class="card vstep" style="border-left:4px solid ${ok?'var(--ok)':'var(--org)'}"><div class="ic">${svg(P.face,28,ok?'#4ade80':'#ff6a13')}</div><div style="flex:1"><div class="lbl">ID + selfie check${IDR.test?' <span class="tag y" style="margin:0 0 0 6px">Test mode · only you see this</span>':''}</div><div class="mute sm">${sub}</div></div>${right}</div>`})()}
   ${IDR.ready&&S.idst!=='verified'?'<p class="mute sm" style="margin:0">Stripe runs the ID check. Shotgun Sitter never sees or keeps your license photo or selfie, only whether it passed.</p>':''}
   <div class="spacer"></div>
-  <button class="btn" data-go2="matches">${c===1?'See my matches':'Skip for now — see matches'}</button></div>`},
+  ${fm?'<button class="btn" data-tabgo="me">Done</button>':`<button class="btn" data-go2="matches">${c===1?'See my matches':'Skip for now — see matches'}</button>`}</div>`},
 
 vpsp:()=>`<div class="pg">
   ${backBtn('data-go="verify"','Back')}
@@ -623,7 +623,7 @@ me:()=>`<div class="pg">
   <div class="card rig" style="align-items:center;text-align:center"><i class="bolt" style="left:12px"></i><i class="bolt" style="right:12px"></i>${meAv(96)}${ME?`<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><label class="phbtn">${PHB?'Saving…':PHU[ME]?'Change photo':'Add photo'}<input type="file" accept="image/*" data-phfile hidden ${PHB?'disabled':''}></label>${PHU[ME]&&!PHB?'<button class="phbtn" data-phdel style="color:#ff8a8a">Remove</button>':''}</div><span class="mute sm">Take a selfie or pick a photo. Only signed-in drivers and carriers see it.</span>`:''}<div class="handle">${esc(S.me.handle||S.me.name||'My rig')}</div>${S.me.handle&&S.me.name?`<span class="mute sm">Real name: ${esc(S.me.name)} · shown only after you both say yes to teaming up or an interview</span>`:''}<span class="city">${svg(P.pin,16,'#ff6a13')}${esc(S.me.city||'Home city not set')}</span>
   <div>${S.idst==='verified'?`<span class="tag g">${svg(P.check,14,'#4ade80',3)}ID verified</span>`:''}${S.founding?'<span class="tag" style="border-color:var(--org);color:var(--org)">★ Founding Driver</span>':''}${S.ver.cdl===1?'<span class="tag">CDL info: driver-stated</span>':'<span class="tag y">CDL info not added</span>'}${S.psp?`<span class="tag g">${svg(P.shield,14,'#4ade80',2.6)}Safety history shared</span>`:''}</div></div>
   ${S.cdl&&S.ver.cdl===1?`<div class="card" style="flex-direction:row;justify-content:space-between"><span class="mute">CDL</span><b>Class ${S.cdl.cls}${S.cdl.end.length?' · '+S.cdl.end.join(''):''} · ${S.cdl.st}</b></div>`:''}<div class="card ans"><h2>My answers</h2>${Q.map(([k,l,o])=>{const v=A(S.me[k]).filter(i=>has(i)&&o[i]);return `<div class="r"><span>${l}</span>${v.length?`<b>${v.map(i=>o[i]).join(' / ')}</b>`:'<em>Tap Edit to answer</em>'}</div>`}).join('')}</div>
-  <div class="row"><button class="btn ghost" data-go="setup">Edit</button><button class="btn ghost" data-go="verify">CDL &amp; record</button></div>
+  <div class="row"><button class="btn ghost" data-go="setup">Edit</button><button class="btn ghost" data-vme>CDL &amp; record</button></div>
   <button class="btn ghost" data-tabgo="trial">${(()=>{const n=incoming().length,t=curTrial();const rn=TR.runs.find(a=>runState(a)==='running');return rn?`Shakedown Run · day ${Math.min(14,sDay(rn))} of 14`:n?`Team up · ${n} invite${n>1?'s':''}`:t&&t.status==='team'?'My team':t&&t.status==='active'?'Team up · meet-up':'Team up'})()}</button>
   ${S.admin?`<button class="btn" data-go="admin">Owner: reports &amp; messages</button>`:''}
   ${alertRow()}
@@ -933,7 +933,7 @@ cco:()=>{const c=S.co;return `<div class="pg">
 const fkey=el=>{if(!el||!el.matches||!el.matches('input,textarea,select'))return null;if(el.id)return '#'+el.id;for(const k of ['a','rp','ct','c','p','f','rw','cc']){if(k in el.dataset)return `[data-${k}="${el.dataset[k]}"]`}return null};
 let BOOTED=0;const OPENV=['welcome','auth','newpw','contact'];
 /* not logged in: only the first page, sign-up/log-in and contact. Old answers saved on the phone from before an account are cleared. */
-let LASTVK='';
+let LASTVK='',VFROM='';
 function draw(){
   if(BOOTED&&!ME&&!PV&&(!OPENV.includes(S.v)||S.answered)){const v=OPENV.includes(S.v)?S.v:'welcome';S=fresh();S.v=v;save()}
   const ae=document.activeElement,ak=$('app').contains(ae)?fkey(ae):null,av=ak&&ae.type!=='checkbox'&&ae.type!=='file'?ae.value:null;let s0=null,s1=null;try{s0=ae.selectionStart;s1=ae.selectionEnd}catch(_){}
@@ -996,6 +996,7 @@ $('app').addEventListener('click',e=>{
   if('idgo' in ds)return idStart();
   if('idchk' in ds)return idStatus();
   if(ds.go==='vcdl'&&S.cdl&&!D.edit){D={cls:S.cdl.cls||'A',end:A(S.cdl.end).slice(),st:S.cdl.st||'',exp:S.cdl.exp||'',agree:true,edit:1}}
+  if('vme' in ds){VFROM='me';return go('verify')}
   if(ds.go)return go(ds.go);
   if(ds.go2){S.tab=ds.go2;return go('app')}
   if('carrier' in ds)return carrierStart();
