@@ -50,11 +50,11 @@ elif '_error' not in loc:
 print('  App description, feedback email and privacy page set.')
 rd = soft('GET', f'/v1/apps/{app}/betaAppReviewDetail')
 if rd.get('data'):
-    soft('PATCH', f"/v1/betaAppReviewDetails/{rd['data']['id']}", {'data': {'type': 'betaAppReviewDetails', 'id': rd['data']['id'], 'attributes': {
+    if rd['data']['attributes'].get('contactEmail'): soft('PATCH', f"/v1/betaAppReviewDetails/{rd['data']['id']}", {'data': {'type': 'betaAppReviewDetails', 'id': rd['data']['id'], 'attributes': {
         'notes': 'Sign up is free with any email address. Confirm the email link, then pick Driver or I am hiring to see the matching screens.'}}})
     a = rd['data']['attributes']
     left = [n for n, k in (('contact name', 'contactFirstName'), ('contact phone', 'contactPhone'), ('contact email', 'contactEmail')) if not a.get(k)]
-    print('  Notes for Apple set.' + (' Still needed in App Store Connect (TestFlight, Test Information): ' + ', '.join(left) + '.' if left else ''))
+    print('  Notes for Apple: ' + ('set.' if a.get('contactEmail') else 'waiting on contact info.') + (' Still needed in App Store Connect (TestFlight, Test Information): ' + ', '.join(left) + '.' if left else ''))
 if builds['data']:
     b0 = builds['data'][0]
     wt = ('Please try: sign up with your email, confirm it, make your profile and deal breakers, browse matches, '
@@ -62,11 +62,11 @@ if builds['data']:
     bl = soft('GET', f"/v1/builds/{b0['id']}/betaBuildLocalizations", limit='20')
     ben = [x for x in bl.get('data', []) if x['attributes'].get('locale') == 'en-US']
     if ben:
-        soft('PATCH', f"/v1/betaBuildLocalizations/{ben[0]['id']}", {'data': {'type': 'betaBuildLocalizations', 'id': ben[0]['id'], 'attributes': {'whatToTest': wt}}})
+        soft('PATCH', f"/v1/betaBuildLocalizations/{ben[0]['id']}", {'data': {'type': 'betaBuildLocalizations', 'id': ben[0]['id'], 'attributes': {'whatsNew': wt}}})
     elif '_error' not in bl:
-        soft('POST', '/v1/betaBuildLocalizations', {'data': {'type': 'betaBuildLocalizations', 'attributes': {'locale': 'en-US', 'whatToTest': wt},
+        soft('POST', '/v1/betaBuildLocalizations', {'data': {'type': 'betaBuildLocalizations', 'attributes': {'locale': 'en-US', 'whatsNew': wt},
              'relationships': {'build': {'data': {'type': 'builds', 'id': b0['id']}}}}})
-    print(f"  What to test set for build {b0['attributes']['version']}.")
+    print(f"  What to test sent for build {b0['attributes']['version']} (see any Apple message above).")
 EXT = 'Truckers'
 eg = call('GET', f'/v1/apps/{app}/betaGroups', limit='50')['data']
 x = next((g for g in eg if not g['attributes'].get('isInternalGroup') and g['attributes']['name'] == EXT), None)
