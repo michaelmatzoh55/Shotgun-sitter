@@ -31,7 +31,7 @@ html{overscroll-behavior:none}
 <style>
 .ph{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background-color:#131518;background-image:repeating-linear-gradient(45deg,#ffffff06 0 3px,transparent 3px 14px),repeating-linear-gradient(-45deg,#00000040 0 3px,transparent 3px 14px);box-shadow:0 0 80px #000}
 .pg{flex:1;padding:max(18px,calc(env(safe-area-inset-top) + 8px)) 14px 22px;display:flex;flex-direction:column;gap:14px;animation:in .2s ease-out}
-@keyframes in{from{opacity:0}}
+@keyframes in{from{opacity:0}}#app.same .pg{animation:none}
 .plate{position:relative;padding:12px 18px;border-radius:4px;background:linear-gradient(180deg,#4a5159,#2a2f35 55%,#23272c);border:1px solid #5a626b;box-shadow:inset 0 1px 0 #ffffff30,0 6px 18px #000a}
 .plate::before,.plate::after{content:"";position:absolute;top:7px;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d7dce1,#6b737c 60%,#2a2f35)}
 .plate::before{left:7px}.plate::after{right:7px}
@@ -930,12 +930,17 @@ cco:()=>{const c=S.co;return `<div class="pg">
 const fkey=el=>{if(!el||!el.matches||!el.matches('input,textarea,select'))return null;if(el.id)return '#'+el.id;for(const k of ['a','rp','ct','c','p','f','rw','cc']){if(k in el.dataset)return `[data-${k}="${el.dataset[k]}"]`}return null};
 let BOOTED=0;const OPENV=['welcome','auth','newpw','contact'];
 /* not logged in: only the first page, sign-up/log-in and contact. Old answers saved on the phone from before an account are cleared. */
+let LASTVK='';
 function draw(){
   if(BOOTED&&!ME&&!PV&&(!OPENV.includes(S.v)||S.answered)){const v=OPENV.includes(S.v)?S.v:'welcome';S=fresh();S.v=v;save()}
   const ae=document.activeElement,ak=$('app').contains(ae)?fkey(ae):null,av=ak&&ae.type!=='checkbox'&&ae.type!=='file'?ae.value:null;let s0=null,s1=null;try{s0=ae.selectionStart;s1=ae.selectionEnd}catch(_){}
   if(S.v==='capp'&&S.ctab==='teams'&&S.co.kind==='oo')S.ctab='jobs';
   let f=S.v==='app'?V[S.tab]:S.v==='capp'?V['c'+S.ctab]:V[S.v];if(!f){S.v='welcome';f=V.welcome}
+  /* same screen redrawn (new data, a tap): no fade, and the 3D truck keeps running without blinking */
+  const vk=[S.v,S.tab,S.ctab,S.with].join('|'),same=vk===LASTVK;LASTVK=vk;$('app').classList.toggle('same',same);
+  const oldSc=$('scene3d');
   $('app').innerHTML=f()+((S.v==='app'||S.v==='profile')?tabs():S.v==='capp'?ctabs():'');
+  if(oldSc){const nsc=$('scene3d');if(nsc&&oldSc.classList.contains('live'))nsc.replaceWith(oldSc)}
   const ms=$('msgs');if(ms)ms.scrollTop=ms.scrollHeight;
   const c=$('sw');if(c)swipe(c);
   const sc=$('scene3d');if(sc&&window.__ssgl==='fail')sc.classList.add('nogl');
