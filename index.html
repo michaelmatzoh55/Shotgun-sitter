@@ -153,12 +153,12 @@ textarea{width:100%;border-radius:4px;border:1px solid var(--line);background:#0
 .ans .r{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-top:1px dashed #4a525b}
 .ans .r>span{font:600 14px/1.3 Oswald;letter-spacing:1.2px;text-transform:uppercase;color:#ffb37a;flex:1 1 auto}
 .ans .r>b{text-align:right;font-size:17px;flex:0 1 auto;max-width:58%}.ans .r>em{font-style:normal;color:var(--mute);text-align:right;flex:0 1 auto;max-width:50%}
-.pg.home{min-height:100vh;min-height:100dvh;gap:8px;padding-bottom:14px}html.full .pg.home{padding-bottom:max(16px,calc(env(safe-area-inset-bottom) + 6px))}
+.pg.home{min-height:100vh;min-height:100dvh;gap:8px;padding-bottom:8px}html.full .pg.home{padding-bottom:max(16px,calc(env(safe-area-inset-bottom) + 6px))}
 .pg.home .scene{height:auto;flex:1 0 auto;min-height:clamp(220px,31vh,330px);margin-top:calc(-1 * max(18px,calc(env(safe-area-inset-top) + 8px)))}
 .pg.home .brand{top:max(18px,calc(env(safe-area-inset-top) + 10px))}
 .pg.home h1{font-size:clamp(21px,6.2vw,26.5px);white-space:nowrap}
-.pg.home .perk{font-size:17px}.pg.home .perk i{width:34px;height:34px;background:#ff6a131f;border-color:#ff6a1399}.pg.home .sub{color:#dfe3e7;margin:0;font-size:18px}.pg.home .foot{color:#eef0f2;font-size:13.5px;text-align:center;margin:0;line-height:1.45}.pg.home .one{white-space:nowrap;font-size:clamp(11.5px,3.5vw,14px)}
-.pg.home .btn{min-height:46px;font-size:17px}.pg.home .btn svg{width:22px;height:22px}.pg.home .btn.mini{min-height:44px;font-size:16px;letter-spacing:.5px;box-shadow:inset 0 1px 0 #ffffff25,0 3px 0 #0b0c0e}
+.pg.home .perk{font-size:17px}.pg.home .perk i{width:34px;height:34px;background:#ff6a131f;border-color:#ff6a1399}.pg.home .sub{color:#dfe3e7;margin:0;font-size:18px}.pg.home .foot{color:#eef0f2;font-size:12.5px;text-align:center;margin:0;line-height:1.45}.pg.home .one{white-space:nowrap;font-size:clamp(11px,3.2vw,13px)}
+.pg.home .btn{min-height:52px;font-size:18.5px}.pg.home .btn svg{width:22px;height:22px}.pg.home .btn.mini{min-height:44px;font-size:16px;letter-spacing:.5px;box-shadow:inset 0 1px 0 #ffffff25,0 3px 0 #0b0c0e}
 
 </style>
 <div id="toast" class="toast" hidden></div>
@@ -427,11 +427,11 @@ welcome:()=>`<div class="pg home">${SCENE}
     <div class="perk"><i>${svg(P.check,24,'#ff6a13')}</i><span>Block or report anyone, anytime</span></div>
     <div class="perk"><i>${svg(P.road,24,'#ff6a13')}</i><span>14-day Shakedown Run once you're hired</span></div>
   </div>
-  ${ME?'':'<div class="lbl" style="text-align:center;color:#eef0f2;margin:2px 0 -4px;font-size:14px">Pick one to sign up</div>'}
+  ${ME?'':'<div class="lbl" style="justify-content:center;color:#eef0f2;margin:2px 0 -4px;font-size:14px">Pick one to sign up</div>'}
   <button class="btn" data-driver>${svg('<circle cx="12" cy="7" r="4" fill="#160800"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5z" fill="#160800"/>',24,'#160800')} I'm a driver</button>
   <button class="btn ghost" data-carrier>${svg(P.truck,30,'currentColor',2)} I'm hiring</button>
   ${ME&&S.role!=='carrier'||!hireLine()?'':`<p class="foot one" style="margin-top:-2px">${hireLine(1)}</p>`}
-  ${ME?'':'<button class="alink" style="min-height:36px;align-self:center;color:#eef0f2;margin:-6px 0;padding:6px;font-size:15px" data-login>Already have an account? <b>Log in</b></button>'}
+  ${ME?'':'<button class="alink" style="min-height:36px;align-self:center;color:#eef0f2;margin:-6px 0;padding:6px;font-size:14px" data-login>Already have an account? <b>Log in</b></button>'}
   <p class="foot">${ME?`Logged in as a ${S.role==='carrier'?'carrier':'driver'}${MYEMAIL?' ('+esc(MYEMAIL)+')':''} · <a href="#" data-logout style="color:var(--org);display:inline-block;padding:12px 4px">Log out</a>`:'<span class="one">'+countLine()+'</span><span class="one" style="display:block;margin-top:5px">Optional FMCSA safety report: $10, paid to FMCSA.</span>'}</p></div>`,
 
 setup:()=>`<div class="pg">
