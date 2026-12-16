@@ -166,6 +166,8 @@ function truck(){
     add(cyl(.53,.53,.34,40),rubber,0,0,0,0,0,H,w);
     add(new THREE.TorusGeometry(.47,.07,10,40),rubber,s*.15,0,0,0,H,0,w);
     add(cyl(.34,.34,.35,32),chrome,0,0,0,0,0,H,w);
+    add(new THREE.TorusGeometry(.345,.025,10,48),chrome,s*.176,0,0,0,H,0,w);
+    add(new THREE.TorusGeometry(.385,.018,8,48),black,s*.172,0,0,0,H,0,w);
     add(cyl(.11,.17,.1,24),chrome,s*.2,0,0,0,0,H,w);
     for(let i=0;i<10;i++){const a=i/10*Math.PI*2;add(cyl(.022,.022,.36,8),satin,0,Math.cos(a)*.22,Math.sin(a)*.22,0,0,H,w)}
     w.position.set(x,.53,z);G.add(w);return w};
@@ -177,10 +179,10 @@ function truck(){
   for(const s of[-1,1])add(new THREE.BoxGeometry(.1,.08,.04),amber,s*1.2,4.12,-4.17);
   add(new THREE.BoxGeometry(2.4,.5,.4),black,0,1.0,-4.4);
   // trailer wheels: tandem axle at the back, with its frame, mud flaps and rear bumper
-  add(new THREE.BoxGeometry(1.4,.22,3.4),black,0,1.12,-15.3);
-  for(const s of[-1,1]){wheel(s*1.08,-14.65,s);wheel(s*1.08,-15.95,s);
-    add(new THREE.BoxGeometry(.46,.05,2.6),black,s*1.08,1.12,-15.3);
-    add(new THREE.BoxGeometry(.5,.62,.03),rubber,s*1.08,.55,-16.75);
+  add(new THREE.BoxGeometry(1.4,.22,3.4),black,0,1.12,-14.8);
+  for(const s of[-1,1]){wheel(s*1.08,-14.15,s);wheel(s*1.08,-15.45,s);
+    add(new THREE.BoxGeometry(.46,.05,2.6),black,s*1.08,1.12,-14.8);
+    add(new THREE.BoxGeometry(.5,.62,.03),rubber,s*1.08,.55,-16.25);
     add(new THREE.BoxGeometry(.12,.08,.03),new THREE.MeshStandardMaterial({color:0xff2a10,emissive:0xff1a00,emissiveIntensity:2}),s*1.05,1.55,-18.22)}
   add(new THREE.BoxGeometry(2.3,.12,.12),satin,0,.72,-18.0);
   for(const s of[-1,1])add(new THREE.BoxGeometry(.08,.5,.08),satin,s*.9,.97,-18.0);
@@ -226,7 +228,7 @@ try{
   /* if the phone takes the 3D away (memory, app switch), show the still picture until it comes back */
   R.domElement.addEventListener('webglcontextlost',()=>{if(host)host.classList.remove('live')});
   build();
-  composer=new EffectComposer(R);composer.addPass(new RenderPass(scene,cam));
+  composer=new EffectComposer(R,new THREE.WebGLRenderTarget(390,380,{type:THREE.HalfFloatType,samples:4}));composer.addPass(new RenderPass(scene,cam));
   bloom=new UnrealBloomPass(new THREE.Vector2(390,380),.55,.4,.95);composer.addPass(bloom);composer.addPass(new OutputPass());
   window.__ssgl='ok';
   addEventListener('ss-draw',mount);addEventListener('resize',size);mount();
