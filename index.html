@@ -202,8 +202,7 @@ const DRIVERS=[
 const fresh=()=>({v:'welcome',me:{name:'',city:''},ver:{cdl:0,selfie:0,record:0},passed:[],with:null,chats:{},driving:false,trial:null,tab:'matches',role:null,co:{name:'',city:'',freight:[0],hm:0,trucks:2,pets:0,haz:0,minYrs:0,dot:'',mc:'',auth:false},cver:0,cRej:false,ctab:'jobs',real:[]});
 let S;
 try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem('ss-app3'))||{})}catch(e){S=fresh()}
-const PV=/[?&]preview=rig/.test(location.search);if(PV)S=Object.assign(fresh(),{v:'app',tab:'me',role:'driver',me:{handle:'Night Owl',name:'Mike Smith',city:'Clearwater, FL',rig:1,yrs:3,trans:0,teamx:0,home:0,run:0,freight:[0,1],smoke:0,cab:0}});
-const save=()=>{if(PV)return;try{localStorage.setItem('ss-app3',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem('ss-app3',JSON.stringify(S))}catch(e){}};
 const SB_URL='https://rsffywvecqheojszwems.supabase.co',SB_KEY='sb_publishable_8dUU8IdObxV4So6T5sd-lA_ISkLdHCF';
 let RECOVER=/type=recovery/.test(location.hash);
 /* the email link adds #access_token...&type=signup (or an error) to the address */
@@ -233,7 +232,7 @@ function pushGo(){const g=PUSHGO;if(!g||!ME)return;PUSHGO=null;
   S.tab='jobs';JL.loaded=0;go('app')}
 const alertRow=()=>!NATIVE||!ME?'':PUSHST==='granted'?`<p class="mute sm" style="text-align:center;margin:0">Alerts are on for messages and applications.</p>`:`<button class="btn ghost" data-pushon>${PUSHST==='denied'?'Alerts are off: how to turn on':'Turn on alerts'}</button>`;
 if(NATIVE)document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(!a)return;const h=a.getAttribute('href')||'';if(/^[a-z]+:/i.test(h))return;e.preventDefault();window.open(SITE+'/'+h.replace(/^\.?\//,''),'_blank')},true);
-let ME=PV?'00000000-0000-0000-0000-000000000000':null,AU={mode:'up'},RP={},CT={},ADM={};const CH={};
+let ME=null,AU={mode:'up'},RP={},CT={},ADM={};const CH={};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const toast=t=>{const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,Math.max(2200,String(t).length*55))};
@@ -932,7 +931,7 @@ let BOOTED=0;const OPENV=['welcome','auth','newpw','contact'];
 /* not logged in: only the first page, sign-up/log-in and contact. Old answers saved on the phone from before an account are cleared. */
 let LASTVK='';
 function draw(){
-  if(BOOTED&&!ME&&!PV&&(!OPENV.includes(S.v)||S.answered)){const v=OPENV.includes(S.v)?S.v:'welcome';S=fresh();S.v=v;save()}
+  if(BOOTED&&!ME&&(!OPENV.includes(S.v)||S.answered)){const v=OPENV.includes(S.v)?S.v:'welcome';S=fresh();S.v=v;save()}
   const ae=document.activeElement,ak=$('app').contains(ae)?fkey(ae):null,av=ak&&ae.type!=='checkbox'&&ae.type!=='file'?ae.value:null;let s0=null,s1=null;try{s0=ae.selectionStart;s1=ae.selectionEnd}catch(_){}
   if(S.v==='capp'&&S.ctab==='teams'&&S.co.kind==='oo')S.ctab='jobs';
   let f=S.v==='app'?V[S.tab]:S.v==='capp'?V['c'+S.ctab]:V[S.v];if(!f){S.v='welcome';f=V.welcome}
