@@ -203,11 +203,7 @@ const DRIVERS=[
 const fresh=()=>({v:'welcome',me:{name:'',city:''},ver:{cdl:0,selfie:0,record:0},passed:[],with:null,chats:{},driving:false,trial:null,tab:'matches',role:null,co:{name:'',city:'',freight:[0],hm:0,trucks:2,pets:0,haz:0,minYrs:0,dot:'',mc:'',auth:false},cver:0,cRej:false,ctab:'jobs',real:[]});
 let S;
 try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem('ss-app3'))||{})}catch(e){S=fresh()}
-const PQ=new URLSearchParams(location.search),PV=/^(driver|carrier)$/.test(PQ.get('preview')||'')?PQ.get('preview'):'';
-if(PV==='driver')S=Object.assign(fresh(),{v:PQ.get('v')||'app',tab:PQ.get('tab')||'me',role:'driver',me:{handle:'Night Owl',name:'Mike Smith',city:'Clearwater, FL',rig:1,yrs:3,trans:0,teamx:0,home:0,run:0,freight:[0,1],smoke:0,cab:0,pets:0,sleep:0,bunk:[0],music:0,cam:0,temp:1,sex:0,gender:0}});
-if(PV==='carrier')S=Object.assign(fresh(),{v:PQ.get('v')||'capp',ctab:PQ.get('tab')||'jobs',role:'carrier',cver:1,co:{name:'Lone Star Freight',city:'Dallas, TX',freight:[0,1],hm:0,trucks:12,pets:0,haz:0,minYrs:1,dot:'1234567',mc:'',auth:true,saved:1,kind:PQ.get('kind')||'fleet'}});
-if(PV&&+PQ.get('w')){const st=document.createElement('style');st.textContent='.ph{max-width:'+(+PQ.get('w'))+'px}';document.head.appendChild(st)}
-const save=()=>{if(PV)return;try{localStorage.setItem('ss-app3',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem('ss-app3',JSON.stringify(S))}catch(e){}};
 const SB_URL='https://rsffywvecqheojszwems.supabase.co',SB_KEY='sb_publishable_8dUU8IdObxV4So6T5sd-lA_ISkLdHCF';
 let RECOVER=/type=recovery/.test(location.hash);
 /* the email link adds #access_token...&type=signup (or an error) to the address */
@@ -237,7 +233,7 @@ function pushGo(){const g=PUSHGO;if(!g||!ME)return;PUSHGO=null;
   S.tab='jobs';JL.loaded=0;go('app')}
 const alertRow=()=>!NATIVE||!ME?'':PUSHST==='granted'?`<p class="mute sm" style="text-align:center;margin:0">Alerts are on for messages and applications.</p>`:`<button class="btn ghost" data-pushon>${PUSHST==='denied'?'Alerts are off: how to turn on':'Turn on alerts'}</button>`;
 if(NATIVE)document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(!a)return;const h=a.getAttribute('href')||'';if(/^[a-z]+:/i.test(h))return;e.preventDefault();window.open(SITE+'/'+h.replace(/^\.?\//,''),'_blank')},true);
-let ME=PV?'00000000-0000-0000-0000-000000000000':null,AU={mode:'up'},RP={},CT={},ADM={};const CH={};
+let ME=null,AU={mode:'up'},RP={},CT={},ADM={};const CH={};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const toast=t=>{const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>el.hidden=true,Math.max(2200,String(t).length*55))};
@@ -937,7 +933,7 @@ let BOOTED=0;const OPENV=['welcome','auth','newpw','contact'];
 /* not logged in: only the first page, sign-up/log-in and contact. Old answers saved on the phone from before an account are cleared. */
 let LASTVK='',VFROM='';
 function draw(){
-  if(BOOTED&&!ME&&!PV&&(!OPENV.includes(S.v)||S.answered)){const v=OPENV.includes(S.v)?S.v:'welcome';S=fresh();S.v=v;save()}
+  if(BOOTED&&!ME&&(!OPENV.includes(S.v)||S.answered)){const v=OPENV.includes(S.v)?S.v:'welcome';S=fresh();S.v=v;save()}
   const ae=document.activeElement,ak=$('app').contains(ae)?fkey(ae):null,av=ak&&ae.type!=='checkbox'&&ae.type!=='file'?ae.value:null;let s0=null,s1=null;try{s0=ae.selectionStart;s1=ae.selectionEnd}catch(_){}
   if(S.v==='capp'&&S.ctab==='teams'&&S.co.kind==='oo')S.ctab='jobs';
   let f=S.v==='app'?V[S.tab]:S.v==='capp'?V['c'+S.ctab]:V[S.v];if(!f){S.v='welcome';f=V.welcome}
@@ -1632,7 +1628,7 @@ async function withdrawApp(id,jid){if(!confirm('Withdraw this application?'))ret
   delete MYAPPS[jid];toast('Application withdrawn');draw()}
 if(sb){
   if(LINKERR){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-  sb.auth.getSession().then(({data})=>{const s=data&&data.session;if(!s)BOOTED=1;if(LINKERR&&!s){AU={mode:'in',resend:1,why:/expired|invalid/i.test(LINKERR)?'That email link expired or was already used. If you already confirmed, just log in. If not, type your email and tap Send the confirm email again.':LINKERR};S.v='auth';save();draw();LINKERR=''}if(s&&RECOVER){AU={mode:'in'};S.v='newpw';return draw()}if(S.v==='newpw'){S.v='welcome';save();draw()}if(s)afterLogin(s.user.id,false);else if(!PV&&(CVIEWS.includes(S.v)||S.role==='carrier')){S.v='welcome';save();draw()}else draw()}).catch(()=>{});
+  sb.auth.getSession().then(({data})=>{const s=data&&data.session;if(!s)BOOTED=1;if(LINKERR&&!s){AU={mode:'in',resend:1,why:/expired|invalid/i.test(LINKERR)?'That email link expired or was already used. If you already confirmed, just log in. If not, type your email and tap Send the confirm email again.':LINKERR};S.v='auth';save();draw();LINKERR=''}if(s&&RECOVER){AU={mode:'in'};S.v='newpw';return draw()}if(S.v==='newpw'){S.v='welcome';save();draw()}if(s)afterLogin(s.user.id,false);else if(CVIEWS.includes(S.v)||S.role==='carrier'){S.v='welcome';save();draw()}else draw()}).catch(()=>{});
   sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')ME=null;if(ev==='PASSWORD_RECOVERY'&&S.v!=='newpw'){RECOVER=true;AU={mode:'in'};S.v='newpw';draw()}if(ev==='USER_UPDATED'&&S.cver==='code'&&!CD.busy)setTimeout(sendCode,300)});
 }
 /* open on the home screen: every fresh launch, and after 30+ minutes in the background.
