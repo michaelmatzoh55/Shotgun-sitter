@@ -66,6 +66,8 @@ jobs:
           K=~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
           AUTH="-allowProvisioningUpdates -authenticationKeyPath $K -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID"
           echo "Build number $BUILD"
+          # each cloud Mac is new, so the development certificate the last one made can't be used here; clear it so Xcode can make a fresh one
+          python3 scripts/asc.py clearcidev
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/App.xcarchive archive \
             DEVELOPMENT_TEAM=$TEAM CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=$BUILD $AUTH | tail -40
