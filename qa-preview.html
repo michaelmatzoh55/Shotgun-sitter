@@ -342,9 +342,9 @@ function rotCard(me,d){if(!has(me.hrs)||!has(d.hrs))return '';const a=me.hrs+4,b
   return `<div class="card" style="border-left:4px solid ${nonstop?'var(--ok)':'var(--org)'};gap:8px"><div class="lbl">Your team rotation</div>
   <div style="font-size:17px">You drive <b>${a} hrs</b>, ${nm} drives <b>${b} hrs</b>, then you swap. Whoever's off rests in the bunk.</div>
   <div style="font:700 clamp(19px,5.6vw,24px) Oswald;text-transform:uppercase;color:${nonstop?'#4ade80':'var(--org)'}">Truck rolls about ${R.day} hrs a day</div>
-  ${nonstop?`<div style="font-size:16px">You each get 10+ hours off between shifts, so you can keep this going, with a 30-minute stop in any shift over 8 hours.</div>`
-  :`<div style="font-size:16px">Shifts this short can't run back to back all day. Each driver needs 10 hours off in a row, so the truck parks about ${park} hrs a day.</div><div style="font-size:16px">If you both drive 10 or 11 hrs, the truck rolls about 23 hrs a day.</div>`}
-  <div class="mute sm">Each driver can work 70 hrs in 8 days, counting fuel stops and inspections. Over a month that averages ${R.month>17.5?`about 17.5 hrs a day, or about ${R.month} if you take turns doing a 34-hour reset`:`about ${R.month} hrs a day`}.</div>
+  ${nonstop?`<div style="font-size:16px">You each get 10+ hours off between shifts, so you can keep this up. Take a 30-minute stop in any shift over 8 hrs.</div>`
+  :`<div style="font-size:16px">${a<10&&b<10?`Shifts this short don't give either of you 10 hours off in a row`:b<10?`${nm}'s ${b}-hr shift doesn't give you 10 hours off in a row`:`Your ${a}-hr shift doesn't give ${nm} 10 hours off in a row`}, so the truck parks about ${park} hrs a day. At 10 or 11 hrs each, it rolls about 23.</div>`}
+  <div class="mute sm">Over a month, the 70-hour limit (fuel stops and inspections count) brings it to ${R.month>17.5?`about 17.5 hrs a day, or about ${R.month} if you take turns on 34-hour resets`:`about ${R.month} hrs a day`}.</div>
   <div class="mute" style="font-size:13px">A guide based on FMCSA hours-of-service rules, not legal advice. Your ELD has the final word.</div></div>`}
 const noContact=t=>String(t||'').replace(/\S+@\S+/g,'').replace(/[\d\s().+-]{7,}/g,' ').replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,60);
 const mA=x=>{const v=A(x==null?0:x).filter(has);return v.length?v:[0]};
