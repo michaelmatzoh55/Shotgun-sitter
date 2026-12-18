@@ -309,7 +309,7 @@ const ov=(a,b)=>A(a).some(v=>A(b).includes(v));
 /* hours per shift: index 0-7 = 4-11 hrs. Old answers were a pace (0 max, 1 steady, 2 easy) */
 const HRSOLD=[7,4,2],hrsOf=a=>{const h=A(a.hrs)[0];if(has(h))return h>=0&&h<=7?h:null;const r=A(a.run)[0];return has(r)&&HRSOLD[r]!=null?HRSOLD[r]:null},hrsOk=(a,b)=>has(a)&&has(b)&&Math.abs(a-b)<=1;
 /* team rotation guide: steps a pair through 28 days in 15-min slices under FMCSA hours-of-service
-   (11 hrs driving, 14-hr window, 10 hrs off in a row resets, 30-min break after 8 hrs driving, 70 hrs in 8 days, 34 hrs off restarts).
+   (11 hrs driving, 14-hr window, 30 min of fuel/inspection work counted per shift, 10 hrs off in a row resets, 30-min break after 8 hrs driving, 70 hrs in 8 days, 34 hrs off restarts).
    Split sleeper is left out, so the numbers err on the safe side. a, b = hours per shift; the driver who isn't driving is off duty in the bunk. */
 const ROT={};function rotSim(a,b){const key=a+'-'+b;if(ROT[key])return ROT[key];const st=.25,N=28*96,D=[{s:a},{s:b}];
   for(const d of D)Object.assign(d,{drv:0,win:null,off:99,brk:0,log:[]});D[1].off=0;
@@ -319,7 +319,7 @@ const ROT={};function rotSim(a,b){const key=a+'-'+b;if(ROT[key])return ROT[key];
   for(let i=0;i<N;i++,t+=st){const o=D[1-cur],mid=turn<D[cur].s-1e-9;let w=-1;
     if(mid&&can(D[cur],t))w=cur;else if(mid&&o.off<10)w=-1;else if(can(o,t))w=1-cur;
     for(let k=0;k<2;k++){const d=D[k];if(k===w){if(d.off>=10){d.drv=0;d.win=null}if(d.off>=.5)d.brk=0;if(d.off>=34)d.log=[];if(d.win==null)d.win=t;d.drv+=st;d.brk+=st;d.log.push(t);d.off=0}else d.off+=st}
-    if(w===cur)turn+=st;else if(w>=0){cur=w;turn=st}r.push(w>=0?1:0)}
+    if(w===cur)turn+=st;else if(w>=0){cur=w;turn=st;D[w].log.push(t,t)}r.push(w>=0?1:0)}
   const sum=(x,y)=>r.slice(x*96,y*96).reduce((p,q)=>p+q,0)*st;
   return ROT[key]={day:Math.round(sum(0,5)/5),month:Math.round(sum(0,28)/28)}}
 function rotCard(me,d){if(!has(me.hrs)||!has(d.hrs))return '';const a=me.hrs+4,b=d.hrs+4,R=rotSim(a,b),nonstop=a>=10&&b>=10,park=Math.max(1,24-R.day),nm=first(d);
@@ -328,7 +328,7 @@ function rotCard(me,d){if(!has(me.hrs)||!has(d.hrs))return '';const a=me.hrs+4,b
   <div style="font:700 clamp(19px,5.6vw,24px) Oswald;text-transform:uppercase;color:${nonstop?'#4ade80':'var(--org)'}">Truck rolls about ${R.day} hrs a day</div>
   ${nonstop?`<div style="font-size:16px">You each get 10+ hours off between shifts, so you can keep this going, with a 30-minute stop in any shift over 8 hours.</div>`
   :`<div style="font-size:16px">Shifts this short can't run back to back all day. Each driver needs 10 hours off in a row, so the truck parks about ${park} hrs a day.</div><div style="font-size:16px">If you both drive 10 or 11 hrs, the truck rolls about 23 hrs a day.</div>`}
-  <div class="mute sm">Each driver can drive 70 hrs in 8 days, so over a month that's about ${R.month} hrs a day on average.</div>
+  <div class="mute sm">Each driver can work 70 hrs in 8 days, counting fuel stops and inspections. Over a month that averages ${R.month>17.5?`about 17.5 hrs a day, or about ${R.month} if you take turns doing a 34-hour reset`:`about ${R.month} hrs a day`}.</div>
   <div class="mute" style="font-size:13px">A guide based on FMCSA hours-of-service rules, not legal advice. Your ELD has the final word.</div></div>`}
 const noContact=t=>String(t||'').replace(/\S+@\S+/g,'').replace(/[\d\s().+-]{7,}/g,' ').replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,60);
 const mA=x=>{const v=A(x==null?0:x).filter(has);return v.length?v:[0]};
