@@ -325,7 +325,7 @@ const ROT={};function rotSim(a,b){const key=a+'-'+b;if(ROT[key])return ROT[key];
 function rotCard(me,d){if(!has(me.hrs)||!has(d.hrs))return '';const a=me.hrs+4,b=d.hrs+4,R=rotSim(a,b),nonstop=a>=10&&b>=10,park=Math.max(1,24-R.day),nm=first(d);
   return `<div class="card" style="border-left:4px solid ${nonstop?'var(--ok)':'var(--org)'};gap:8px"><div class="lbl">Your team rotation</div>
   <div style="font-size:17px">You drive <b>${a} hrs</b>, ${nm} drives <b>${b} hrs</b>, then you swap. Whoever's off rests in the bunk.</div>
-  <div style="font:700 24px Oswald;text-transform:uppercase;color:${nonstop?'#4ade80':'var(--org)'}">Truck rolls about ${R.day} hrs a day</div>
+  <div style="font:700 clamp(19px,5.6vw,24px) Oswald;text-transform:uppercase;color:${nonstop?'#4ade80':'var(--org)'}">Truck rolls about ${R.day} hrs a day</div>
   ${nonstop?`<div style="font-size:16px">You each get 10+ hours off between shifts, so you can keep this going, with a 30-minute stop in any shift over 8 hours.</div>`
   :`<div style="font-size:16px">Shifts this short can't run back to back all day. Each driver needs 10 hours off in a row, so the truck parks about ${park} hrs a day.</div><div style="font-size:16px">If you both drive 10 or 11 hrs, the truck rolls about 23 hrs a day.</div>`}
   <div class="mute sm">Each driver can drive 70 hrs in 8 days, so over a month that's about ${R.month} hrs a day on average.</div>
