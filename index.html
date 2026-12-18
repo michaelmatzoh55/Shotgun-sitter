@@ -193,7 +193,7 @@ const Q=[
   ['trans','Can you drive a manual (stick)?',['Yes','No']],
   ['teamx','Driven team before?',['Yes','No, first time']],
   ['home','Home time',['Weekly','Every 2 wks','Monthly']],
-  ['run','Hours you want to drive a day',['10-11 hrs','8-10 hrs','Under 8 hrs']],
+  ['run','How many hours you drive per shift',['10-11 hrs','8-10 hrs','Under 8 hrs']],
   ['freight','Freight you want',['Dry van','Reefer','Flatbed','Tanker']],
   ['smoke','You smoke or vape',['No','Smoke','Vape']],
   ['cab','Smoking in the cab',['No smoking','Outside only','Fine with it']],
@@ -281,7 +281,7 @@ function fit(d){
   const say=(good,txt,pen)=>{why.push([good,txt]);if(!good)s-=pen};
   const rl=rigLine(me.rig,d.rig);if(rl)say(true,rl,0);
   say(ov(me.home,d.hm),ov(me.home,d.hm)?'Home time works':'Different home time',15);
-  say(ov(me.run,d.run),ov(me.run,d.run)?'Wants the same driving hours':'Wants different driving hours',10);
+  say(ov(me.run,d.run),ov(me.run,d.run)?'Same hours per shift':'Different hours per shift',10);
   {const [ok,txt]=smokeFit(me,d);say(ok,txt,25)}
   const petOk=!(me.pets===0&&d.pets===1)&&!(d.pets===0&&me.pets===1);
   say(petOk,petOk?'Pets: no problem':(d.pets===1?'Rides with a dog — you said no pets':"No pets allowed — you have one"),20);
@@ -519,7 +519,7 @@ matches:()=>{
 
 profile:()=>{const d=drv(S.with);if(!d){const p=who(S.with);if(p&&p.real&&p.role!=='carrier')return lite(p);S.v='app';S.tab='matches';return V.matches()}const me=S.me,{score}=fit(d);
   const L=(k,i)=>A(i).map(x=>Q.find(q=>q[0]===k)[2][x]).join(' / ');
-  const rows=[...(has(me.rig)&&has(d.rig)?[['Drives as',L('rig',me.rig),L('rig',d.rig),true]]:[]),...(has(me.yrs)&&has(d.yrs)?[['Years',L('yrs',me.yrs),L('yrs',d.yrs),true]]:[]),['Home',L('home',me.home),L('home',d.hm),ov(me.home,d.hm)],['Drive hours',L('run',me.run),L('run',d.run),ov(me.run,d.run)],['Smokes',L('smoke',me.smoke),L('smoke',d.smoke),smokeFit(me,d)[0]],...(has(me.cab)&&has(d.cab)?[['In the cab',L('cab',me.cab),L('cab',d.cab),smokeFit(me,d)[0]]]:[]),['Pets',L('pets',me.pets),L('pets',d.pets),!(me.pets===0&&d.pets===1)&&!(d.pets===0&&me.pets===1)],...(has(me.sleep)&&has(d.sleep)?[['Shift',L('sleep',me.sleep),L('sleep',d.sleep),shiftOk(me.sleep,d.sleep)]]:[]),...(bunkOk(me.bunk,d.bunk)!==null?[['Bunk',L('bunk',me.bunk),L('bunk',d.bunk),bunkOk(me.bunk,d.bunk)]]:[]),...(has(me.teamx)&&has(d.teamx)?[['Team before',L('teamx',me.teamx),L('teamx',d.teamx),true]]:[]),...(has(me.music)&&has(d.music)?[['Music',L('music',me.music),L('music',d.music),musicOk(me.music,d.music)]]:[]),...(A(me.freight).filter(has).length&&A(d.freight).filter(has).length?[['Freight',L('freight',me.freight),L('freight',d.freight),ov(me.freight,d.freight)]]:[]),...(has(me.trans)&&has(d.trans)?[['Drives stick',L('trans',me.trans),L('trans',d.trans),true]]:[]),...(has(me.cam)&&has(d.cam)?[['Cameras',L('cam',me.cam),L('cam',d.cam),me.cam===d.cam]]:[]),...(has(me.temp)&&has(d.temp)?[['Cab temp',L('temp',me.temp),L('temp',d.temp),!((me.temp===0&&d.temp===1)||(me.temp===1&&d.temp===0))]]:[])];
+  const rows=[...(has(me.rig)&&has(d.rig)?[['Drives as',L('rig',me.rig),L('rig',d.rig),true]]:[]),...(has(me.yrs)&&has(d.yrs)?[['Years',L('yrs',me.yrs),L('yrs',d.yrs),true]]:[]),['Home',L('home',me.home),L('home',d.hm),ov(me.home,d.hm)],['Hours per shift',L('run',me.run),L('run',d.run),ov(me.run,d.run)],['Smokes',L('smoke',me.smoke),L('smoke',d.smoke),smokeFit(me,d)[0]],...(has(me.cab)&&has(d.cab)?[['In the cab',L('cab',me.cab),L('cab',d.cab),smokeFit(me,d)[0]]]:[]),['Pets',L('pets',me.pets),L('pets',d.pets),!(me.pets===0&&d.pets===1)&&!(d.pets===0&&me.pets===1)],...(has(me.sleep)&&has(d.sleep)?[['Shift',L('sleep',me.sleep),L('sleep',d.sleep),shiftOk(me.sleep,d.sleep)]]:[]),...(bunkOk(me.bunk,d.bunk)!==null?[['Bunk',L('bunk',me.bunk),L('bunk',d.bunk),bunkOk(me.bunk,d.bunk)]]:[]),...(has(me.teamx)&&has(d.teamx)?[['Team before',L('teamx',me.teamx),L('teamx',d.teamx),true]]:[]),...(has(me.music)&&has(d.music)?[['Music',L('music',me.music),L('music',d.music),musicOk(me.music,d.music)]]:[]),...(A(me.freight).filter(has).length&&A(d.freight).filter(has).length?[['Freight',L('freight',me.freight),L('freight',d.freight),ov(me.freight,d.freight)]]:[]),...(has(me.trans)&&has(d.trans)?[['Drives stick',L('trans',me.trans),L('trans',d.trans),true]]:[]),...(has(me.cam)&&has(d.cam)?[['Cameras',L('cam',me.cam),L('cam',d.cam),me.cam===d.cam]]:[]),...(has(me.temp)&&has(d.temp)?[['Cab temp',L('temp',me.temp),L('temp',d.temp),!((me.temp===0&&d.temp===1)||(me.temp===1&&d.temp===0))]]:[])];
   return `<div class="pg">
   <button class="pill" style="align-self:flex-start;padding:0 16px;display:flex;align-items:center;gap:4px" data-back>${svg(P.back,20)}Matches</button>
   <div class="card"><div class="vs">${meAv(72)}<b>VS</b>${av(d,72)}</div>
