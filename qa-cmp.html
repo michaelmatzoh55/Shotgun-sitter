@@ -1,6 +1,0 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>cmp</title>
-<style>body{margin:0;background:#333;display:flex;gap:16px;align-items:flex-start;font:13px sans-serif;color:#fff}iframe{border:0;display:block;background:#000}pre{white-space:pre-wrap;width:300px}</style></head>
-<body><div><div>NOW</div><iframe id="a" width="402"></iframe></div><div><div>NEW</div><iframe id="b" width="402"></iframe></div><pre id="m">measuring…</pre>
-<script>const q=new URLSearchParams(location.search),h=q.get('h')||874;a.height=b.height=h;
-try{localStorage.removeItem('ss-app3')}catch(e){}a.src='index.html?cmp=1';b.src='qa-first.html?cmp=1';
-setTimeout(()=>{const r=[];for(const [n,f] of [['now',a],['new',b]]){const d=f.contentDocument;d.querySelectorAll('.foot .one').forEach(e=>r.push(n+': '+e.scrollWidth+' of '+e.parentElement.clientWidth+'px, '+getComputedStyle(e).fontSize+': '+e.textContent));r.push(n+' page scrollH '+d.documentElement.scrollHeight+' vs '+h)}m.textContent=r.join('\n')},6000);</script></body></html>
