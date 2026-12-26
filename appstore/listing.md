@@ -42,7 +42,7 @@ Once a carrier hires you as a team, you get a 14-day Shakedown Run. If it isn't 
 TEAM JOBS FROM CHECKED CARRIERS
 Carriers post team jobs after their USDOT number, operating authority and insurance are checked against FMCSA records. Owner-operators can post a co-driver seat too. Apply alone or with your partner.
 
-Drivers never pay Shotgun Sitter. Sharing your FMCSA safety report (PSP) is optional; FMCSA charges $10 for it on its own site. Carriers post jobs at no cost and pay a placement fee only when a team they hire is still together after the 14-day Shakedown Run.
+No fee to join or match. Sharing your FMCSA safety report (PSP) is optional; FMCSA charges $10 for it on its own site. Posting jobs costs nothing. Companies and owner-operators pay a placement fee only when someone they hire is still together after the 14-day Shakedown Run.
 
 ## Keywords (100 max)
 team driver,co-driver,trucker,CDL,truck driver,team trucking,OTR,carrier,trucking jobs,partner
@@ -77,7 +77,7 @@ USER SAFETY (1.2)
 Every profile and chat has Block and Report. Messages with threats or slurs are blocked before they send. When two different users report the same account, it is hidden right away until we review it. Reports are reviewed within 24 hours. Users must agree to the Terms (18+, zero tolerance for abusive content) to make an account. Contact us is inside the app (My Rig or My Co > Contact us) and at shotgunsitterapp@gmail.com.
 
 PAYMENTS (3.1)
-Drivers never pay Shotgun Sitter. Nothing in the app is unlocked by a payment, and the app sells no digital content.
+No fee to join or match: making an account, matching, chat, team up, applying and the ID check are free for everyone. Nothing in the app is unlocked by a payment, and the app sells no digital content.
 Carriers pay a placement fee for a real-world hiring service: $999 when a company hires a two-driver team, $199 when an owner-operator hires a co-driver, no fee on a solo hire. It is charged only if the hired team is still together after its 14-day Shakedown Run, to a card the carrier saves on Stripe's own checkout page (opened in Safari). Posting jobs costs nothing. We believe this falls under guideline 3.1.3(e) (services consumed outside the app).
 Drivers may choose to share their FMCSA Pre-employment Screening Program (PSP) report. If they want one, they buy it from FMCSA's official PSP website for $10, paid to FMCSA. We don't sell it and get no money from it.
 

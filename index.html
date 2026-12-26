@@ -440,10 +440,10 @@ async function loadCounts(){if(!sb||CNT)return;try{const {data}=await sb.rpc('ap
 function hireLine(one){const n=CNT&&CNT.hire_left;if(n===0)return '';return `<b style="color:var(--org)">★ First 10 companies get their first hire free${typeof n==='number'?(one?` · ${n} left`:`<br>${n} spot${n===1?'':'s'} left`):''}</b>`}
 const SHOW_TOTALS_AT=500;
 const PSP_NOTE='Optional: add your FMCSA safety report so carriers can see your record. FMCSA charges $10 for it.';
-function countLine(){setTimeout(loadCounts,0);const c=CNT;if(!c)return 'Free for drivers. Always.';
-  if(c.drivers>=SHOW_TOTALS_AT)return `Free for drivers. ${c.drivers.toLocaleString()} drivers · ${c.carriers.toLocaleString()} checked carriers`;
-  if(c.founding_left>0)return `Free for drivers. <b style="color:var(--org)">★ ${c.founding_left} Founding Driver spot${c.founding_left===1?'':'s'} left</b>`;
-  return c.new_week>=10?`Free for drivers. ${c.new_week} drivers joined this week`:'Free for drivers. Always.'}
+function countLine(){setTimeout(loadCounts,0);const c=CNT;if(!c)return 'No fee to join or match.';
+  if(c.drivers>=SHOW_TOTALS_AT)return `No fee to join or match. ${c.drivers.toLocaleString()} drivers · ${c.carriers.toLocaleString()} checked carriers`;
+  if(c.founding_left>0)return `No fee to join or match. <b style="color:var(--org)">★ ${c.founding_left} Founding Driver spot${c.founding_left===1?'':'s'} left</b>`;
+  return c.new_week>=10?`No fee to join or match. ${c.new_week} drivers joined this week`:'No fee to join or match.'}
 const FEE_LINE="Free to post jobs. You pay only when a hire works out: $999 per team, $199 per owner-operator co-driver, charged on day 15 if they're still together.";
 const V={
 welcome:()=>`<div class="pg home">${SCENE}
@@ -684,7 +684,7 @@ auth:()=>`<div class="pg">
   <button type="submit" class="btn" ${AU.busy?'disabled':''}>${AU.busy?'One sec…':AU.mode==='in'?'Log in':'Create account'}</button></form>
   ${AU.mode==='in'?'<button class="alink" data-forgot>Forgot password?</button>':''}
   <button class="alink" data-authmode>${AU.mode==='in'?'New here? <b>Make an account</b>':'Already have an account? <b>Log in</b>'}</button>
-  ${AU.role==='carrier'?`<p class="mute sm" style="text-align:center;margin:0">${hireLine()?hireLine()+'<br>':''}${FEE_LINE}</p>`:'<p class="mute sm" style="text-align:center;margin:0">Drivers never pay Shotgun Sitter.<br>'+PSP_NOTE+'</p>'}</div>`,
+  ${AU.role==='carrier'?`<p class="mute sm" style="text-align:center;margin:0">${hireLine()?hireLine()+'<br>':''}${FEE_LINE}</p>`:'<p class="mute sm" style="text-align:center;margin:0">No fee to join or match.<br>'+PSP_NOTE+'</p>'}</div>`,
 newpw:()=>`<div class="pg">
   ${plate('New password','SHOTGUN SITTER')}
   <label class="fl"><span class="lbl">New password</span><input type="password" data-a="pw" value="${esc(AU.pw||'')}" autocomplete="new-password" placeholder="At least 8 characters"></label>
