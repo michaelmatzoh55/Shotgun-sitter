@@ -173,7 +173,7 @@ html:has(.pg.home),html:has(.pg.home) body{overflow:hidden}
 const AS=(new URLSearchParams(location.search).get('as'))||'driver';
 const now=Date.now(),ago=h=>new Date(now-h*3600e3).toISOString();
 const MEA={rig:0,yrs:2,trans:0,teamx:0,home:[0],hrs:7,freight:[0],smoke:[0],cab:0,pets:0,sleep:2,bunk:[1],music:1,cam:0,temp:2,sex:0,gender:0};
-const D=(id,h,c,y,a)=>({id,role:'driver',handle:h,city:c,years_exp:y,answers:{me:Object.assign({},MEA,a)},cdl_status:'stated',founding:true,psp_shared:false,id_status:'verified',banned:false,looking:true,company:null,carrier_status:'none'});
+const D=(id,h,c,y,a)=>({id,role:'driver',handle:h,city:c,years_exp:y,answers:{me:Object.assign({},MEA,a),cdl:{cls:'A',end:[],st:c.slice(-2),exp:''}},cdl_status:'stated',founding:true,psp_shared:id==='d1',id_status:'verified',banned:false,looking:true,company:null,carrier_status:'none'});
 const CO={id:'qa-co',role:'carrier',handle:null,company:'Gulf Coast Haulers',name:'Gulf Coast Haulers',city:'Clearwater, FL',answers:{co:{hm:1,end:[0],haz:0,rec:1,kind:'co',pets:0,team:1,minYrs:1,trucks:0,freight:[0]}},cdl_status:'none',carrier_status:'approved',is_admin:false,psp_shared:false,founding:true,id_status:'none',fmcsa:{proof:'owner_demo',result:'approved'}};
 const ME_D=Object.assign(D('qa-driver','Night Owl','Tulsa, OK',2,{}),{is_admin:false,fmcsa:null,answers:{me:MEA,cdl:{cls:'A',end:[],st:'OK',exp:''}}});
 const T={
