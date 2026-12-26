@@ -7,7 +7,7 @@ iframe{display:block;border:0;width:430px;height:878px;background:#000}</style><
 <iframe id="f"></iframe></div></div>
 <script>const q=new URLSearchParams(location.search),f=document.getElementById('f');
 document.getElementById('out').style.top=(-(+q.get('y')||0))+'px';
-f.onload=()=>{const d=f.contentDocument,st=d.createElement('style');st.textContent='.tabs{padding-bottom:30px!important}';d.head.appendChild(st);
+f.onload=()=>{const d=f.contentDocument,st=d.createElement('style');st.textContent='.tabs{padding-bottom:30px!important}*::-webkit-scrollbar{display:none}*{scrollbar-width:none}';d.head.appendChild(st);
  const btn=(q.get('btn')||'').toLowerCase(),sy=+q.get('sy')||0;
  setTimeout(()=>{if(btn){const b=[...d.querySelectorAll('button')].find(x=>x.textContent.trim().toLowerCase()===btn);if(b)b.click()}
   setTimeout(()=>{if(sy)f.contentWindow.scrollTo(0,sy)},600)},1200)};
