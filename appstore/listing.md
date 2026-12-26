@@ -95,13 +95,13 @@ OTHER
 
 ## Screenshots (iPhone 6.9-inch slot; current files are 1290 x 2796)
 Files in appstore/screenshots/, loaded by the "App Store screenshots" GitHub workflow (Actions > App Store screenshots > Run workflow). It only uploads the PNGs; it never submits.
-1. 1-first-page.png: first page. OUT OF DATE: says "Free for drivers. Always." and "Sign up with your email" (the app now says "Pick one to sign up"). Apple also prefers screenshots of the app in use over a sign-up page.
-2. 2-matches.png: Matches. OUT OF DATE: shows "Runs at a pace you want".
-3. 3-driver-profile.png: driver profile compare. OUT OF DATE: shows a PACE row ("Steady"). The app now shows "Hours per shift" and the Your team rotation card.
+1. 1-matches.png: Matches, with the match gauge and reasons (hours per shift). Retaken Dec 26.
+2. 2-driver-profile.png: side-by-side compare with a match. Retaken Dec 26.
+3. 3-team-rotation.png: Your team rotation (truck rolls about 23 hrs a day). New Dec 26.
 4. 4-cb-chat.png: CB Chat. OK.
 5. 5-shakedown-run.png: Shakedown Run. OK.
 6. 6-team-jobs.png: Team jobs. OK.
-Retake 1, 2 and 3 before submitting.
+All six match the app as of Dec 26. Sample people and companies in them are made up.
 
 ## App Privacy answers (App Store Connect > App Privacy)
 Tracking: No. Data is not used for ads and not sold.
