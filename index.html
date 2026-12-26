@@ -56,7 +56,7 @@ h1{margin:0;font:700 clamp(28px,8vw,36px)/1.05 Oswald,sans-serif;text-transform:
 .btn:disabled{opacity:.4;cursor:default;transform:none}
 .btn:focus-visible,.pill:focus-visible,.tab:focus-visible,input:focus-visible,[data-drive]:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .card{background:linear-gradient(180deg,#24292e,#1b1f23);border:1px solid var(--line);border-top-color:#4a525b;border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 24px #000b}
-.row{display:flex;gap:8px}.row.hrs{display:grid;grid-template-columns:repeat(4,1fr)}.row>*{flex:1 1 0}
+.row{display:flex;gap:8px}.col{display:flex;flex-direction:column;gap:8px}.row.hrs{display:grid;grid-template-columns:repeat(4,1fr)}.row.g2{display:grid;grid-template-columns:repeat(2,1fr)}.row>*{flex:1 1 0}
 .spacer{flex:1}
 </style>
 
@@ -325,7 +325,7 @@ const ROT={};function rotSim(a,b){const key=a+'-'+b;if(ROT[key])return ROT[key];
 function rotCard(me,d){if(!has(me.hrs)||!has(d.hrs))return '';const a=me.hrs+4,b=d.hrs+4,R=rotSim(a,b),nonstop=a>=10&&b>=10,park=Math.max(1,24-R.day),nm=first(d);
   return `<div class="card" style="border-left:4px solid ${nonstop?'var(--ok)':'var(--org)'};gap:8px"><div class="lbl">Your team rotation</div>
   <div style="font-size:17px">You drive <b>${a} hrs</b>, ${nm} drives <b>${b} hrs</b>, then you swap. Whoever's off rests in the bunk.</div>
-  <div style="font:700 clamp(19px,5.6vw,24px) Oswald;text-transform:uppercase;color:${nonstop?'#4ade80':'var(--org)'}">Truck rolls about ${R.day} hrs a day</div>
+  <div style="font:700 clamp(16px,4.6vw,21px) Oswald;text-wrap:balance;text-transform:uppercase;color:${nonstop?'#4ade80':'var(--org)'}">Truck rolls about ${R.day} hrs a day</div>
   ${nonstop?`<div style="font-size:16px">You each get 10+ hours off between shifts, so you can keep this up. Take a 30-minute stop in any shift over 8 hrs.</div>`
   :`<div style="font-size:16px">${a<10&&b<10?`Shifts this short don't give either of you 10 hours off in a row`:b<10?`${nm}'s ${b}-hr shift doesn't give you 10 hours off in a row`:`Your ${a}-hr shift doesn't give ${nm} 10 hours off in a row`}, so the truck parks about ${park} hrs a day. At 10 or 11 hrs each, it rolls about 23.</div>`}
   <div class="mute sm">Over a month, the 70-hour limit (fuel stops and inspections count) brings it to ${R.month>17.5?`about 17.5 hrs a day, or about ${R.month} if you take turns on 34-hour resets`:`about ${R.month} hrs a day`}.</div>
@@ -480,7 +480,7 @@ verify:()=>{const c=S.ver.cdl,psp=S.psp,fm=VFROM==='me'&&ME;
   ${fm?'':'<div class="steps"><i class="on">01 RIG</i><b class="on"></b><i class="on">02 CDL</i><b></b><i>03 ROLL</i></div>'}
   ${plate('Your CDL & record',fm?'OPTIONAL':'STEP 2 · OPTIONAL')}
   <p class="mute" style="margin:0">Carriers confirm your CDL and driving record with official records when they hire you. That's the law. This step helps co-drivers and carriers see you're serious first.</p>
-  <div class="card vstep" style="border-left:4px solid ${c===1?'var(--ok)':'var(--org)'}"><div class="ic">${svg(P.card,28,c===1?'#4ade80':'#ff6a13')}</div><div style="flex:1"><div class="lbl">CDL info</div><div class="mute sm">${c===1&&S.cdl?`Class ${esc(S.cdl.cls)}${S.cdl.end&&S.cdl.end.length?' · '+esc(S.cdl.end.join('')):''} · ${esc(S.cdl.st)} · shown as driver-stated`:'Class, endorsements, state. 1&nbsp;minute.'}</div></div>${c===1?`<button class="pill" style="padding:0 16px" data-go="vcdl">Edit</button>`:`<button class="pill on" style="padding:0 16px" data-go="vcdl">Start</button>`}</div>
+  <div class="card vstep" style="border-left:4px solid ${c===1?'var(--ok)':'var(--org)'}"><div class="ic">${svg(P.card,28,c===1?'#4ade80':'#ff6a13')}</div><div style="flex:1"><div class="lbl">CDL info</div><div class="mute sm">${c===1&&S.cdl?`Class ${esc(S.cdl.cls)}${S.cdl.end&&S.cdl.end.length?' · '+esc(S.cdl.end.join('')):''} · ${esc(S.cdl.st)} · added by you`:'Class, endorsements, state. 1&nbsp;minute.'}</div></div>${c===1?`<button class="pill" style="padding:0 16px" data-go="vcdl">Edit</button>`:`<button class="pill on" style="padding:0 16px" data-go="vcdl">Start</button>`}</div>
   <div class="card vstep" style="border-left:4px solid ${psp?'var(--ok)':'var(--org)'}"><div class="ic">${svg(P.shield,28,psp?'#4ade80':'#ff6a13')}</div><div style="flex:1"><div class="lbl">Safety history (PSP)</div><div class="mute sm">${psp?'Shared. Only carriers you apply to can open it.':'Your FMCSA crash and inspection report. $10 from FMCSA.'}</div></div>${psp?svg(P.check,30,'#4ade80',3):`<button class="pill on" style="padding:0 16px" data-go="vpsp">Start</button>`}</div>
   ${(()=>{if(IDR.ready===undefined){setTimeout(idPing,0);return `<div class="card vstep" style="border-left:4px solid var(--org)"><div class="ic">${svg(P.face,28,'#ff6a13')}</div><div style="flex:1"><div class="lbl">ID + selfie check</div><div class="mute sm">Loading…</div></div></div>`}if(!IDR.ready)return '';
     const st=S.idst||'none',ok=st==='verified';
@@ -523,13 +523,13 @@ vcdl:()=>{const e=D.tried?cdlErr():{},E=k=>`<div class="err" data-e="${k}">${e[k
 
 matches:()=>{
   const anyReal=DRIVERS.some(d=>d.real),list=DRIVERS.filter(d=>(anyReal?d.real:1)&&!S.passed.includes(d.id)&&genderOk(d)).map(d=>({d,...fit(d)})).sort((a,b)=>b.score-a.score);
-  if(!list.length)return `<div class="pg">${plate('Matches')}<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">End of the road.</div><p class="mute">You've seen everyone nearby. New drivers sign up every day.</p><button class="btn ghost" data-reset-pass>Show passed drivers</button></div></div>`;
+  if(!list.length)return `<div class="pg">${plate('Matches')}<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">End of the road.</div><p class="mute">You've seen every driver for now. New drivers sign up every day.</p><button class="btn ghost" data-reset-pass>Show passed drivers</button></div></div>`;
   const {d,score,why}=list[0];
   return `<div class="pg">
   ${plate('Matches',anyReal?`${list.length} DRIVERS FIT`:'EXAMPLE PROFILES')}
   ${(()=>{const n=incoming().length;return n?`<div class="card" style="border-left:4px solid var(--org);flex-direction:row;align-items:center;gap:10px"><div style="flex:1;font-weight:700">${n===1?esc(first(who(tOther(incoming()[0]))))+' invited you':'You have '+n+' invites'} to team up.</div><button class="pill on" style="padding:0 16px" data-tabgo="trial">View</button></div>`:''})()}
   ${['rig','yrs','sex','sleep','music'].some(k=>!has(S.me[k]))?`<div class="card" style="border-left:4px solid var(--org);flex-direction:row;align-items:center;gap:10px"><div style="flex:1;font-weight:700">A few questions aren't answered yet. Answer them for better matches.</div><button class="pill on" style="padding:0 16px" data-go="setup">Answer</button></div>`:''}
-  ${anyReal?'':`<div class="card" style="border-left:4px solid var(--org);font-weight:700">${ME?'No drivers near you yet. These are examples':'These are examples'} so you can see how matching works. ${ME?'Real drivers show up here as they join.':'Make a free account to see real drivers.'}</div>`}
+  ${anyReal?'':`<div class="card" style="border-left:4px solid var(--org);font-weight:700">${ME?'No drivers near you yet. These are examples':'These are examples'} so you can see how matching works. ${ME?'Real drivers show up here as they join.':'Make an account to see real drivers.'}</div>`}
   <div class="card swipe" id="sw" data-id="${d.id}">
     <span class="stamp l">PASS</span><span class="stamp r">LOOK</span>
     <div style="display:flex;gap:14px;align-items:center">${av(d,74)}
@@ -578,7 +578,7 @@ chat:()=>{
   </div>`},
 
 trial:()=>{
-  if(!ME)return `<div class="pg">${plate('Team up')}${note('Make a free account to team up with a driver you matched with.')}<button class="btn" data-signup>Make my free account</button></div>`;
+  if(!ME)return `<div class="pg">${plate('Team up')}${note('Make an account to team up with a driver you matched with.')}<button class="btn" data-signup>Make my account</button></div>`;
   if(!TR.busy&&Date.now()-(TR.at||0)>30000)setTimeout(loadTrial,0);
   if(!TR.loaded)return `<div class="pg">${plate('Team up')}${spinCard('Loading…')}</div>`;
   const inc=incoming(),cur=curTrial(),rv=toReview(),run=curRun();
@@ -630,7 +630,7 @@ trial:()=>{
   <button class="btn ghost" data-tpart="${cur.id}">Part ways</button></div>`},
 
 jobs:()=>{
-  if(!ME)return `<div class="pg">${plate('Team jobs')}${note('Make a free account to see team jobs from checked carriers.')}<button class="btn" data-signup>Make my free account</button></div>`;
+  if(!ME)return `<div class="pg">${plate('Team jobs')}${note('Make an account to see team jobs from checked carriers.')}<button class="btn" data-signup>Make my account</button></div>`;
   if(!JL.loaded&&!JL.busy)setTimeout(loadJobs,0);
   const pts=partners();
   return `<div class="pg">
@@ -647,15 +647,15 @@ jobs:()=>{
    ${j.details?`<div class="mute sm">${esc(j.details)}</div>`:''}
    <div class="why">${why.map(([g,t])=>`<div style="--c:${g?'#4ade80':'#f05252'}"><span class="${g?'':'bad'}">${t}</span></div>`).join('')}</div>
    ${ap?`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${statTag(ap.status)}${ap.driver_b?`<span class="mute sm">Team application${ap.driver_a===ME?'':' — your co-driver added you'}</span>`:''}</div>
-     <div class="row"><button class="btn ghost" data-msg="${j.carrier_id}">Message carrier</button>${ap.status==='hired'?'':`<button class="btn ghost" data-withdraw="${ap.id}" data-job="${j.id}">Withdraw</button>`}</div>`:
+     <div class="row"><button class="btn ghost" data-msg="${j.carrier_id}">Message</button>${ap.status==='hired'?'':`<button class="btn ghost" data-withdraw="${ap.id}" data-job="${j.id}">Withdraw</button>`}</div>`:
     JA.job===j.id?`${i.kind==='oo'?'<span class="mute sm">You apply on your own. You would ride in their truck as their co-driver.</span>':`<div class="fl"><span class="lbl">Apply with</span><div class="row" style="flex-wrap:wrap"><button class="pill ${!JA.with?'on':''}" data-jwith="">Just me</button>${pts.map(id=>`<button class="pill ${JA.with===id?'on':''}" data-jwith="${id}">Me + ${esc(first(who(id)))}</button>`).join('')}</div>${pts.length?'':'<span class="mute sm">Lock in as a ready team to apply together.</span>'}</div>`}
-     <div class="row"><button class="btn ghost" data-japply="">Cancel</button><button class="btn" data-jsend="${j.id}" ${JA.busy?'disabled':''}>${JA.busy?'Sending…':'Send application'}</button></div>`:
+     <div class="row"><button class="btn ghost" data-japply="">Cancel</button><button class="btn" data-jsend="${j.id}" ${JA.busy?'disabled':''}>${JA.busy?'Sending…':'Apply now'}</button></div>`:
     `<div class="row"><button class="btn ghost" data-msg="${j.carrier_id}">Message</button><button class="btn" data-japply="${j.id}">Apply</button></div>`}</div>`}).join('')}
   <button class="btn ghost" data-jreload>Refresh</button></div>`},
 
 me:()=>`<div class="pg">
   ${plate('My Rig','YOUR PROFILE')}
-  ${ME?'':`<div class="card" style="border-left:4px solid var(--org)"><div class="lbl">You're looking around as a guest</div><p class="mute" style="margin:0">Make a free account to message drivers, join Channel 19, and team up.</p><button class="btn" data-signup>Make my free account</button></div>`}
+  ${ME?'':`<div class="card" style="border-left:4px solid var(--org)"><div class="lbl">You're looking around as a guest</div><p class="mute" style="margin:0">Make an account to message drivers, join Channel 19, and team up.</p><button class="btn" data-signup>Make my account</button></div>`}
   ${ME&&!S.me.handle?`<div class="card" style="border-left:4px solid var(--org)"><div class="lbl">Pick your CB handle</div><p class="mute" style="margin:0">Other drivers see your handle, not your real name.</p><button class="btn" data-go="setup">Pick my handle</button></div>`:''}
   <div class="card rig" style="align-items:center;text-align:center"><i class="bolt" style="left:12px"></i><i class="bolt" style="right:12px"></i>${meAv(96)}${ME?`<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><label class="phbtn">${PHB?'Saving…':PHU[ME]?'Change photo':'Add photo'}<input type="file" accept="image/*" data-phfile hidden ${PHB?'disabled':''}></label>${PHU[ME]&&!PHB?'<button class="phbtn" data-phdel style="color:#ff8a8a">Remove</button>':''}</div><span class="mute sm">Take a selfie or pick a photo. Only signed-in drivers and carriers see it.</span>`:''}<div class="handle">${esc(S.me.handle||S.me.name||'My rig')}</div>${S.me.handle&&S.me.name?`<span class="mute sm">Real name: ${esc(S.me.name)} · shown only after you both say yes to teaming up or an interview</span>`:''}<span class="city">${svg(P.pin,16,'#ff6a13')}${esc(S.me.city||'Home city not set')}</span>
   <div>${S.idst==='verified'?`<span class="tag g">${svg(P.check,14,'#4ade80',3)}ID verified</span>`:''}${S.founding?'<span class="tag" style="border-color:var(--org);color:var(--org)">★ Founding Driver</span>':''}${S.ver.cdl===1?'<span class="tag">CDL info: driver-stated</span>':'<span class="tag y">CDL info not added</span>'}${S.psp?`<span class="tag g">${svg(P.shield,14,'#4ade80',2.6)}Safety history shared</span>`:''}</div></div>
@@ -670,7 +670,7 @@ me:()=>`<div class="pg">
 
 auth:()=>`<div class="pg">
   ${backBtn(`data-go="${BACKV}"`,'Back')}
-  ${plate(AU.mode==='in'?'Log in':'Make your account',AU.mode==='in'?'WELCOME BACK':AU.role==='carrier'?'CARRIERS':'DRIVERS · FREE')}
+  ${plate(AU.mode==='in'?'Log in':'Make your account',AU.mode==='in'?'WELCOME BACK':AU.role==='carrier'?'CARRIERS':'DRIVERS')}
   ${AU.why?`<div class="card" style="border-left:4px solid var(--org);font-weight:700">${esc(AU.why)}</div>`:''}
   <form data-authform style="display:flex;flex-direction:column;gap:inherit" novalidate>
   ${AU.mode!=='in'&&AU.role!=='carrier'?`<label class="fl"><span class="lbl">CB handle</span><span class="hint">What other drivers see</span><input data-a="handle" maxlength="20" placeholder="e.g. Night Owl" value="${esc(AU.handle!=null?AU.handle:(S.me.handle||''))}" autocapitalize="words" autocorrect="off" spellcheck="false"></label>
@@ -684,7 +684,7 @@ auth:()=>`<div class="pg">
   <button type="submit" class="btn" ${AU.busy?'disabled':''}>${AU.busy?'One sec…':AU.mode==='in'?'Log in':'Create account'}</button></form>
   ${AU.mode==='in'?'<button class="alink" data-forgot>Forgot password?</button>':''}
   <button class="alink" data-authmode>${AU.mode==='in'?'New here? <b>Make an account</b>':'Already have an account? <b>Log in</b>'}</button>
-  ${AU.role==='carrier'?`<p class="mute sm" style="text-align:center;margin:0">${hireLine()?hireLine()+'<br>':''}${FEE_LINE}</p>`:'<p class="mute sm" style="text-align:center;margin:0">Free for drivers. Always.<br>'+PSP_NOTE+'</p>'}</div>`,
+  ${AU.role==='carrier'?`<p class="mute sm" style="text-align:center;margin:0">${hireLine()?hireLine()+'<br>':''}${FEE_LINE}</p>`:'<p class="mute sm" style="text-align:center;margin:0">Drivers never pay Shotgun Sitter.<br>'+PSP_NOTE+'</p>'}</div>`,
 newpw:()=>`<div class="pg">
   ${plate('New password','SHOTGUN SITTER')}
   <label class="fl"><span class="lbl">New password</span><input type="password" data-a="pw" value="${esc(AU.pw||'')}" autocomplete="new-password" placeholder="At least 8 characters"></label>
@@ -783,7 +783,7 @@ const PEOPLE={};let JB=[],MYAPPS={},JL={},JA={},CJ=[],CA=[],CL={};
 const who=id=>drv(id)||PEOPLE[id];
 const ini=n=>String(n).trim().split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase()||'?';
 const backBtn=(attr,l)=>`<button class="pill" style="align-self:flex-start;padding:0 16px;display:flex;align-items:center;gap:4px" ${attr}>${svg(P.back,20)}${l}</button>`;
-const pills=(src,key,attr,o)=>`<div class="row">${o.map((t,i)=>`<button class="pill ${A(src[key]).includes(i)?'on':''}" data-${attr}="${key}" data-i="${i}">${t}</button>`).join('')}</div>`;
+const pills=(src,key,attr,o)=>`<div class="row${o.length>3&&o.some(t=>String(t).length>8)?' g2':''}">${o.map((t,i)=>`<button class="pill ${A(src[key]).includes(i)?'on':''}" data-${attr}="${key}" data-i="${i}">${t}</button>`).join('')}</div>`;
 const spinCard=t=>`<div class="card" style="flex-direction:row;align-items:center"><span class="spin"></span><b>${t}</b></div>`;
 const note=(t,c='var(--org)')=>`<div class="card" style="border-left:4px solid ${c};font-weight:700">${t}</div>`;
 const ASTAT={sent:'Applied',viewed:'Seen by carrier',interview:'Interview',hired:'Hired',declined:'Not picked'};
@@ -907,7 +907,7 @@ cpost:()=>{if(S.cver!==1){S.v='capp';S.ctab='jobs';return V.cjobs()}const e=CP.t
   <div class="row"><label class="fl"><span class="lbl">From</span><input data-p="a" value="${esc(CP.a)}" placeholder="Dallas, TX" maxlength="40"><div class="err">${e.a||''}</div></label>
   <label class="fl"><span class="lbl">To</span><input data-p="b" value="${esc(CP.b)}" placeholder="Atlanta, GA" maxlength="40"><div class="err">${e.b||''}</div></label></div>
   ${CP.oo?`<div class="fl"><span class="lbl">How you pay your co-driver</span><div class="row"><button class="pill ${CP.pt!=='pct'?'on':''}" data-cppt="mi">Per mile</button><button class="pill ${CP.pt==='pct'?'on':''}" data-cppt="pct">% of each load</button></div></div>`:''}
-  <label class="fl"><span class="lbl">${CP.oo&&CP.pt==='pct'?'Co-driver\'s share (% of each load, optional)':CP.oo?'Co-driver pay per mile ($, optional)':'Team pay per mile (both drivers combined, $, optional)'}</span><input data-p="pay" type="number" inputmode="decimal" step="${CP.oo&&CP.pt==='pct'?'1':'0.01'}" value="${esc(CP.pay)}" placeholder="${CP.oo&&CP.pt==='pct'?'25':CP.oo?'0.45':'0.85'}"><div class="err">${e.pay||''}</div></label>
+  <label class="fl"><span class="lbl">${CP.oo&&CP.pt==='pct'?'Co-driver\'s share (% of each load, optional)':CP.oo?'Co-driver pay per mile ($, optional)':'Team pay per mile ($, optional)'}</span>${CP.oo?'':'<span class="hint">Both drivers combined</span>'}<input data-p="pay" type="number" inputmode="decimal" step="${CP.oo&&CP.pt==='pct'?'1':'0.01'}" value="${esc(CP.pay)}" placeholder="${CP.oo&&CP.pt==='pct'?'25':CP.oo?'0.45':'0.85'}"><div class="err">${e.pay||''}</div></label>
   ${CP.oo?'':`<label class="fl"><span class="lbl">Sign-on bonus per driver ($, optional)</span><input data-p="bonus" type="number" inputmode="numeric" step="100" value="${esc(CP.bonus||'')}" placeholder="2500"><span class="mute sm">You pay this to the driver yourself, the same way you always do. Shotgun Sitter only shows it on your post.</span><div class="err">${e.bonus||''}</div></label>`}
   ${(coDef(CP),qBlock(CP,'cp',cqFor(CP.oo),['end'],l=>l==='Home time you give'?'Home time':l))}${CP.oo?qSub('Life in your truck')+qBlock(CP,'cp',CQT,[])+(e.gear?`<div class="err">${e.gear}</div>`:''):''}
   <label class="fl"><span class="lbl">Anything else (optional)</span><textarea data-p="d" rows="3" maxlength="500" style="padding:12px" placeholder="No-touch freight, start date…">${esc(CP.d||'')}</textarea></label>
@@ -927,8 +927,8 @@ capps:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);else if(CL.load
    ${dcard(a.driver_a)}${a.driver_b?dcard(a.driver_b):''}
    <div>${a.driver_b&&i.kind==='oo'?'<span class="tag y">Two drivers applied together, but your seat is for one</span>':a.driver_b?(isTeam(a.driver_a,a.driver_b)?`<span class="tag g">${svg(P.check,14,'#4ade80',3)}Ready team</span>${tbTag(a.driver_a)}`:'<span class="tag y">Applied as a team</span>'):i.kind==='oo'?'<span class="tag" style="border-color:var(--org);color:var(--org)">Co-driver for your truck</span>':'<span class="tag">Solo — needs a co-driver</span>'}${statTag(a.status)}</div>
    ${a.hired_at&&(a.driver_b||i.kind==='oo')?shakeCard(a):''}
-   <div class="row"><button class="btn ghost" data-msg="${a.driver_a}">Message${a.driver_b?' '+esc(first(PEOPLE[a.driver_a])):''}</button>${a.driver_b&&PEOPLE[a.driver_b]?`<button class="btn ghost" data-msg="${a.driver_b}">Message ${esc(first(PEOPLE[a.driver_b]))}</button>`:''}</div>
-   ${fin?(a.status==='hired'&&a.hired_at&&Date.now()-new Date(a.hired_at)>864e5?'':`<button class="btn ghost" data-astat="viewed" data-id="${a.id}">Undo${a.status==='hired'&&a.hired_at?' (first 24 hours only)':''}</button>`):`<div class="row"><button class="btn ghost" data-astat="declined" data-id="${a.id}" style="color:var(--bad)">Decline</button><button class="btn ghost" data-astat="interview" data-id="${a.id}" ${a.status==='interview'?'disabled':''}>Interview</button>${a.driver_b&&i.kind==='oo'?'':`<button class="btn" data-astat="hired" data-id="${a.id}">${a.driver_b?'Hire both':'Hire'}</button>`}</div>`}</div>`}).join(''):
+   <div class="${a.driver_b&&PEOPLE[a.driver_b]?'col':'row'}"><button class="btn ghost" data-msg="${a.driver_a}">Message${a.driver_b?' '+esc(first(PEOPLE[a.driver_a])):''}</button>${a.driver_b&&PEOPLE[a.driver_b]?`<button class="btn ghost" data-msg="${a.driver_b}">Message ${esc(first(PEOPLE[a.driver_b]))}</button>`:''}</div>
+   ${fin?(a.status==='hired'&&a.hired_at&&Date.now()-new Date(a.hired_at)>864e5?'':`<button class="btn ghost" data-astat="viewed" data-id="${a.id}">Undo${a.status==='hired'&&a.hired_at?' (first 24 hours only)':''}</button>`):`${a.driver_b&&i.kind==='oo'?'':`<button class="btn" data-astat="hired" data-id="${a.id}">${a.driver_b?'Hire both':'Hire'}</button>`}<div class="row"><button class="btn ghost" data-astat="declined" data-id="${a.id}" style="color:var(--bad)">Decline</button><button class="btn ghost" data-astat="interview" data-id="${a.id}" ${a.status==='interview'?'disabled':''}>Interview</button></div>`}</div>`}).join(''):
   (CL.loaded&&!CL.err?'<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">No applicants yet.</div><p class="mute">Drivers apply from their Team jobs board. They show up here.</p></div>':'')}
   <button class="btn ghost" data-creload>Refresh</button></div>`},
 
@@ -944,8 +944,8 @@ cteams:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);
   ${RT.rows.length?RT.rows.map(r=>`<div class="card">
    <div><span class="tag g">${svg(P.check,14,'#4ade80',3)}Ready team</span><span class="mute sm">Since ${new Date(r.since).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span></div>
    ${dcard(r.a)}${dcard(r.b)}
-   <div class="row"><button class="btn ghost" data-msg="${r.a}">Message ${esc(first(PEOPLE[r.a]))}</button><button class="btn ghost" data-msg="${r.b}">Message ${esc(first(PEOPLE[r.b]))}</button></div>
-   ${jobs.length?`<div class="fl"><span class="lbl">Invite to a job</span><div class="row" style="flex-wrap:wrap">${jobs.map(j=>{const i=j.info||{},on=RT.inv[j.id+':'+r.trial_id];return `<button class="pill ${on?'on':''}" style="padding:0 14px" data-tinv="${j.id}" data-tid="${r.trial_id}" ${on?'disabled':''}>${on?'Invited: ':''}${esc(i.a||j.title)}${i.b?' → '+esc(i.b):''}</button>`}).join('')}</div></div>`:'<span class="mute sm">Post a job to invite teams to it.</span>'}
+   <div class="col"><button class="btn ghost" data-msg="${r.a}">Message ${esc(first(PEOPLE[r.a]))}</button><button class="btn ghost" data-msg="${r.b}">Message ${esc(first(PEOPLE[r.b]))}</button></div>
+   ${jobs.length?`<div class="fl"><span class="lbl">Invite to a job</span><div class="col">${jobs.map(j=>{const i=j.info||{},on=RT.inv[j.id+':'+r.trial_id];return `<button class="pill ${on?'on':''}" style="padding:0 14px" data-tinv="${j.id}" data-tid="${r.trial_id}" ${on?'disabled':''}>${on?'Invited: ':''}${esc(i.a||j.title)}${i.b?' → '+esc(i.b):''}</button>`}).join('')}</div></div>`:'<span class="mute sm">Post a job to invite teams to it.</span>'}
   </div>`).join(''):(RT.loaded&&!RT.err?'<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">No ready teams yet.</div><p class="mute">Teams show here once two drivers meet up and both lock in.</p></div>':'')}
   <button class="btn ghost" data-treload>Refresh</button></div>`},
 
@@ -1115,7 +1115,7 @@ async function setupNext(){
   {const miss=Q.find(([k,l,o])=>!A(S.me[k]).some(i=>has(i)&&o[i]));if(miss)return toast('Answer "'+miss[1]+'" so we can match you right.')}
   S.answered=1;save();
   if(sb){try{const {data:ok}=await sb.rpc('handle_free',{h:S.me.handle});if(ok===false)return toast('That handle is taken. Try another.')}catch(e){}}
-  if(!ME){S.tab='matches';toast('Look around. Make a free account when you want to message or team up.');return go('app')}
+  if(!ME){S.tab='matches';toast('Look around. Make an account when you want to message or team up.');return go('app')}
   const err=await pushProfile();if(err)return;
   if(S.ver.cdl){toast('Saved');S.tab='matches';return go('app')}return go('verify')}
 function needAcct(msg){AU={mode:'up',why:msg||''};go('auth')}
@@ -1229,12 +1229,12 @@ async function loadC19(){if(!ME||S.role==='carrier'||C19.busy)return;C19.busy=1;
   C19.busy=0;C19.loaded=1;C19.list=(data||[]).reverse();
   if(!c19chan){c19chan=sb.channel('ch19-'+ME).on('postgres_changes',{event:'INSERT',schema:'public',table:'channel_messages'},({new:m})=>{if(!m||C19.list.some(x=>x.id===m.id))return;C19.list.push(m);if(C19.list.length>300)C19.list.shift();if(S.v==='app'&&S.tab==='chat')draw()}).on('postgres_changes',{event:'DELETE',schema:'public',table:'channel_messages'},({old:o})=>{C19.list=C19.list.filter(x=>x.id!==o.id);if(S.v==='app'&&S.tab==='chat')draw()}).subscribe()}
   if(S.v==='app'&&S.tab==='chat')draw()}
-async function c19Send(t){t=t.slice(0,500);if(!ME){needAcct('Make a free account to talk on Channel 19.');return}
+async function c19Send(t){t=t.slice(0,500);if(!ME){needAcct('Make an account to talk on Channel 19.');return}
   const {data,error}=await sb.from('channel_messages').insert({sender:ME,body:t}).select('id,sender,name,body,created_at').single();
   if(error){toast(/blocked/.test(error.message||'')?"Not sent. Threats and slurs aren't allowed on Shotgun Sitter.":/slow down/.test(error.message||'')?'Slow down a sec, driver.':"Didn't send. Check your signal.");return}
   if(!C19.list.some(x=>x.id===data.id))C19.list.push(data);draw()}
 function c19View(){
-  if(!ME)return `<div class="pg"><div style="display:flex;align-items:center;gap:12px"><button class="pill" style="padding:0 12px" data-chatlist aria-label="All chats">${svg(P.back,22)}</button><div class="lbl">Channel 19</div></div><div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">Drivers talk here.</div><p class="mute">Channel 19 is an open chat for every driver on Shotgun Sitter. Make a free account to jump in. You'll show up by your CB handle.</p><button class="btn" data-signup>Make my free account</button></div></div>`;
+  if(!ME)return `<div class="pg"><div style="display:flex;align-items:center;gap:12px"><button class="pill" style="padding:0 12px" data-chatlist aria-label="All chats">${svg(P.back,22)}</button><div class="lbl">Channel 19</div></div><div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">Drivers talk here.</div><p class="mute">Channel 19 is an open chat for every driver on Shotgun Sitter. Make an account to jump in. You'll show up by your CB handle.</p><button class="btn" data-signup>Make my account</button></div></div>`;
   if(!C19.loaded&&!C19.busy)setTimeout(loadC19,0);
   const L=C19.list,when=d=>{const x=new Date(d),m=(Date.now()-x)/60000;return m<1?'now':m<60?Math.floor(m)+'m':m<1440?Math.floor(m/60)+'h':x.toLocaleDateString()};
   return `<div class="pg" style="padding-bottom:12px">
@@ -1273,7 +1273,7 @@ async function openChat(id){
 function openMsg(id){S.with=id;S.chats[id]=S.chats[id]||[];if(S.role==='carrier'){S.ctab='chat';go('capp')}else{S.tab='chat';go('app')}const d=who(id);if(d&&d.real&&ME)openChat(id)}
 function realSend(t){
   const id=S.with,d=who(id);if(!d||!d.real)return false;
-  if(!ME){needAcct('Make a free account to message drivers.');return true}
+  if(!ME){needAcct('Make an account to message drivers.');return true}
   const cid=CH[id];if(!cid){toast('Chat is still loading. Try again.');openChat(id);return true}
   const m={me:1,t:t.slice(0,2000)};(S.chats[id]=S.chats[id]||[]).push(m);save();draw();
   sb.from('messages').insert({conversation_id:cid,sender:ME,body:m.t}).select('id').single().then(({data,error})=>{if(!error){notify('msg',data&&data.id);askPush()}if(error){const bl=/blocked/.test(error.message||'');m.t+=bl?'  ⚠ not sent (blocked words)':'  ⚠ not sent';save();if(S.with===id)draw();toast(bl?"Not sent. Threats and slurs aren't allowed on Shotgun Sitter.":"Message didn't send. Check your signal.")}});

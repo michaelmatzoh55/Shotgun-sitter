@@ -9,23 +9,27 @@ h1{font-size:34px;margin:8px 0 2px;color:#ff6a13}h2{font-size:21px;margin:30px 0
 .back{display:inline-block;margin-bottom:10px;font-weight:700;text-decoration:none}
 </style></head><body><main>
 <a class="back" href="/">← Back to Shotgun Sitter</a>
-<h1>Privacy Policy</h1><p class="mute">Last updated December 12, 2026</p>
+<h1>Privacy Policy</h1><p class="mute">Last updated December 26, 2026</p>
 <p>This explains what Shotgun Sitter collects, why, and what control you have. Short version: we collect only what the app needs, we don't sell your data, and you can delete everything any time.</p>
 
 <h2>What we collect</h2>
 <ul><li><b>Account:</b> your email address and password. Passwords are stored scrambled (hashed), and we can't see them.</li>
-<li><b>Profile:</b> your CB handle, your real name, home city, and the preferences you pick (truck, home time, pace, smoking, pets, partner).</li>
-<li><b>Messages:</b> the chats you send and receive in CB Chat.</li>
+<li><b>Profile:</b> your CB handle, your real name, the home city you type, and the answers you pick: how you drive, years with a CDL, manual or not, team experience, home time, how many hours you drive per shift, freight, smoking or vaping, smoking in the cab, pets, day or night shift, how you sleep, music, cameras, cab temperature, whether you are male or female and the partner you want, and your pet peeve if you add one. Your team rotation is worked out from these answers; it adds nothing new.</li>
+<li><b>Profile photo (only if you add one).</b></li>
+<li><b>Messages:</b> the chats you send and receive in CB Chat, and your Channel 19 posts.</li>
 <li><b>CDL info (only if you add it):</b> the issuing state, class, endorsements and expiration date you type in. We don't ask for photos of your license or your CDL number.</li>
 <li><b>ID + selfie check (only if you start it):</b> Stripe, our ID check provider, collects a photo of your driver's license and a selfie and checks that they match. We use Stripe for identity document verification. Stripe collects identity document images, facial images, ID numbers and addresses, as well as fraud signals and information about the devices that connect to its services. We only keep whether the check passed.</li>
 <li><b>PSP report (only if you upload it):</b> the FMCSA Pre-Employment Screening report you order yourself and upload.</li>
-<li><b>Carriers (only if you sign up as a carrier):</b> your company name, city, USDOT and MC numbers, what you haul and what you look for in drivers, the jobs you post, and what FMCSA's public records show for your USDOT number (operating status, insurance on file, legal name).</li>
-<li><b>Jobs, Shakedown Runs and reviews:</b> the team jobs you apply to (and the partner you apply with), job invites from carriers, your team-ups, the 14-day Shakedown Run that starts when a carrier hires you as a team, whether either driver split up, and the reviews you give and get.</li>
-<li><b>Safety:</b> who you block, reports you file, and messages you send us through Contact us.</li></ul>
-<p>We don't collect your location, contacts, or advertising IDs, and we don't track you across other apps or websites.</p>
+<li><b>Carriers (only if you sign up as a carrier):</b> your company name, city, USDOT and MC numbers, what you haul and what you look for in drivers, the jobs you post, and what FMCSA's public records show for your USDOT number (operating status, authority, insurance on file, legal and DBA name, city, and the email FMCSA has on file). To prove you run the company, we may send a confirm link to the email FMCSA has on file; once you tap it, that email becomes your sign-in email.</li>
+<li><b>Payment (carriers only):</b> you save a card on Stripe's own page. We keep the last 4 digits, your Stripe customer number, and each placement fee: amount, date and whether it went through.</li>
+<li><b>Jobs, Shakedown Runs and reviews:</b> the team jobs you apply to (and the partner you apply with), job invites from carriers, your team-ups and exit plan answers, the 14-day Shakedown Run that starts when a carrier hires you as a team, whether either driver split up, and the reviews you give and get.</li>
+<li><b>Safety:</b> who you block, reports you file, and messages you send us through Contact us.</li>
+<li><b>Alerts (iPhone app only, if you allow them):</b> a device token so Apple can deliver message and job alerts to your phone.</li></ul>
+<p>You give us all of this yourself in the app. We don't read your phone's location, contacts, or advertising ID, we have no ads or analytics tools, and we don't track you across other apps or websites.</p>
 
 <h2>Who sees what</h2>
-<ul><li><b>Other drivers</b> see your CB handle (not your real name), home city, preferences, your CDL info marked as driver-stated, and badges (Founding Driver, Safety history shared).</li>
+<ul><li><b>Other drivers</b> see your CB handle (not your real name), profile photo, home city, answers, your CDL info marked as driver-stated, and badges (ID verified, Founding Driver, Safety history shared).</li>
+<li><b>Your profile photo</b> can be seen by signed-in drivers and carriers.</li>
 <li><b>Carriers</b> see the profile of anyone who applies to their job, including the partner they applied with, by CB handle. Your real name is shown only after both sides say yes: a driver accepts your team-up invite, or a carrier moves your application to interview or hires you. Messages you post in Channel 19, the open driver chat, can be read by every driver on Shotgun Sitter. Drivers see a checked carrier's company name, city, USDOT number and posted jobs.</li>
 <li><b>You and your co-driver</b> see your team-up and shared Shakedown Run. If you both lock in as a ready team and keep it shown, checked carriers can see both of your profiles and invite you to jobs. You can hide your team at any time.</li>
 <li><b>Other drivers and checked carriers</b> see the stars and words a co-driver gives you in a review.</li>
@@ -34,10 +38,10 @@ h1{font-size:34px;margin:8px 0 2px;color:#ff6a13}h2{font-size:21px;margin:30px 0
 <li>People you block can't see your profile or message you.</li></ul>
 
 <h2>Services we use</h2>
-<p>We store data with <b>Supabase</b> (database, sign-in and file storage, in the United States) host the app with <b>Vercel</b>, send sign-up emails through <b>Brevo</b>, and send alerts to your phone through <b>Apple Push Notifications</b> (we keep a device token for that). Carriers save a payment card on <b>Stripe</b>'s own page; we never see the card number, only its last 4 digits. Stripe keeps its own billing and ID check records under its own privacy policy. They only process data to run the app for us. We don't sell or rent your data to anyone, and we don't use it for ads.</p>
+<p>We store data with <b>Supabase</b> (database, sign-in and file storage, in the United States), host the app with <b>Vercel</b>, send sign-up and sign-in emails through <b>Brevo</b>, and send alerts to your phone through <b>Apple Push Notifications</b>. Carriers save a payment card on <b>Stripe</b>'s own page; we never see the card number, only its last 4 digits. <b>Stripe</b> also runs the optional ID check. Stripe keeps its own billing and ID check records under its own privacy policy. To check a carrier, we look up the USDOT number in <b>FMCSA</b>'s public data on data.transportation.gov. These services only process data to run the app for us, and we only use services that protect your data at least as well as this policy does. We don't sell or rent your data to anyone, and we don't use it for ads.</p>
 
 <h2>Deleting your data</h2>
-<p>Go to <b>My Rig → Delete my account</b>. This permanently erases your account, profile, chats, Channel 19 posts, passes, blocks, CDL info, PSP report, any older CDL or insurance photos, job applications, posted jobs, job invites, Shakedown Runs, reviews you gave and got, and alert settings. It can't be undone.</p>
+<p>We keep your data while your account is open. To delete it, drivers go to <b>My Rig → Delete my account</b> and carriers go to <b>My Co → Delete my account</b>. This permanently erases your account, profile, profile photo, chats, Channel 19 posts, passes, blocks, CDL info, PSP report, any older CDL or insurance photos, job applications, posted jobs, job invites, Shakedown Runs, reviews you gave and got, and alert settings. It can't be undone. You can also remove just your PSP report or profile photo any time, and turn alerts off in iPhone Settings. Stripe keeps its own payment and ID check records under its own policy. You can also email us to ask for deletion.</p>
 
 <h2>Kids</h2>
 <p>Shotgun Sitter is for adults 18 and over. We don't knowingly collect data from anyone under 18.</p>
