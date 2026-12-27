@@ -1704,7 +1704,7 @@ if(sb){
 function goHome(){
   const inApp=['app','capp','profile','report','admin'];
   if(!inApp.includes(S.v))return false;
-  if(S.v==='capp'||S.role==='carrier'){S.v='capp';S.ctab='jobs'}else{S.v='app';S.tab='matches'}
+  if(S.v==='capp'||S.role==='carrier'){S.v='capp';S.ctab='jobs'}else{S.v='app';S.tab=S.jobPick?'jobs':'matches'}
   S.with=null;save();return true;
 }
 goHome();
