@@ -42,7 +42,7 @@ if(new URLSearchParams(location.search).get('native')){
  const plug=(n,ms)=>{const o={};for(const m of ms)o[m]=rec(n,m);o.addListener=(e)=>{log.push(n+'.listen '+e);return Promise.resolve({remove(){}})};return o};
  window.Capacitor={isNativePlatform:()=>true,Plugins:{PushNotifications:plug('Push',['checkPermissions','requestPermissions','register']),LocalNotifications:plug('Local',['checkPermissions','requestPermissions','schedule','cancel']),Share:plug('Share',['share']),Haptics:plug('Haptics',['impact','notification'])}};
  window.__perm='prompt';
- if(new URLSearchParams(location.search).get('log'))document.addEventListener('DOMContentLoaded',()=>{const p=document.createElement('pre');p.id='caplog';p.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:40%;overflow:auto;margin:0;background:#000;color:#0f0;font:11px monospace;z-index:99999;white-space:pre-wrap';document.body.appendChild(p)});
+ if(new URLSearchParams(location.search).get('log'))document.addEventListener('DOMContentLoaded',()=>{const p=document.createElement('pre');p.id='caplog';p.style.cssText='position:fixed;left:0;right:0;top:0;max-height:30%;pointer-events:none;opacity:.85;overflow:auto;margin:0;background:#000;color:#0f0;font:11px monospace;z-index:99999;white-space:pre-wrap';document.body.appendChild(p)});
  // after a requestPermissions, act as if the person tapped Allow
  const L=window.Capacitor.Plugins.LocalNotifications,rq=L.requestPermissions;L.requestPermissions=a=>{rq(a);window.__perm='granted';return Promise.resolve({display:'granted'})};
 }
