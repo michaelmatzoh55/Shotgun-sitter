@@ -185,7 +185,8 @@ const P={
   chat:'<path d="M7 4h10v6H7zM12 10v3M5 13h14v7H5z"/><path d="M8 16.5h3"/>',
   jobs:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/>',
   me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
-  pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'
+  pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  share:'<path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/>'
 };
 const Q=[
   ['rig','You drive as',['Company driver','Owner-operator','Lease-purchase']],
@@ -229,7 +230,9 @@ const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlat
 /* message alerts (iPhone app only). The server only sends once Apple's key is added to Supabase. */
 const PLUG=n=>NATIVE&&CAP.Plugins?CAP.Plugins[n]:null;let PUSHTOK=null,PUSHON=false,PUSHST='',PUSHGO=null;
 function notify(kind,id){try{if(sb&&ME&&id!=null)sb.functions.invoke('notify',{body:{kind,id}}).catch(()=>{})}catch(e){}}
-async function pushInit(){const P=PLUG('PushNotifications');if(!P||!ME)return;
+let LNON=false;function localInit(){const L=PLUG('LocalNotifications');if(!L||LNON||!ME)return;LNON=true;
+  L.addListener('localNotificationActionPerformed',a=>{PUSHGO=(a&&a.notification&&a.notification.extra)||{kind:'trial'};pushGo()})}
+async function pushInit(){localInit();const P=PLUG('PushNotifications');if(!P||!ME)return;
   if(!PUSHON){PUSHON=true;
     P.addListener('registration',t=>{PUSHTOK=t.value;if(ME)sb.rpc('save_push_token',{t:t.value}).then(()=>{})});
     P.addListener('pushNotificationActionPerformed',a=>{PUSHGO=(a&&a.notification&&a.notification.data)||{};pushGo()})}
@@ -241,6 +244,24 @@ async function askPush(force){const P=PLUG('PushNotifications');if(!P||!ME)retur
     if(!force&&S.pushAsked)return;S.pushAsked=1;save();
     if(!force&&!confirm('Get an alert when someone messages you or answers an application?'))return;
     r=await P.requestPermissions();PUSHST=r.receive;if(r.receive==='granted')await P.register();draw()}catch(e){}}
+/* iPhone app only: a light buzz on team-up moments, the phone's share sheet for jobs, and a morning reminder during a Shakedown Run */
+function buzz(k){const H=PLUG('Haptics');if(!H)return;try{k==='win'?H.notification({type:'SUCCESS'}):H.impact({style:'LIGHT'})}catch(e){}}
+const CAN_SHARE=()=>!!PLUG('Share');
+function shareJob(j,mine){const S_=PLUG('Share');if(!S_||!j)return;const i=j.info||{},nm=mine?S.co.name:((PEOPLE[j.carrier_id]||{}).name||'A checked carrier'),r=i.a&&i.b?`${i.a} to ${i.b}`:(j.title||'a team job');
+  S_.share({title:'Shotgun Sitter',text:i.kind==='oo'?`${nm} is looking for a co-driver: ${r}. See it on Shotgun Sitter.`:`${nm} is hiring a team: ${r}. See it on Shotgun Sitter.`,url:`${SITE}/?job=${encodeURIComponent(j.id)}`,dialogTitle:'Share this job'}).catch(()=>{})}
+const RMD_IDS=Array.from({length:14},(_,i)=>({id:7001+i}));
+async function rmdSync(){const L=PLUG('LocalNotifications');if(!L)return;
+  try{await L.cancel({notifications:RMD_IDS})}catch(e){}
+  const run=ME&&S.role!=='carrier'&&S.rmdOn&&TR.runs.find(a=>runState(a)==='running');if(!run)return;
+  const o=who(aOther(run)),nm=o?first(o):'your co-driver',st=new Date(run.hired_at);st.setHours(8,0,0,0);const list=[];
+  for(let d=1;d<=14;d++){const at=new Date(st.getTime());at.setDate(st.getDate()+d-1);if(at.getTime()<=Date.now()+60000)continue;
+    list.push({id:7000+d,title:`Shakedown Run · day ${d} of 14`,body:`How's it going with ${nm}? Tap to open your run.`,schedule:{at,allowWhileIdle:true},extra:{kind:'trial'}})}
+  if(list.length)try{await L.schedule({notifications:list})}catch(e){}}
+async function rmdToggle(){const L=PLUG('LocalNotifications');if(!L)return;
+  if(S.rmdOn){S.rmdOn=0;save();await rmdSync();toast('Morning reminders off');return draw()}
+  try{let r=await L.checkPermissions();if(r.display==='denied')return toast('Turn on notifications in iPhone Settings, then Shotgun Sitter, then Notifications');
+    if(r.display!=='granted')r=await L.requestPermissions();if(r.display!=='granted')return toast('Reminders need notifications turned on');}catch(e){return}
+  S.rmdOn=1;save();await rmdSync();buzz();toast('Reminder set for 8 AM each morning');draw()}
 function pushGo(){const g=PUSHGO;if(!g||!ME)return;PUSHGO=null;
   if(g.kind==='msg'&&g.from){if(who(g.from))return openMsg(g.from);if(S.role==='carrier'){S.ctab='chat';go('capp')}else{S.tab='chat';go('app')}return}
   if(S.role==='carrier'){S.ctab=g.kind==='apply'?'apps':'jobs';return go('capp')}
@@ -601,6 +622,7 @@ trial:()=>{
      <p class="mute sm" style="margin:0">${oo?`You were hired${where?' '+where:''} on`:`You and ${nm} were hired as a team${where?' '+where:''} on`} ${new Date(run.hired_at).toLocaleDateString(undefined,{month:'short',day:'numeric'})}. You both see this.</p>
      ${road}${pair}
      <div class="card"><div class="lbl">This is a 14-day trial</div><span class="mute">If it isn't working, either of you can walk away on any day by tapping Split up below. It costs drivers nothing.${oo?'':' You both go back to finding a co-driver, and the carrier is told to re-pair you.'} After day 14, you're a proven team.${oo?'':' Stay together and you earn badges carriers can see at 90 days, 6 months and 1 year.'}</span></div>${(()=>{const t=TR.rows.find(x=>[x.user_a,x.user_b].includes(o.id)&&[x.user_a,x.user_b].includes(ME)&&PLAN.some(([k])=>has(myPlan(x)[k])));return t?planView(t,nm):''})()}
+     ${PLUG('LocalNotifications')?`<div class="card"><div class="lbl">Morning reminder</div><span class="mute">${S.rmdOn?'On. Your phone shows what day of the run you\'re on each morning at 8.':'Have your phone show what day of the run you\'re on each morning at 8.'}</span><button class="btn ghost" data-rmd>${S.rmdOn?'Turn off reminder':'Remind me each morning'}</button></div>`:''}
      <div class="spacer"></div>
      <button class="btn ghost" data-msg="${o.id}">Message ${nm}</button>
      <div class="row"><a class="btn ghost" href="tel:911" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--bad)">Call 911</a><a class="btn ghost" href="sms:&body=${encodeURIComponent(`Heads up: I'm running a truck with ${o.name}${o.home?' ('+o.home+')':''} from Shotgun Sitter. If you don't hear from me, check on me.`)}" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Text family</a></div>
@@ -639,8 +661,8 @@ jobs:()=>{
   ${JL.err?`<div class="err">${esc(JL.err)}</div>`:''}
   ${(()=>{const t=myTeam();if(!t)return '';const o=who(tOther(t));return INV.filter(v=>v.trial_id===t.id&&!MYAPPS[v.job_id]).map(v=>{const j=JB.find(x=>x.id===v.job_id);if(!j)return '';const i=j.info||{},c=PEOPLE[j.carrier_id];return `<div class="card" style="border-left:4px solid var(--org)"><div style="font-size:19px;font-weight:700">${esc(c.name)} invited your team to apply</div>${route(i.a||j.title,i.b||'')}<span class="mute sm">You and ${esc(first(o))} would apply together.</span><div class="row"><button class="btn ghost" data-invdel="${v.id}">Dismiss</button><button class="btn" data-invapply="${j.id}" ${JA.busy?'disabled':''}>Apply as a team</button></div></div>`}).join('')})()}
   ${JL.loaded&&!JB.length?'<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">No team jobs yet.</div><p class="mute">Carriers post team jobs here once we have checked their company. Check back soon.</p></div>':''}
-  ${JB.map(j=>{const i=j.info||{},c=PEOPLE[j.carrier_id],ap=MYAPPS[j.id],why=jobFit(i);
-   return `<div class="card">
+  ${(()=>{if(S.jobPick&&JB.some(x=>x.id===S.jobPick)){JL.pick=S.jobPick;S.jobPick=null;save()}const pk=JL.pick;return pk?[...JB.filter(x=>x.id===pk),...JB.filter(x=>x.id!==pk)]:JB})().map(j=>{const i=j.info||{},c=PEOPLE[j.carrier_id],ap=MYAPPS[j.id],why=jobFit(i),pk=JL.pick===j.id;
+   return `<div class="card"${pk?' style="border-left:4px solid var(--org)"':''}>${pk?'<div class="lbl" style="color:var(--org)">Shared with you</div>':''}
    <div style="display:flex;gap:12px;align-items:center">${coLogo(c.name)}<div style="flex:1"><div style="font:700 20px Oswald;text-transform:uppercase">${esc(c.name)}</div><div class="mute sm">${esc(c.home||'')}</div><span class="tag g" style="margin:4px 0 0">${svg(P.check,14,'#4ade80',3)}Checked carrier</span>${topTag(j.carrier_id)}</div><button class="pill" style="padding:0 12px;flex:none;align-self:flex-start;min-height:44px;font-size:14px" data-report="${j.carrier_id}" aria-label="Report ${esc(c.name)}">Report</button></div>
    ${route(i.a||j.title,i.b||'')}
    ${jobTags(i)}
@@ -650,7 +672,7 @@ jobs:()=>{
      <div class="row"><button class="btn ghost" data-msg="${j.carrier_id}">Message</button>${ap.status==='hired'?'':`<button class="btn ghost" data-withdraw="${ap.id}" data-job="${j.id}">Withdraw</button>`}</div>`:
     JA.job===j.id?`${i.kind==='oo'?'<span class="mute sm">You apply on your own. You would ride in their truck as their co-driver.</span>':`<div class="fl"><span class="lbl">Apply with</span><div class="row" style="flex-wrap:wrap"><button class="pill ${!JA.with?'on':''}" data-jwith="">Just me</button>${pts.map(id=>`<button class="pill ${JA.with===id?'on':''}" data-jwith="${id}">Me + ${esc(first(who(id)))}</button>`).join('')}</div>${pts.length?'':'<span class="mute sm">Lock in as a ready team to apply together.</span>'}</div>`}
      <div class="row"><button class="btn ghost" data-japply="">Cancel</button><button class="btn" data-jsend="${j.id}" ${JA.busy?'disabled':''}>${JA.busy?'Sending…':'Apply now'}</button></div>`:
-    `<div class="row"><button class="btn ghost" data-msg="${j.carrier_id}">Message</button><button class="btn" data-japply="${j.id}">Apply</button></div>`}</div>`}).join('')}
+    `<div class="row"><button class="btn ghost" data-msg="${j.carrier_id}">Message</button><button class="btn" data-japply="${j.id}">Apply</button>${CAN_SHARE()?`<button class="btn ghost" style="flex:0 0 62px" data-jshare="${j.id}" aria-label="Share this job">${svg(P.share,24,'#e9ecef',2.2)}</button>`:''}</div>`}</div>`}).join('')}
   <button class="btn ghost" data-jreload>Refresh</button></div>`},
 
 me:()=>`<div class="pg">
@@ -897,7 +919,7 @@ cjobs:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);
    ${j.details?`<div class="mute sm">${esc(j.details)}</div>`:''}
    <div style="font-weight:700">${live?'<span class="ok">Live — drivers can see it</span>':!j.active?'Closed — hidden from drivers':'Waiting on your company check'} · ${n} applicant${n===1?'':'s'}</div>
    <button class="btn" data-capps="${j.id}">${n?`See ${n} applicant${n===1?'':'s'}`:'No applicants yet'}</button>
-   <div class="row"><button class="btn ghost" data-jedit="${j.id}">Edit</button><button class="btn ghost" data-jactive="${j.id}">${j.active?'Close':'Reopen'}</button><button class="btn ghost" style="flex:0 0 62px" data-jdel="${j.id}" aria-label="Delete job">${svg(P.x,24,'#f05252',3)}</button></div></div>`}).join(''):
+   <div class="row"><button class="btn ghost" data-jedit="${j.id}">Edit</button><button class="btn ghost" data-jactive="${j.id}">${j.active?'Close':'Reopen'}</button>${live&&CAN_SHARE()?`<button class="btn ghost" style="flex:0 0 62px" data-cjshare="${j.id}" aria-label="Share this job">${svg(P.share,24,'#e9ecef',2.2)}</button>`:''}<button class="btn ghost" style="flex:0 0 62px" data-jdel="${j.id}" aria-label="Delete job">${svg(P.x,24,'#f05252',3)}</button></div></div>`}).join(''):
   (CL.loaded&&!CL.err?`<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">${oo?'No seat posted.':'No jobs posted.'}</div><p class="mute">${S.cver===1?(oo?'Post your co-driver seat. Drivers see it on their Team jobs board right away.':'Post one. Drivers see it on their Team jobs board right away.'):(oo?'Once your business is checked, post your co-driver seat.':'Once your company is checked, post one.')+' Drivers see it on their Team jobs board.'}</p></div>`:'')}</div>`},
 
 cpost:()=>{if(S.cver!==1){S.v='capp';S.ctab='jobs';return V.cjobs()}const e=CP.tried?cpErr():{};return `<div class="pg">
@@ -1059,6 +1081,9 @@ $('app').addEventListener('click',e=>{
   if('japply' in ds){const t=myTeam();JA=ds.japply?{job:ds.japply,with:t?tOther(t):null}:{};return draw()}
   if('jwith' in ds){JA.with=partners().includes(ds.jwith)?ds.jwith:null;return draw()}
   if(ds.jsend)return applyJob(ds.jsend);
+  if(ds.jshare)return shareJob(JB.find(x=>x.id===ds.jshare));
+  if(ds.cjshare)return shareJob(CJ.find(x=>x.id===ds.cjshare),1);
+  if('rmd' in ds)return rmdToggle();
   if(ds.withdraw)return withdrawApp(ds.withdraw,ds.job);
   if(ds.q){const qi=+ds.i;if(MULTI.includes(ds.q)){tog(S.me,ds.q,qi);const ex=ds.q==='smoke'?(qi===0?[1,2]:[0]):ds.q==='bunk'&&qi<2?[1-qi]:[];S.me[ds.q]=A(S.me[ds.q]).filter(x=>has(x)&&!(A(S.me[ds.q]).includes(qi)&&ex.includes(x)))}else S.me[ds.q]=qi;S.answered=1;S.me.peeve=noContact($('pv').value);S.me.name=$('nm').value;S.me.city=$('ct').value;S.me.handle=$('hd').value;save();return draw()}
   if('next' in ds)return setupNext();
@@ -1193,7 +1218,7 @@ async function afterLogin(uid,nav){
     /* new drivers confirm their email and log in later, so their answers were never saved: save them now */
     if(!(a.me&&Object.keys(a.me).length)&&S.answered&&S.me.handle&&S.me.name){const er=await pushProfile();if(!er&&!p.name)p.name=S.me.name}}
   const setupDone=!!(p&&p.name&&(p.handle||S.me.handle)&&((p.answers&&p.answers.me&&Object.keys(p.answers.me).length)||S.answered));
-  if(nav||['auth','welcome','reset'].includes(S.v)){S.tab='matches';go(setupDone?'app':'setup')}else{if(CVIEWS.includes(S.v))S.v='app';draw()}
+  if(nav||['auth','welcome','reset'].includes(S.v)){S.tab=S.jobPick&&setupDone?'jobs':'matches';go(setupDone?'app':'setup')}else{if(CVIEWS.includes(S.v))S.v='app';draw()}
   if(linked&&!setupDone)toast("Email confirmed. You're logged in. Finish About you to see your matches.");else if(linked)toast("Email confirmed. You're logged in.");
   JL.loaded=0;loadDrivers();loadPasses();loadChats();C19.loaded=0;loadC19();listen();loadTrial();pushInit();
   if(/idcheck=done/.test(location.search)){try{history.replaceState(null,'',location.pathname)}catch(e){}go('verify');idStatus()}
@@ -1399,6 +1424,7 @@ async function admAct(a,id){
   ADM.loaded=0;draw();
 }
 async function logOut(){
+  S.rmdOn=0;try{const L=PLUG('LocalNotifications');if(L)await L.cancel({notifications:RMD_IDS})}catch(e){}
   if(PUSHTOK&&ME){try{await sb.from('push_tokens').delete().eq('token',PUSHTOK)}catch(e){}PUSHTOK=null}
   try{await sb.auth.signOut()}catch(e){}
   if(chan){sb.removeChannel(chan);chan=null}ME=null;for(const k in CH)delete CH[k];
@@ -1467,7 +1493,7 @@ async function loadTrial(){
     const {data:rv}=await sb.from('reviews').select('trial_id').eq('reviewer',ME);
     TR.mine=new Set((rv||[]).map(r=>r.trial_id));TR.loaded=1;
   }catch(e){}
-  TR.busy=0;if(S.trial){S.trial=null;save()}
+  TR.busy=0;if(S.trial){S.trial=null;save()}rmdSync();
   if(S.v==='app'||S.v==='profile')draw()}
 async function loadRevs(ids){ids=[...new Set(ids)].filter(Boolean);if(!ids.length||!sb)return;loadBadges(ids);
   const {data}=await sb.from('reviews').select('target,stars,words,created_at').in('target',ids).order('created_at',{ascending:false}).limit(500);
@@ -1496,12 +1522,12 @@ async function startTrial(id){
   if(incoming().length){S.tab='trial';go('app');return toast('Answer your team-up invite first.')}
   const d=who(id);if(!confirm(`Invite ${first(d)} to team up?\n\nYou'll meet up first, by video call or at a truck stop. When it feels right, you both lock in and become a ready team that carriers can hire. Either of you can part ways at any time.`))return;
   const r=await trialDo('trial_invite',{other:id},null,`Invite sent to ${first(d)}.`);
-  if(r){askPush();S.tab='trial';go('app')}}
-function trialAnswer(tid,yes){const t=TR.rows.find(x=>x.id===tid);if(!t)return;
+  if(r){buzz();askPush();S.tab='trial';go('app')}}
+function trialAnswer(tid,yes){const t=TR.rows.find(x=>x.id===tid);if(!t)return;if(yes)buzz();
   return trialDo('trial_answer',{tid,yes},tid,yes?`You're teaming up with ${first(who(tOther(t)))}. Set up a meet-up.`:'Invite turned down')}
 function trialLock(tid){const t=TR.rows.find(x=>x.id===tid);if(!t)return;const nm=first(who(tOther(t)));
   if(!confirm(`Lock in with ${nm}?\n\nOnce you both lock in, you're a ready team and checked carriers can see you and invite you to jobs. You can still part ways later.`))return;
-  return trialDo('trial_lock',{tid},tid,r=>r==='team'?`You and ${nm} are a ready team`:`Locked in. Waiting on ${nm}.`)}
+  return trialDo('trial_lock',{tid},tid,r=>{buzz(r==='team'?'win':'');return r==='team'?`You and ${nm} are a ready team`:`Locked in. Waiting on ${nm}.`})}
 function trialPart(tid){const t=TR.rows.find(x=>x.id===tid);if(!t)return;const nm=first(who(tOther(t)));
   if(!confirm(t.status==='invited'?`Cancel your invite to ${nm}?`:`Part ways with ${nm}?\n\nThis ends your team-up for both of you.`))return;
   return trialDo('trial_part',{tid},tid,t.status==='invited'?'Invite canceled':'Parted ways. You can team up with someone new any time.')}
@@ -1642,7 +1668,7 @@ async function setAppStatus(id,st){const a=CA.find(x=>x.id===id);if(!a)return;
     const ooTxt=oo?'\n\nUnder your own authority, you are their motor carrier: before they drive, you need their driving record (MVR), a pre-employment drug test, a Clearinghouse query and a driver qualification file.':'';
     if(!confirm(`${head}\n\n${feeTxt}${ooTxt}`))return}
   const {data:up,error}=await sb.from('applications').update({status:st}).eq('id',id).select('status,hired_at,shake,split_by').single();if(error)return /card needed/.test(error.message)?(confirm('Add a payment card first. Nothing is charged today.')&&cardStart()):toast(/shakedown finished|hire locked/.test(error.message)?'Hires can only be undone in the first 24 hours. To end it, the team splits up from their Shakedown Run.':"Didn't save. Check your signal.");
-  Object.assign(a,up||{status:st});if(['interview','hired','declined'].includes(st))notify('status',id);toast({hired:'Marked hired',interview:'Marked for interview',declined:'Declined',viewed:'Undone'}[st]||'Saved');draw()}
+  Object.assign(a,up||{status:st});if(['interview','hired','declined'].includes(st))notify('status',id);if(st==='hired')buzz('win');toast({hired:'Marked hired',interview:'Marked for interview',declined:'Declined',viewed:'Undone'}[st]||'Saved');draw()}
 async function loadJobs(){
   if(!ME||JL.busy)return;JL.busy=1;JL.err='';
   try{
@@ -1662,10 +1688,12 @@ async function applyJob(jid){
   JA.busy=1;draw();
   const {data,error}=await sb.from('applications').insert({job_id:jid,driver_a:ME,driver_b:pb}).select('id,job_id,driver_a,driver_b,status').single();
   JA={};if(error){draw();return toast(/duplicate/i.test(error.message)?'You already applied to this job':"Application didn't send. Check your signal.")}
-  MYAPPS[jid]=data||{job_id:jid,driver_a:ME,driver_b:pb,status:'sent'};if(data)notify('apply',data.id);askPush();toast(pb?'Applied for both of you':'Applied. The carrier can see your profile now.');draw()}
+  MYAPPS[jid]=data||{job_id:jid,driver_a:ME,driver_b:pb,status:'sent'};if(data)notify('apply',data.id);buzz();askPush();toast(pb?'Applied for both of you':'Applied. The carrier can see your profile now.');draw()}
 async function withdrawApp(id,jid){if(!confirm('Withdraw this application?'))return;
   const {error}=await sb.from('applications').delete().eq('id',id);if(error)return toast("Couldn't withdraw. Check your signal.");
   delete MYAPPS[jid];toast('Application withdrawn');draw()}
+/* a job shared from the iPhone app: remember it and show it first on Team jobs once the driver is signed in */
+{const m=location.search.match(/[?&]job=([0-9a-f-]{36})(?:&|$)/i);if(m){S.jobPick=m[1];save();try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}}
 if(sb){
   if(LINKERR){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
   sb.auth.getSession().then(({data})=>{const s=data&&data.session;if(!s)BOOTED=1;if(LINKERR&&!s){AU={mode:'in',resend:1,why:/expired|invalid/i.test(LINKERR)?'That email link expired or was already used. If you already confirmed, just log in. If not, type your email and tap Send the confirm email again.':LINKERR};S.v='auth';save();draw();LINKERR=''}if(s&&RECOVER){AU={mode:'in'};S.v='newpw';return draw()}if(S.v==='newpw'){S.v='welcome';save();draw()}if(s)afterLogin(s.user.id,false);else if(CVIEWS.includes(S.v)||S.role==='carrier'){S.v='welcome';save();draw()}else draw()}).catch(()=>{});
