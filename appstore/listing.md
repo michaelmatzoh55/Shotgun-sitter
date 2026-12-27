@@ -59,7 +59,7 @@ DEMO ACCOUNTS
 The two demo accounts live in a separate test space: they see each other and our team, never real users, so no real driver's information is shown during review. Because of that, Matches shows a few profiles marked "Example profile". Example profiles show how matching works but can't be messaged.
 
 WHAT THE IPHONE APP ADDS
-1. Alerts (Apple Push Notifications). On the iPhone, log in as the demo carrier, go to My Co and tap Turn on alerts, then Allow. Then on a computer, open https://shotgun-sitter.vercel.app, log in as the demo driver, go to Team Jobs and tap Message on the demo carrier's job, and send a message. The alert arrives on the iPhone within seconds; tapping it opens that chat. Alerts are also sent when a driver applies to a carrier's job, when a carrier interviews, hires or passes on an application, when a driver is invited to team up (and when that invite is accepted or locked in), and when a carrier invites a ready team to a job.
+1. Alerts (Apple Push Notifications). On the iPhone, log in as the demo carrier, go to Company and tap Turn on alerts, then Allow. Then on a computer, open https://shotgun-sitter.vercel.app, log in as the demo driver, go to Team Jobs and tap Message on the demo carrier's job, and send a message. The alert arrives on the iPhone within seconds; tapping it opens that chat. Alerts are also sent when a driver applies to a carrier's job, when a carrier interviews, hires or passes on an application, when a driver is invited to team up (and when that invite is accepted or locked in), and when a carrier invites a ready team to a job.
 2. Share a job. As the demo driver: Team Jobs > the share button (square with an arrow) on a job opens the iPhone share sheet, so a driver can text the job to a partner. As the demo carrier, each live job under Jobs has the same button. The message holds only the company name and the route, plus a link to the job.
 3. A light tap (haptics) when you apply to a job, invite someone to team up, accept a team-up or lock in as a team, and when a carrier marks a team hired.
 4. Camera: My Rig > Add photo > Take Photo uses the camera for a profile photo.
@@ -73,14 +73,14 @@ HOW TO TEST (driver)
 
 HOW TO TEST (carrier)
 10. Log out (My Rig > Log out) and log in as the demo carrier. The demo carrier is already a checked carrier, so it skips the FMCSA check. (A new carrier account needs a real USDOT number that matches FMCSA's public records, so please use the demo carrier.)
-11. Jobs: post or edit a team job. Applied: see drivers who applied (apply as the demo driver first), message them, move them to interview. Teams: ready teams show here. My Co: company info and payment card.
+11. Jobs: post or edit a team job. Applied: see drivers who applied (apply as the demo driver first), message them, move them to interview. Teams: ready teams show here. Company: company info and payment card.
 12. Marking someone Hired asks for a payment card first. Adding a card opens Stripe's own page in Safari and charges nothing. You don't need to hire anyone to review the app.
 
 ACCOUNT DELETION
-In the app: drivers My Rig > Delete my account; carriers My Co > Delete my account.
+In the app: drivers My Rig > Delete my account; carriers Company > Delete my account.
 
 USER SAFETY (1.2)
-Every profile and chat has Block and Report. Messages with threats or slurs are blocked before they send. When two different users report the same account, it is hidden right away until we review it. Reports are reviewed within 24 hours. Users must agree to the Terms (18+, zero tolerance for abusive content) to make an account. Contact us is inside the app (My Rig or My Co > Contact us) and at shotgunsitterapp@gmail.com.
+Every profile and chat has Block and Report. Messages with threats or slurs are blocked before they send. When two different users report the same account, it is hidden right away until we review it. Reports are reviewed within 24 hours. Users must agree to the Terms (18+, zero tolerance for abusive content) to make an account. Contact us is inside the app (My Rig or Company > Contact us) and at shotgunsitterapp@gmail.com.
 
 PAYMENTS (3.1)
 No fee to join or match: making an account, matching, chat, team up, applying and the ID check are free for everyone. Nothing in the app is unlocked by a payment, and the app sells no digital content.
