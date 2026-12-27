@@ -1134,7 +1134,8 @@ $('app').addEventListener('submit',e=>{e.preventDefault();if(e.target.dataset&&'
 /* ---------- Supabase: real accounts, profiles, matches, chat ---------- */
 const clean=x=>String(x==null?'':x).replace(/<[^>]*>/g,'').replace(/[<>&"'`]/g,'').trim().slice(0,40);
 const f1=x=>{const v=A(x==null?0:x)[0];return typeof v==='number'?v:0};
-const friendly=m=>/invalid login/i.test(m)?'Wrong email or password. Tap "Forgot password?" below to set a new one.':/already registered/i.test(m)?'That email already has an account. Tap "Log in" below.':/rate limit/i.test(m)?'Too many tries. Wait a minute and try again.':/not confirmed/i.test(m)?'Confirm your email first: tap the link we emailed you. Check Spam too.':/fetch|network/i.test(m)?'No connection. Check your signal and try again.':m;
+/* sign-in errors in plain words; where says which screen asked (reset, resend, newpw) */
+const friendly=(m,where)=>/invalid login/i.test(m)?'Wrong email or password. Check the email for typos, or tap "Forgot password?" below to set a new one.':/already registered/i.test(m)?'That email already has an account. Tap "Log in" at the top.':/only request this after|security purposes|rate limit|too many/i.test(m)?(where==='reset'?'We already emailed you a link to set a new password. Check your inbox and Spam. You can ask for another one in a minute.':where==='resend'?'We just emailed you. Check your inbox and Spam. You can ask again in a minute.':'Too many tries. Wait a minute and try again.'):/not confirmed/i.test(m)?'Confirm your email first: tap the link we emailed you. Check Spam too.':/fetch|network|failed to fetch|load failed/i.test(m)?'No connection. Check your signal and try again.':/different from the old/i.test(m)?'Pick a password you haven\'t used here before.':/weak|easy to guess|pwned|leaked/i.test(m)?'That password is too easy to guess. Try a longer one.':/session missing|expired|invalid.*(token|link)|token.*(expired|invalid)/i.test(m)?'That link expired. Go back, tap "Forgot password?" and use the newest email.':/invalid format|validate email/i.test(m)?'That email address doesn\'t look right. Check it for typos.':/signups? not allowed/i.test(m)?'New accounts are paused right now. Try again later.':/database error|saving new user/i.test(m)?'That handle or email is already in use. Try another handle, or log in.':'That didn\'t work. Try again in a minute.';
 const HRE=/^[A-Za-z0-9][A-Za-z0-9 _.'-]{1,19}$/;
 async function setupNext(){
   S.me.peeve=noContact($('pv').value);S.me.handle=$('hd').value.trim().replace(/\s+/g,' ');S.me.name=$('nm').value.trim();S.me.city=$('ct').value.trim();save();
@@ -1161,16 +1162,17 @@ function authErr(m){AU.busy=0;AU.err=m;draw();requestAnimationFrame(()=>{const e
 const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 async function forgotPw(){syncAU();AU.err='';AU.note='';const email=(AU.email||'').trim();
   if(!emailOk(email))return authErr('Type your email above first, then tap "Forgot password?"');
-  AU.busy=1;draw();let r;try{r=await sb.auth.resetPasswordForEmail(email,{redirectTo:NATIVE?SITE:location.origin})}catch(e){r={error:{message:'network'}}}
-  AU.busy=0;if(r&&r.error)return authErr(friendly(r.error.message||'Something went wrong'));
-  AU.note='If '+email+' has an account, we just emailed a link to set a new password. Check Spam if you don\'t see it.';draw()}
+  if(AU.resetTo===email&&Date.now()-(AU.resetAt||0)<60000){AU.note='We already emailed a link to '+email+'. Check your inbox and Spam. You can ask for another one in a minute.';return draw()}
+  AU.resetAt=Date.now();AU.busy=1;draw();let r;try{r=await sb.auth.resetPasswordForEmail(email,{redirectTo:NATIVE?SITE:location.origin})}catch(e){r={error:{message:'network'}}}
+  AU.busy=0;if(r&&r.error)return authErr(friendly(r.error.message||'','reset'));
+  AU.resetTo=email;AU.note='Check your email. If '+email+' has an account, we just sent a link to set a new password. Check Spam if you don\'t see it.';draw()}
 async function resendConfirm(){syncAU();const email=(AU.email||'').trim();if(!emailOk(email))return authErr('Type your email above first');
   AU.busy=1;draw();let r;try{r=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:NATIVE?SITE:location.origin}})}catch(e){r={error:{message:'network'}}}
-  AU.busy=0;AU.err='';if(r&&r.error)return authErr(friendly(r.error.message||'Something went wrong'));
+  AU.busy=0;AU.err='';if(r&&r.error)return authErr(friendly(r.error.message||'','resend'));
   AU.resend=0;AU.note='Sent again to '+email+'. Tap the link in it, then log in here. Check Spam too.';draw()}
 async function setNewPw(){syncAU();const pw=AU.pw||'';if(pw.length<8)return authErr('Password needs at least 8 characters');
   AU.busy=1;AU.err='';draw();let r;try{r=await sb.auth.updateUser({password:pw})}catch(e){r={error:{message:'network'}}}
-  if(r&&r.error)return authErr(friendly(r.error.message||'Something went wrong'));
+  if(r&&r.error)return authErr(friendly(r.error.message||'','newpw'));
   AU={mode:'in'};RECOVER=false;try{history.replaceState(null,'',location.pathname)}catch(e){}
   toast('New password saved');const {data}=await sb.auth.getSession();if(data&&data.session)return afterLogin(data.session.user.id,true);go('welcome')}
 async function doAuth(){
@@ -1188,7 +1190,7 @@ async function doAuth(){
   try{r=AU.mode==='in'?await sb.auth.signInWithPassword({email,password:pw}):await sb.auth.signUp({email,password:pw,options:{data:drvUp?{role:'driver',handle:hd,name:rn}:{role:AU.role==='carrier'?'carrier':'driver'},emailRedirectTo:NATIVE?SITE:location.origin}})}
   catch(e){r={error:{message:'network'}}}
   AU.busy=0;
-  if(r.error){const m=r.error.message||'';if(/not confirmed/i.test(m))AU.resend=1;return authErr(friendly(m||'Something went wrong'))}
+  if(r.error){const m=r.error.message||'';if(/not confirmed/i.test(m))AU.resend=1;return authErr(friendly(m,AU.mode==='in'?'login':'signup'))}
   if(!r.data.session&&AU.mode!=='in'){const s2=await sb.auth.signInWithPassword({email,password:pw}).catch(()=>({}));if(s2&&s2.data&&s2.data.session)r=s2}
   if(!r.data.session&&AU.mode!=='in'&&r.data.user&&Array.isArray(r.data.user.identities)&&!r.data.user.identities.length){AU={mode:'in',email,role:AU.role};return authErr('That email already has an account. Log in below, or tap "Forgot password?" to set a new one.')}
   if(!r.data.session){AU={mode:'in',email,role:AU.role,resend:1,note:'Almost done. We emailed a link to '+email+'. Tap it to confirm, then come back here and log in. Check Spam if you don\'t see it.'};return draw()}
@@ -1700,7 +1702,7 @@ async function withdrawApp(id,jid){if(!confirm('Withdraw this application?'))ret
 {const m=location.search.match(/[?&]job=([0-9a-f-]{36})(?:&|$)/i);if(m){S.jobPick=m[1];save();try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}}
 if(sb){
   if(LINKERR){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-  sb.auth.getSession().then(({data})=>{const s=data&&data.session;if(!s)BOOTED=1;if(LINKERR&&!s){AU={mode:'in',resend:1,why:/expired|invalid/i.test(LINKERR)?'That email link expired or was already used. If you already confirmed, just log in. If not, type your email and tap Send the confirm email again.':LINKERR};S.v='auth';save();draw();LINKERR=''}if(s&&RECOVER){AU={mode:'in'};S.v='newpw';return draw()}if(S.v==='newpw'){S.v='welcome';save();draw()}if(s)afterLogin(s.user.id,false);else if(CVIEWS.includes(S.v)||S.role==='carrier'||(!LAUNCHLINK&&S.v===BOOTV&&['auth','contact'].includes(S.v))){S.v='welcome';save();draw()}else draw()}).catch(()=>{});
+  sb.auth.getSession().then(({data})=>{const s=data&&data.session;if(!s)BOOTED=1;if(LINKERR&&!s){AU={mode:'in',resend:1,why:/expired|invalid/i.test(LINKERR)?'That email link expired or was already used. If you already confirmed, just log in. If not, type your email and tap Send the confirm email again.':friendly(LINKERR)};S.v='auth';save();draw();LINKERR=''}if(s&&RECOVER){AU={mode:'in'};S.v='newpw';return draw()}if(S.v==='newpw'){S.v='welcome';save();draw()}if(s)afterLogin(s.user.id,false);else if(CVIEWS.includes(S.v)||S.role==='carrier'||(!LAUNCHLINK&&S.v===BOOTV&&['auth','contact'].includes(S.v))){S.v='welcome';save();draw()}else draw()}).catch(()=>{});
   sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')ME=null;if(ev==='PASSWORD_RECOVERY'&&S.v!=='newpw'){RECOVER=true;AU={mode:'in'};S.v='newpw';draw()}if(ev==='USER_UPDATED'&&S.cver==='code'&&!CD.busy)setTimeout(sendCode,300)});
 }
 /* open on the home screen: every fresh launch, and after 30+ minutes in the background.
