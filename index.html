@@ -140,6 +140,7 @@ textarea{width:100%;border-radius:4px;border:1px solid var(--line);background:#0
 .tab{flex:1;background:none;border:0;color:var(--mute);font:600 12px Oswald,sans-serif;letter-spacing:1.5px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;cursor:pointer;position:relative;border-radius:4px;padding-top:6px}
 .tab.on{color:var(--org);background:#0d0f11;box-shadow:inset 0 2px 6px #000}
 .tab em{position:absolute;top:2px;right:24%;background:var(--org);color:#000;border-radius:3px;font-style:normal;font-size:12px;padding:0 6px}
+html:not(:has(.pg.home)) body::after{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#131518;z-index:55;pointer-events:none}
 .nosig{position:fixed;left:0;right:0;top:0;z-index:60;padding:calc(env(safe-area-inset-top) + 6px) 14px 8px;background:#3a2a00;border-bottom:2px solid #e8c547;color:#ffe9a8;font:600 15px Barlow,sans-serif;text-align:center}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:linear-gradient(#4a5159,#2a2f35);border:1px solid #6b737c;border-left:5px solid var(--org);color:#fff;font:600 16px Oswald;letter-spacing:1px;text-transform:uppercase;padding:12px 18px;border-radius:4px;max-width:90vw;box-shadow:0 10px 30px #000c}
 .empty{text-align:center;align-items:center;padding:30px 16px}
@@ -695,6 +696,7 @@ me:()=>`<div class="pg">
 auth:()=>`<div class="pg">
   ${backBtn(`data-go="${BACKV}"`,'Back')}
   ${plate(AU.mode==='in'?'Log in':'Make your account',AU.mode==='in'?'WELCOME BACK':AU.role==='carrier'?'CARRIERS':'DRIVERS')}
+  ${AU.mode==='in'?'':'<button class="alink" data-authmode style="align-self:center;margin:-6px 0 -4px;font-size:17px">Already have an account? <b>Log in</b></button>'}
   ${AU.why?`<div class="card" style="border-left:4px solid var(--org);font-weight:700">${esc(AU.why)}</div>`:''}
   <form data-authform style="display:flex;flex-direction:column;gap:inherit" novalidate>
   ${AU.mode!=='in'&&AU.role!=='carrier'?`<label class="fl"><span class="lbl">CB handle</span><span class="hint">What other drivers see</span><input data-a="handle" maxlength="20" placeholder="e.g. Night Owl" value="${esc(AU.handle!=null?AU.handle:(S.me.handle||''))}" autocapitalize="words" autocorrect="off" spellcheck="false"></label>
@@ -707,7 +709,7 @@ auth:()=>`<div class="pg">
   ${AU.resend?'<button type="button" class="btn ghost" data-resend>Send the confirm email again</button>':''}
   <button type="submit" class="btn" ${AU.busy?'disabled':''}>${AU.busy?'One sec…':AU.mode==='in'?'Log in':'Create account'}</button></form>
   ${AU.mode==='in'?'<button class="alink" data-forgot>Forgot password?</button>':''}
-  <button class="alink" data-authmode>${AU.mode==='in'?'New here? <b>Make an account</b>':'Already have an account? <b>Log in</b>'}</button>
+  ${AU.mode==='in'?'<button class="alink" data-authmode>New here? <b>Make an account</b></button>':''}
   ${AU.role==='carrier'?`<p class="mute sm" style="text-align:center;margin:0">${hireLine()?hireLine()+'<br>':''}${FEE_LINE}</p>`:'<p class="mute sm" style="text-align:center;margin:0">No fee to join or match.<br>'+PSP_NOTE+'</p>'}</div>`,
 newpw:()=>`<div class="pg">
   ${plate('New password','SHOTGUN SITTER')}
@@ -1179,7 +1181,7 @@ async function doAuth(){
   if(drvUp){hd=(AU.handle!=null?AU.handle:(S.me.handle||'')).trim().replace(/\s+/g,' ');rn=(AU.real!=null?AU.real:(S.me.name||'')).trim();
     if(!HRE.test(hd))return authErr('Pick a CB handle: 2 to 20 letters or numbers')
     if(rn.length<2)return authErr('Add your real name. It stays private until you both say yes.')
-    try{const {data:ok}=await sb.rpc('handle_free',{h:hd});if(ok===false)return authErr('That handle is taken. Try another.')}catch(e){}
+    try{const {data:ok}=await sb.rpc('handle_free',{h:hd});if(ok===false)return authErr('That handle is taken. If it\'s yours, tap Log in at the top. If not, try another.')}catch(e){}
     S.me.handle=hd;S.me.name=rn;save()}
   if(AU.mode!=='in'&&!AU.agree)return authErr('Check the box to agree to the Terms')
   AU.busy=1;draw();let r;
