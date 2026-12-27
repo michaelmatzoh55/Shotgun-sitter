@@ -49,7 +49,7 @@ team driver,co-driver,trucker,CDL,truck driver,team trucking,OTR,carrier,truckin
 
 ## App Review notes (paste everything between the two --- lines)
 ---
-Shotgun Sitter matches truck drivers who want to drive as a team in one truck, and lets checked carriers post team jobs.
+Shotgun Sitter matches truck drivers who want to drive as a team in one truck, and lets checked carriers post team jobs. Truckers spend days away from a computer, so the iPhone app does things the website can't: it alerts them when someone messages or answers, reminds them each morning during a hire's 14-day trial, shares a job straight to a text, and uses the camera for a profile photo.
 
 DEMO ACCOUNTS
 - Demo driver: shotgunsitterapp+driver@gmail.com
@@ -70,6 +70,13 @@ HOW TO TEST (carrier)
 7. Jobs: post or edit a team job. Applied: see drivers who applied (apply as the demo driver first), message them, move them to interview. Teams: ready teams show here. My Co: company info and payment card.
 8. Marking someone Hired asks for a payment card first. Adding a card opens Stripe's own page in Safari and charges nothing. You don't need to hire anyone to review the app.
 
+WHAT THE IPHONE APP ADDS (log in as the demo driver unless a step says otherwise)
+9. Alerts (Apple Push Notifications): My Rig > Turn on alerts, then allow. Alerts come when someone messages you, answers your application, invites you to team up or invites your team to a job. Tapping an alert opens that chat or screen. To see one arrive: log in on the iPhone as the demo carrier and turn on alerts, then on a computer open https://shotgun-sitter.vercel.app, log in as the demo driver and message the carrier from Team Jobs.
+10. Share a job: Team Jobs > the share button (square with an arrow) on each job opens the iPhone share sheet, so a driver can text a job to their partner. Carriers have the same button on each live job under Jobs. The message holds only the company name and the route, plus a link that opens Team Jobs with that job first after sign-in.
+11. A light tap (haptics) when you apply to a job, accept a team-up, lock in as a team, or (as a carrier) mark a team hired.
+12. Camera: My Rig > Add photo > Take Photo uses the camera for a profile photo.
+13. Morning reminder: during a hired team's 14-day Shakedown Run, the run screen (My Rig > Shakedown Run) has "Remind me each morning". It asks for notification permission at that moment, then the phone shows "Shakedown Run · day 6 of 14" at 8 AM each day until day 14. "Turn off reminder" cancels them. The demo accounts are not in a Shakedown Run, so this screen can't be reached in review.
+
 ACCOUNT DELETION
 In the app: drivers My Rig > Delete my account; carriers My Co > Delete my account.
 
@@ -83,7 +90,7 @@ Drivers may choose to share their FMCSA Pre-employment Screening Program (PSP) r
 
 OTHER
 - The app does not use the device's location. Home city is typed by the user.
-- Push notifications are asked for only after a user invites someone to team up, posts a job, or taps Turn on alerts.
+- Alerts are asked for only after a user sends a message, applies, invites someone to team up, posts a job, or taps Turn on alerts. Morning reminders are asked for only when a user taps "Remind me each morning". Reminders are set on the phone itself; nothing about them is sent to us.
 - The ID + selfie check is run by Stripe Identity on Stripe's page; the app only keeps whether it passed.
 ---
 
