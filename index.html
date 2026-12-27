@@ -228,22 +228,24 @@ let sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}
 /* inside the iPhone app (Capacitor): email links and Terms/Privacy go to the website */
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),SITE='https://shotgun-sitter.vercel.app';
 /* message alerts (iPhone app only). The server only sends once Apple's key is added to Supabase. */
-const PLUG=n=>NATIVE&&CAP.Plugins?CAP.Plugins[n]:null;let PUSHTOK=null,PUSHON=false,PUSHST='',PUSHGO=null;
+const PLUG=n=>NATIVE&&CAP.Plugins?CAP.Plugins[n]:null;let PUSHTOK=null,PUSHON=false,PUSHST='',PUSHGO=null,PUSHSAVED=false,PUSHFORCE=0;
 function notify(kind,id){try{if(sb&&ME&&id!=null)sb.functions.invoke('notify',{body:{kind,id}}).catch(()=>{})}catch(e){}}
 let LNON=false;function localInit(){const L=PLUG('LocalNotifications');if(!L||LNON||!ME)return;LNON=true;
   L.addListener('localNotificationActionPerformed',a=>{PUSHGO=(a&&a.notification&&a.notification.extra)||{kind:'trial'};pushGo()})}
 async function pushInit(){localInit();const P=PLUG('PushNotifications');if(!P||!ME)return;
   if(!PUSHON){PUSHON=true;
-    P.addListener('registration',t=>{PUSHTOK=t.value;if(ME)sb.rpc('save_push_token',{t:t.value}).then(()=>{})});
+    P.addListener('registration',async t=>{PUSHTOK=t.value;if(!ME)return;let {error}=await sb.rpc('save_push_token',{t:t.value});if(error)({error}=await sb.rpc('save_push_token',{t:t.value}));
+      PUSHSAVED=!error;if(PUSHFORCE){PUSHFORCE=0;toast(error?"Alerts didn't save. Check your signal, then tap Turn on alerts again.":'Alerts are on for this phone')}draw()});
+    P.addListener('registrationError',()=>{PUSHSAVED=false;if(PUSHFORCE){PUSHFORCE=0;toast("This phone couldn't sign up for alerts. Try again in a minute.")}draw()});
     P.addListener('pushNotificationActionPerformed',a=>{PUSHGO=(a&&a.notification&&a.notification.data)||{};pushGo()})}
   try{const r=await P.checkPermissions();PUSHST=r.receive;if(r.receive==='granted')await P.register()}catch(e){}}
 async function askPush(force){const P=PLUG('PushNotifications');if(!P||!ME)return;
   try{let r=await P.checkPermissions();PUSHST=r.receive;
-    if(r.receive==='granted'){await P.register();if(force){toast('Alerts are on');draw()}return}
+    if(r.receive==='granted'){if(force)PUSHFORCE=1;await P.register();return}
     if(r.receive==='denied'){if(force)toast('Turn alerts on in iPhone Settings, then Shotgun Sitter, then Notifications');return}
     if(!force&&S.pushAsked)return;S.pushAsked=1;save();
     if(!force&&!confirm('Get an alert when someone messages you or answers an application?'))return;
-    r=await P.requestPermissions();PUSHST=r.receive;if(r.receive==='granted')await P.register();draw()}catch(e){}}
+    r=await P.requestPermissions();PUSHST=r.receive;if(r.receive==='granted'){if(force)PUSHFORCE=1;await P.register()}draw()}catch(e){}}
 /* iPhone app only: a light buzz on team-up moments, the phone's share sheet for jobs, and a morning reminder during a Shakedown Run */
 function buzz(k){const H=PLUG('Haptics');if(!H)return;try{k==='win'?H.notification({type:'SUCCESS'}):H.impact({style:'LIGHT'})}catch(e){}}
 const CAN_SHARE=()=>!!PLUG('Share');
@@ -267,7 +269,7 @@ function pushGo(){const g=PUSHGO;if(!g||!ME)return;PUSHGO=null;
   if(S.role==='carrier'){S.ctab=g.kind==='apply'?'apps':'jobs';return go('capp')}
   if(g.kind==='trial'){S.tab='trial';TR.busy=0;loadTrial();return go('app')}
   S.tab='jobs';JL.loaded=0;go('app')}
-const alertRow=()=>!NATIVE||!ME?'':PUSHST==='granted'?`<p class="mute sm" style="text-align:center;margin:0">Alerts are on for messages and applications.</p>`:`<button class="btn ghost" data-pushon>${PUSHST==='denied'?'Alerts are off: how to turn on':'Turn on alerts'}</button>`;
+const alertRow=()=>!NATIVE||!ME?'':PUSHST==='granted'&&PUSHSAVED?`<p class="mute sm" style="text-align:center;margin:0">Alerts are on for messages and applications.</p>`:`<button class="btn ghost" data-pushon>${PUSHST==='denied'?'Alerts are off: how to turn on':'Turn on alerts'}</button>`;
 if(NATIVE)document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(!a)return;const h=a.getAttribute('href')||'';if(/^[a-z]+:/i.test(h))return;e.preventDefault();window.open(SITE+'/'+h.replace(/^\.?\//,''),'_blank')},true);
 let ME=null,AU={mode:'up'},RP={},CT={},ADM={};const CH={};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1425,7 +1427,7 @@ async function admAct(a,id){
 }
 async function logOut(){
   S.rmdOn=0;try{const L=PLUG('LocalNotifications');if(L)await L.cancel({notifications:RMD_IDS})}catch(e){}
-  if(PUSHTOK&&ME){try{await sb.from('push_tokens').delete().eq('token',PUSHTOK)}catch(e){}PUSHTOK=null}
+  if(PUSHTOK&&ME){try{await sb.from('push_tokens').delete().eq('token',PUSHTOK)}catch(e){}PUSHTOK=null}PUSHSAVED=false;
   try{await sb.auth.signOut()}catch(e){}
   if(chan){sb.removeChannel(chan);chan=null}ME=null;for(const k in CH)delete CH[k];
   for(let i=DRIVERS.length-1;i>=0;i--)if(DRIVERS[i].real)DRIVERS.splice(i,1);

@@ -49,7 +49,7 @@ team driver,co-driver,trucker,CDL,truck driver,team trucking,OTR,carrier,truckin
 
 ## App Review notes (paste everything between the two --- lines)
 ---
-Shotgun Sitter matches truck drivers who want to drive as a team in one truck, and lets checked carriers post team jobs. Truckers spend days away from a computer, so the iPhone app does things the website can't: it alerts them when someone messages or answers, reminds them each morning during a hire's 14-day trial, shares a job straight to a text, and uses the camera for a profile photo.
+Shotgun Sitter matches truck drivers who want to drive as a team in one truck, and lets checked carriers post team jobs. Truckers spend days on the road away from a computer, so the main thing the iPhone app adds is alerts: a driver hears right away when someone messages them, answers their application or invites them to team up, without keeping a website open. The app also shares a job straight to a text, gives a light tap on key actions, and uses the camera for a profile photo.
 
 DEMO ACCOUNTS
 - Demo driver: shotgunsitterapp+driver@gmail.com
@@ -58,24 +58,23 @@ DEMO ACCOUNTS
 
 The two demo accounts live in a separate test space: they see each other and our team, never real users, so no real driver's information is shown during review. Because of that, Matches shows a few profiles marked "Example profile". Example profiles show how matching works but can't be messaged.
 
+WHAT THE IPHONE APP ADDS
+1. Alerts (Apple Push Notifications). On the iPhone, log in as the demo carrier, go to My Co and tap Turn on alerts, then Allow. Then on a computer, open https://shotgun-sitter.vercel.app, log in as the demo driver, go to Team Jobs and tap Message on the demo carrier's job, and send a message. The alert arrives on the iPhone within seconds; tapping it opens that chat. Alerts are also sent when a driver applies to a carrier's job, when a carrier interviews, hires or passes on an application, when a driver is invited to team up (and when that invite is accepted or locked in), and when a carrier invites a ready team to a job.
+2. Share a job. As the demo driver: Team Jobs > the share button (square with an arrow) on a job opens the iPhone share sheet, so a driver can text the job to a partner. As the demo carrier, each live job under Jobs has the same button. The message holds only the company name and the route, plus a link to the job.
+3. A light tap (haptics) when you apply to a job, invite someone to team up, accept a team-up or lock in as a team, and when a carrier marks a team hired.
+4. Camera: My Rig > Add photo > Take Photo uses the camera for a profile photo.
+
 HOW TO TEST (driver)
-1. Log in as the demo driver. Matches: swipe or tap View driver to see the side-by-side compare and "Your team rotation" (how two drivers' shifts trade off under federal hours-of-service rules).
-2. Team Jobs: you'll see the demo carrier's team job. Tap Message to open a CB Chat with the carrier, or Apply.
-3. CB Chat: private chats and Channel 19 (open room for all drivers). Every chat has Report and Block.
-4. My Rig > CDL & record: CDL info, the FMCSA safety report (PSP) and the ID + selfie check are all OPTIONAL. Tap "Skip for now" or Done. Nothing in the app is locked behind them.
-5. My Rig > Team up shows how two drivers lock in as a team (it needs a second real driver, so in the demo it shows the empty state).
+5. Log in as the demo driver. Matches: swipe or tap View driver to see the side-by-side compare and "Your team rotation" (how two drivers' shifts trade off under federal hours-of-service rules).
+6. Team Jobs: you'll see the demo carrier's team job. Tap Message to open a CB Chat with the carrier, or Apply.
+7. CB Chat: private chats and Channel 19 (open room for all drivers). Every chat has Report and Block.
+8. My Rig > CDL & record: CDL info, the FMCSA safety report (PSP) and the ID + selfie check are all OPTIONAL. Tap "Skip for now" or Done. Nothing in the app is locked behind them.
+9. My Rig > Team up shows how two drivers lock in as a team (it needs a second real driver, so in the demo it shows the empty state).
 
 HOW TO TEST (carrier)
-6. Log out (My Rig > Log out) and log in as the demo carrier. The demo carrier is already a checked carrier, so it skips the FMCSA check. (A new carrier account needs a real USDOT number that matches FMCSA's public records, so please use the demo carrier.)
-7. Jobs: post or edit a team job. Applied: see drivers who applied (apply as the demo driver first), message them, move them to interview. Teams: ready teams show here. My Co: company info and payment card.
-8. Marking someone Hired asks for a payment card first. Adding a card opens Stripe's own page in Safari and charges nothing. You don't need to hire anyone to review the app.
-
-WHAT THE IPHONE APP ADDS (log in as the demo driver unless a step says otherwise)
-9. Alerts (Apple Push Notifications): My Rig > Turn on alerts, then allow. Alerts come when someone messages you, answers your application, invites you to team up or invites your team to a job. Tapping an alert opens that chat or screen. To see one arrive: log in on the iPhone as the demo carrier and turn on alerts, then on a computer open https://shotgun-sitter.vercel.app, log in as the demo driver and message the carrier from Team Jobs.
-10. Share a job: Team Jobs > the share button (square with an arrow) on each job opens the iPhone share sheet, so a driver can text a job to their partner. Carriers have the same button on each live job under Jobs. The message holds only the company name and the route, plus a link that opens Team Jobs with that job first after sign-in.
-11. A light tap (haptics) when you apply to a job, accept a team-up, lock in as a team, or (as a carrier) mark a team hired.
-12. Camera: My Rig > Add photo > Take Photo uses the camera for a profile photo.
-13. Morning reminder: during a hired team's 14-day Shakedown Run, the run screen (My Rig > Shakedown Run) has "Remind me each morning". It asks for notification permission at that moment, then the phone shows "Shakedown Run · day 6 of 14" at 8 AM each day until day 14. "Turn off reminder" cancels them. The demo accounts are not in a Shakedown Run, so this screen can't be reached in review.
+10. Log out (My Rig > Log out) and log in as the demo carrier. The demo carrier is already a checked carrier, so it skips the FMCSA check. (A new carrier account needs a real USDOT number that matches FMCSA's public records, so please use the demo carrier.)
+11. Jobs: post or edit a team job. Applied: see drivers who applied (apply as the demo driver first), message them, move them to interview. Teams: ready teams show here. My Co: company info and payment card.
+12. Marking someone Hired asks for a payment card first. Adding a card opens Stripe's own page in Safari and charges nothing. You don't need to hire anyone to review the app.
 
 ACCOUNT DELETION
 In the app: drivers My Rig > Delete my account; carriers My Co > Delete my account.
@@ -95,6 +94,7 @@ OTHER
 ---
 
 ### Before you paste (owner only, don't paste this part)
+- **Paste these notes only after a real alert has arrived on your iPhone** (the alert test in appstore/alert-test.md). Step 1 claims alerts work, so it must be true first.
 - Confirm the demo driver email above is the one you signed up as a driver. (The database marks shotgunsitterapp+driver@gmail.com and michaelmatzoh55+driver@gmail.com as the two demo accounts.)
 - Log in to both demo accounts once on your phone: the demo carrier should show "Checked carrier" and have one open team job, or step 2 above won't match.
 - In **App Review Information > Sign-in required**, type the demo driver email and password yourself. In the review notes box, replace the "Passwords:" line with both passwords yourself, in App Store Connect only.
