@@ -16,7 +16,7 @@ const first = (p: { name?: string | null; company?: string | null; handle?: stri
 // Uses the "Shotgun Sitter alerts" key (an Apple Push Notifications key, not an App Store Connect key).
 // The key file's text lives in the APNS_KEY secret; its ID and the team ID are written here (not secrets).
 // Logs only whether the key read cleanly and Apple's answers, never a key, token or message text.
-const ALERT_KEY_ID = "__ALERT_KEY_ID__", TEAM_ID = "8F3MUYPB57";
+const ALERT_KEY_ID = "Y273MW6K4T", TEAM_ID = "8F3MUYPB57";
 let apnsJwt = "", apnsAt = 0, apnsKey: CryptoKey | null = null;
 async function parseP8(raw: string | undefined): Promise<CryptoKey | null> {
   if (!raw) return null;
