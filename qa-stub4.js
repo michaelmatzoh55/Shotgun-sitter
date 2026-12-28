@@ -56,4 +56,5 @@ if(new URLSearchParams(location.search).get('native')){
  // after a requestPermissions, act as if the person tapped Allow
  const L=window.Capacitor.Plugins.LocalNotifications,rq=L.requestPermissions;L.requestPermissions=a=>{rq(a);window.__perm='granted';return Promise.resolve({display:'granted'})};
 }
+if(new URLSearchParams(location.search).get('sa')){document.documentElement.style.setProperty('--sat','62px');document.addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.style.cssText='position:fixed;left:0;right:0;top:0;height:62px;z-index:999;pointer-events:none;display:flex;align-items:center;justify-content:space-between;padding:0 34px;font:600 17px -apple-system,Helvetica,sans-serif;color:#fff';b.innerHTML='<span>10:07</span><span style="width:124px;height:36px;border-radius:20px;background:#000;position:absolute;left:50%;top:11px;transform:translateX(-50%)"></span><span>5G ▮</span>';document.body.appendChild(b)})}
 })();
