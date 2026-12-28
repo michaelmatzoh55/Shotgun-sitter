@@ -9,8 +9,8 @@ Never type a password into this file. Passwords go only in App Store Connect, ty
 - **Bundle ID:** com.shotgunsitter.app
 - **Primary category:** Business
 - **Secondary category:** leave empty
-- **Privacy policy URL:** https://shotgun-sitter.vercel.app/privacy.html
-- **Support URL:** https://shotgun-sitter.vercel.app/support.html
+- **Privacy policy URL:** https://shotgunsitter.com/privacy.html
+- **Support URL:** https://shotgunsitter.com/support.html
 - **Support and review contact email:** shotgunsitterapp@gmail.com
 - **Price:** $0 (Apple's free price). No in-app purchases. (Carriers pay a placement fee for a real-world hire, outside Apple, on Stripe's page. See review notes.)
 - **Devices:** iPhone only
@@ -59,7 +59,7 @@ DEMO ACCOUNTS
 The two demo accounts live in a separate test space: they see each other and our team, never real users, so no real driver's information is shown during review. Because of that, Matches shows a few profiles marked "Example profile". Example profiles show how matching works but can't be messaged.
 
 WHAT THE IPHONE APP ADDS
-1. Alerts (Apple Push Notifications). On the iPhone, log in as the demo carrier, go to Company and tap Turn on alerts, then Allow. Then on a computer, open https://shotgun-sitter.vercel.app, log in as the demo driver, go to Team Jobs and tap Message on the demo carrier's job, and send a message. The alert arrives on the iPhone within seconds; tapping it opens that chat. Alerts are also sent when a driver applies to a carrier's job, when a carrier interviews, hires or passes on an application, when a driver is invited to team up (and when that invite is accepted or locked in), and when a carrier invites a ready team to a job.
+1. Alerts (Apple Push Notifications). On the iPhone, log in as the demo carrier, go to Company and tap Turn on alerts, then Allow. Then on a computer, open https://shotgunsitter.com, log in as the demo driver, go to Team Jobs and tap Message on the demo carrier's job, and send a message. The alert arrives on the iPhone within seconds; tapping it opens that chat. Alerts are also sent when a driver applies to a carrier's job, when a carrier interviews, hires or passes on an application, when a driver is invited to team up (and when that invite is accepted or locked in), and when a carrier invites a ready team to a job.
 2. Share a job. As the demo driver: Team Jobs > the share button (square with an arrow) on a job opens the iPhone share sheet, so a driver can text the job to a partner. As the demo carrier, each live job under Jobs has the same button. The message holds only the company name and the route, plus a link to the job.
 3. A light tap (haptics) when you apply to a job, invite someone to team up, accept a team-up or lock in as a team, and when a carrier marks a team hired.
 4. Camera: My Rig > Add photo > Take Photo uses the camera for a profile photo.

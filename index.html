@@ -227,7 +227,7 @@ let RECOVER=/type=recovery/.test(location.hash);
 let LINKIN=/access_token=/.test(location.hash)&&!RECOVER,LINKERR=/error_description=/.test(location.hash)?decodeURIComponent((location.hash.match(/error_description=([^&]*)/)||[])[1]||'').replace(/\+/g,' '):'';
 let sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}
 /* inside the iPhone app (Capacitor): email links and Terms/Privacy go to the website */
-const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),SITE='https://shotgun-sitter.vercel.app';
+const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),SITE='https://shotgunsitter.com';
 /* message alerts (iPhone app only). The server only sends once Apple's key is added to Supabase. */
 const PLUG=n=>NATIVE&&CAP.Plugins?CAP.Plugins[n]:null;let PUSHTOK=null,PUSHON=false,PUSHST='',PUSHGO=null,PUSHSAVED=false,PUSHFORCE=0,PUSHWAIT=null,PUSHAT=0;
 function notify(kind,id){try{if(sb&&ME&&id!=null)sb.functions.invoke('notify',{body:{kind,id}}).catch(()=>{})}catch(e){}}
@@ -596,11 +596,11 @@ chat:()=>{
   if(!S.with||!S.chats[S.with]||!isR(S.with)){
     const last19=ME?C19.list.slice(-1)[0]:null;if(!car&&!C19.loaded&&!C19.busy&&ME)setTimeout(loadC19,0);
     const hqRow=car?'':`<button class="card" style="flex-direction:row;align-items:center;text-align:left;color:inherit;font:inherit;cursor:pointer;border-left:4px solid var(--org)" data-ch19><div class="av" style="width:52px;height:52px;font-size:18px">19</div><div style="flex:1"><div class="lbl">Channel 19 · All drivers</div><div class="mute sm">${last19?esc((last19.sender===ME?'You':last19.name||'Driver')+': '+last19.body):'Open chat for every driver. Say hey.'}</div></div></button>`;
-    return `<div class="pg">${plate('CB Chat')}${hqRow}${ids.length?ids.map(id=>{const d=who(id),last=S.chats[id].slice(-1)[0];return `<button class="card" style="flex-direction:row;align-items:center;text-align:left;color:inherit;font:inherit;cursor:pointer" data-msg="${id}">${av(d,52)}<div style="flex:1"><div class="lbl">${d.name}</div><div class="mute sm">${last?esc(last.t):'Break the ice'}</div></div></button>`}).join(''):`<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">${car?'Radio silence.':'Private chats'}</div><p class="mute">${car?'No conversations yet. Open a driver who applied and tap Message to start one.':'No private chats yet. Open a driver in Matches and tap Message to talk one-on-one.'}</p>${car?'<button class="btn" data-ctab="apps">See who applied</button>':'<button class="btn" data-tab="matches">Find a driver to message</button>'}</div>`}</div>`;
+    return `<div class="pg">${plate('CB Chat')}${hqRow}${ids.length?ids.map(id=>{const d=who(id),last=S.chats[id].slice(-1)[0],nw=themN(id)>((S.seen||{})[id]||0);return `<button class="card" style="flex-direction:row;align-items:center;text-align:left;color:inherit;font:inherit;cursor:pointer" data-msg="${id}">${av(d,52)}<div style="flex:1;min-width:0"><div class="lbl" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere">${d.name}</div>${nw?'<span class="tag" style="border-color:var(--org);color:var(--org);margin:4px 0 2px">New message</span>':''}<div class="sm ${nw?'':'mute'}" style="${nw?'color:var(--ink);font-weight:700;':''}overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${last?esc(last.t):'Break the ice'}</div></div></button>`}).join(''):`<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">${car?'Radio silence.':'Private chats'}</div><p class="mute">${car?'No conversations yet. Open a driver who applied and tap Message to start one.':'No private chats yet. Open a driver in Matches and tap Message to talk one-on-one.'}</p>${car?'<button class="btn" data-ctab="apps">See who applied</button>':'<button class="btn" data-tab="matches">Find a driver to message</button>'}</div>`}</div>`;
   }
   seenNow(S.with);const d=who(S.with),m=S.chats[S.with],sub=d.hq?'The Shotgun Sitter team · real people':d.role==='carrier'?(d.verified?'Checked carrier':'Carrier'):car?'Driver':fit(d).score+'% match';
   return `<div class="pg" style="padding-bottom:12px">
-  <div style="display:flex;align-items:center;gap:12px"><button class="pill" style="padding:0 12px" data-chatlist aria-label="All chats">${svg(P.back,22)}</button>${av(d,46)}<div style="flex:1"><div class="lbl">${esc(d.name)}</div><div class="sm" style="color:var(--org);font-weight:700">${sub}</div></div>${d.hq?"":`<button class="pill" style="padding:0 12px;flex:none" data-report="${d.id}">Report</button><button class="pill" style="padding:0 12px;flex:none" data-block="${d.id}">Block</button>`}</div>
+  <div style="display:flex;align-items:center;gap:12px"><button class="pill" style="padding:0 12px" data-chatlist aria-label="All chats">${svg(P.back,22)}</button>${av(d,46)}<div style="flex:1;min-width:0"><div class="lbl" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere">${esc(d.name)}</div><div class="sm" style="color:var(--org);font-weight:700">${sub}</div></div>${d.hq?"":`<button class="pill" style="padding:0 12px;flex:none" data-report="${d.id}">Report</button><button class="pill" style="padding:0 12px;flex:none" data-block="${d.id}">Block</button>`}</div>
   ${car||d.hq?'':`<div class="toggle ${S.driving?'on':''}" data-drive role="switch" aria-checked="${S.driving}" tabindex="0"><span style="display:flex;gap:10px;align-items:center">${svg(P.truck,24)}I'm rolling</span><span class="sw"></span></div>`}
   <div class="msgs" id="msgs">${m.length?m.map(x=>`<div class="m ${x.me?'me':'them'}">${esc(x.t)}</div>`).join(''):`<p class="mute" style="text-align:center">${d.hq?'Questions, problems, ideas? Send us a message and a real person will get back to you.':'Break the ice with '+first(d)+'.'}</p>`}</div>
   ${S.driving&&!car?`<p class="mute" style="text-align:center;margin:0">Hands on the wheel. Typing is locked.<br>Pull over to type, then turn off I'm rolling.</p>`:
@@ -1176,11 +1176,11 @@ const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 async function forgotPw(){syncAU();AU.err='';AU.note='';const email=(AU.email||'').trim();
   if(!emailOk(email))return authErr('Type your email above first, then tap "Forgot password?"');
   if(AU.resetTo===email&&Date.now()-(AU.resetAt||0)<60000){AU.note='We already emailed a link to '+email+'. Check your inbox and Spam. You can ask for another one in a minute.';return draw()}
-  AU.resetAt=Date.now();AU.busy=1;draw();let r;try{r=await sb.auth.resetPasswordForEmail(email,{redirectTo:NATIVE?SITE:location.origin})}catch(e){r={error:{message:'network'}}}
+  AU.resetAt=Date.now();AU.busy=1;draw();let r;try{r=await sb.auth.resetPasswordForEmail(email,{redirectTo:(NATIVE?SITE:location.origin)+'/'})}catch(e){r={error:{message:'network'}}}
   AU.busy=0;if(r&&r.error)return authErr(friendly(r.error.message||'','reset'));
   AU.resetTo=email;AU.note='Check your email. If '+email+' has an account, we just sent a link to set a new password. Check Spam if you don\'t see it.';draw()}
 async function resendConfirm(){syncAU();const email=(AU.email||'').trim();if(!emailOk(email))return authErr('Type your email above first');
-  AU.busy=1;draw();let r;try{r=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:NATIVE?SITE:location.origin}})}catch(e){r={error:{message:'network'}}}
+  AU.busy=1;draw();let r;try{r=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:(NATIVE?SITE:location.origin)+'/'}})}catch(e){r={error:{message:'network'}}}
   AU.busy=0;AU.err='';if(r&&r.error)return authErr(friendly(r.error.message||'','resend'));
   AU.resend=0;AU.note='Sent again to '+email+'. Tap the link in it, then log in here. Check Spam too.';draw()}
 async function setNewPw(){syncAU();const pw=AU.pw||'';if(pw.length<8)return authErr('Password needs at least 8 characters');
@@ -1200,7 +1200,7 @@ async function doAuth(){
     S.me.handle=hd;S.me.name=rn;save()}
   if(AU.mode!=='in'&&!AU.agree)return authErr('Check the box to agree to the Terms')
   AU.busy=1;draw();let r;
-  try{r=AU.mode==='in'?await sb.auth.signInWithPassword({email,password:pw}):await sb.auth.signUp({email,password:pw,options:{data:drvUp?{role:'driver',handle:hd,name:rn}:{role:AU.role==='carrier'?'carrier':'driver'},emailRedirectTo:NATIVE?SITE:location.origin}})}
+  try{r=AU.mode==='in'?await sb.auth.signInWithPassword({email,password:pw}):await sb.auth.signUp({email,password:pw,options:{data:drvUp?{role:'driver',handle:hd,name:rn}:{role:AU.role==='carrier'?'carrier':'driver'},emailRedirectTo:(NATIVE?SITE:location.origin)+'/'}})}
   catch(e){r={error:{message:'network'}}}
   AU.busy=0;
   if(r.error){const m=r.error.message||'';if(/not confirmed/i.test(m))AU.resend=1;return authErr(friendly(m,AU.mode==='in'?'login':'signup'))}

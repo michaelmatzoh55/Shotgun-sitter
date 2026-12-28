@@ -31,7 +31,7 @@ for b in builds['data']:
 if not builds['data']: print('No builds uploaded yet.')
 # 1b. Trucker testing (outside testers): app info, what to test, and a group with a public invite link.
 # Nothing here asks Apple to review anything; that is a separate step the owner takes.
-SITE = 'https://shotgun-sitter.vercel.app'
+SITE = 'https://shotgunsitter.com'
 def soft(method, path, body=None, **q):
     r = call(method, path, body, ok_fail=True, **q)
     if '_error' in r: print(f"  Apple said no ({r['_error']}) on {path}: {r['_msg'][:300]}")

@@ -6,6 +6,7 @@
 	<string>development</string>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
+		<string>webcredentials:shotgunsitter.com</string>
 		<string>webcredentials:shotgun-sitter.vercel.app</string>
 	</array>
 </dict>
