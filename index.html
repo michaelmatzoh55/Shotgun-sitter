@@ -129,7 +129,7 @@ input{width:100%;min-height:54px;border-radius:4px;border:1px solid var(--line);
 .shot small{font:500 12px Barlow;letter-spacing:0;text-transform:none;color:var(--mute)}.shot.bad{border-color:var(--bad)}
 .shot img,.face img{width:100%;height:100%;object-fit:cover}
 .face{flex:1 1 0;aspect-ratio:1;border-radius:50%;border:3px solid #555d66;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;cursor:pointer;background:#0d0f11;font:600 13px Oswald;letter-spacing:1px;text-transform:uppercase;color:var(--mute)}
-.fl{display:flex;flex-direction:column;gap:6px}.hint{font:500 14px Barlow,sans-serif;color:var(--mute);margin-top:-3px;letter-spacing:0;text-transform:none}.agree{display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:5px;background:#1b1f23;border:1px solid var(--line);cursor:pointer;font:600 16px/1.35 Barlow,sans-serif}.agree input{width:26px;height:26px;min-height:26px;flex:none;margin:0;padding:0;box-shadow:none;border:0;accent-color:#ff6a13}.agree a{color:var(--org)}.aerr{background:#2a1414;border:1px solid #6b2b2b;border-left:4px solid var(--bad);border-radius:5px;padding:12px 14px;color:#ffb4b4;font:700 16px/1.35 Barlow,sans-serif}.alink{background:none;border:0;color:var(--mute);font:600 16px Barlow,sans-serif;padding:10px;cursor:pointer;text-align:center}.alink b{color:var(--org)}.err:empty{display:none}.err{color:#ff8a8a;font-weight:700;font-size:15px}
+.fl{display:flex;flex-direction:column;gap:6px}.hint{font:500 14px Barlow,sans-serif;color:var(--mute);margin-top:-3px;letter-spacing:0;text-transform:none}.agree{display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:5px;background:#1b1f23;border:1px solid var(--line);cursor:pointer;font:600 16px/1.35 Barlow,sans-serif}.agree input{width:26px;height:26px;min-height:26px;flex:none;margin:0;padding:0;box-shadow:none;border:0;accent-color:#ff6a13}.agree a{color:var(--org)}.pwbox{position:relative}.pwbox input{padding-right:88px}.pweye{position:absolute;right:3px;top:3px;bottom:3px;min-width:76px;padding:0 14px;border:0;border-radius:3px;background:#1b1f23;color:var(--org);font:700 16px Barlow,sans-serif;cursor:pointer}.aerr{background:#2a1414;border:1px solid #6b2b2b;border-left:4px solid var(--bad);border-radius:5px;padding:12px 14px;color:#ffb4b4;font:700 16px/1.35 Barlow,sans-serif}.alink{background:none;border:0;color:var(--mute);font:600 16px Barlow,sans-serif;padding:10px;cursor:pointer;text-align:center}.alink b{color:var(--org)}.err:empty{display:none}.err{color:#ff8a8a;font-weight:700;font-size:15px}
 select{width:100%;min-height:54px;border-radius:4px;border:1px solid var(--line);background:#0d0f11;color:var(--ink);font:600 17px Barlow,sans-serif;padding:0 12px}
 input[type=date]{color-scheme:dark}
 textarea{width:100%;border-radius:4px;border:1px solid var(--line);background:#0d0f11;color:var(--ink);font:600 17px Barlow,sans-serif;box-shadow:inset 0 2px 6px #000;resize:vertical}textarea::placeholder{color:#8c959f}
@@ -140,6 +140,7 @@ textarea{width:100%;border-radius:4px;border:1px solid var(--line);background:#0
 .tab{flex:1;background:none;border:0;color:var(--mute);font:600 12px Oswald,sans-serif;letter-spacing:1.5px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;cursor:pointer;position:relative;border-radius:4px;padding-top:6px}
 .tab.on{color:var(--org);background:#0d0f11;box-shadow:inset 0 2px 6px #000}
 .tab em{position:absolute;top:2px;right:24%;background:var(--org);color:#000;border-radius:3px;font-style:normal;font-size:12px;padding:0 6px}
+html:not(:has(.pg.home)) body::after{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#131518;z-index:55;pointer-events:none}
 .nosig{position:fixed;left:0;right:0;top:0;z-index:60;padding:calc(env(safe-area-inset-top) + 6px) 14px 8px;background:#3a2a00;border-bottom:2px solid #e8c547;color:#ffe9a8;font:600 15px Barlow,sans-serif;text-align:center}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:linear-gradient(#4a5159,#2a2f35);border:1px solid #6b737c;border-left:5px solid var(--org);color:#fff;font:600 16px Oswald;letter-spacing:1px;text-transform:uppercase;padding:12px 18px;border-radius:4px;max-width:90vw;box-shadow:0 10px 30px #000c}
 .empty{text-align:center;align-items:center;padding:30px 16px}
@@ -228,16 +229,16 @@ let sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}
 /* inside the iPhone app (Capacitor): email links and Terms/Privacy go to the website */
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),SITE='https://shotgun-sitter.vercel.app';
 /* message alerts (iPhone app only). The server only sends once Apple's key is added to Supabase. */
-const PLUG=n=>NATIVE&&CAP.Plugins?CAP.Plugins[n]:null;let PUSHTOK=null,PUSHON=false,PUSHST='',PUSHGO=null,PUSHSAVED=false,PUSHFORCE=0;
+const PLUG=n=>NATIVE&&CAP.Plugins?CAP.Plugins[n]:null;let PUSHTOK=null,PUSHON=false,PUSHST='',PUSHGO=null,PUSHSAVED=false,PUSHFORCE=0,PUSHWAIT=null,PUSHAT=0;
 function notify(kind,id){try{if(sb&&ME&&id!=null)sb.functions.invoke('notify',{body:{kind,id}}).catch(()=>{})}catch(e){}}
 let LNON=false;function localInit(){const L=PLUG('LocalNotifications');if(!L||LNON||!ME)return;LNON=true;
-  L.addListener('localNotificationActionPerformed',a=>{PUSHGO=(a&&a.notification&&a.notification.extra)||{kind:'trial'};pushGo()})}
+  L.addListener('localNotificationActionPerformed',a=>{PUSHGO=(a&&a.notification&&a.notification.extra)||{kind:'trial'};PUSHAT=Date.now();setTimeout(pushGo,350)})}
 async function pushInit(){localInit();const P=PLUG('PushNotifications');if(!P||!ME)return;
   if(!PUSHON){PUSHON=true;
     P.addListener('registration',async t=>{PUSHTOK=t.value;if(!ME)return;let {error}=await sb.rpc('save_push_token',{t:t.value});if(error)({error}=await sb.rpc('save_push_token',{t:t.value}));
       PUSHSAVED=!error;if(PUSHFORCE){PUSHFORCE=0;toast(error?"Alerts didn't save. Check your signal, then tap Turn on alerts again.":'Alerts are on for this phone')}draw()});
     P.addListener('registrationError',()=>{PUSHSAVED=false;if(PUSHFORCE){PUSHFORCE=0;toast("This phone couldn't sign up for alerts. Try again in a minute.")}draw()});
-    P.addListener('pushNotificationActionPerformed',a=>{PUSHGO=(a&&a.notification&&a.notification.data)||{};pushGo()})}
+    P.addListener('pushNotificationActionPerformed',a=>{PUSHGO=(a&&a.notification&&a.notification.data)||{};PUSHAT=Date.now();setTimeout(pushGo,350)})}
   try{const r=await P.checkPermissions();PUSHST=r.receive;if(r.receive==='granted')await P.register()}catch(e){}}
 async function askPush(force){const P=PLUG('PushNotifications');if(!P||!ME)return;
   try{let r=await P.checkPermissions();PUSHST=r.receive;
@@ -264,10 +265,12 @@ async function rmdToggle(){const L=PLUG('LocalNotifications');if(!L)return;
   try{let r=await L.checkPermissions();if(r.display==='denied')return toast('Turn on notifications in iPhone Settings, then Shotgun Sitter, then Notifications');
     if(r.display!=='granted')r=await L.requestPermissions();if(r.display!=='granted')return toast('Reminders need notifications turned on');}catch(e){return}
   S.rmdOn=1;save();await rmdSync();buzz();toast('Reminder set for 8 AM each morning');draw()}
-function pushGo(){const g=PUSHGO;if(!g||!ME)return;PUSHGO=null;
-  if(g.kind==='msg'&&g.from){if(who(g.from))return openMsg(g.from);if(S.role==='carrier'){S.ctab='chat';go('capp')}else{S.tab='chat';go('app')}return}
-  if(S.role==='carrier'){S.ctab=g.kind==='apply'?'apps':'jobs';return go('capp')}
+/* tapping an alert opens what it's about: the chat, the job, the application list or the team screen */
+function pushGo(){const g=PUSHGO;if(!g||!ME)return;PUSHGO=null;PUSHAT=Date.now();const car=S.role==='carrier';
+  if(g.kind==='msg'&&g.from){if(who(g.from))return openMsg(g.from);PUSHWAIT=g;S.with=null;if(car){S.ctab='chat';go('capp')}else{S.tab='chat';go('app')}loadChats();return}
+  if(car){if(g.kind==='apply'){CF=g.job||'';S.ctab='apps'}else S.ctab='jobs';return go('capp')}
   if(g.kind==='trial'){S.tab='trial';TR.busy=0;loadTrial();return go('app')}
+  if(g.job){S.jobPick=g.job;JL.pick=null;S.jobWhy=g.kind==='invite'?'Invite for your team':g.kind==='applied'?"You're on this application":'Update on your application'}
   S.tab='jobs';JL.loaded=0;go('app')}
 const alertRow=()=>!NATIVE||!ME?'':PUSHST==='granted'&&PUSHSAVED?`<p class="mute sm" style="text-align:center;margin:0">Alerts are on for messages and applications.</p>`:`<button class="btn ghost" data-pushon>${PUSHST==='denied'?'Alerts are off: how to turn on':'Turn on alerts'}</button>`;
 if(NATIVE)document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(!a)return;const h=a.getAttribute('href')||'';if(/^[a-z]+:/i.test(h))return;e.preventDefault();window.open(SITE+'/'+h.replace(/^\.?\//,''),'_blank')},true);
@@ -392,8 +395,13 @@ function gauge(score){
   <div style="font:700 30px/1 Oswald;color:${col}">${score}%</div><div class="mute" style="font:600 11px Oswald;letter-spacing:2px">MATCH</div></div>`;
 }
 
+/* CB Chat badge: how many chats have messages you haven't opened yet */
+const themN=id=>(S.chats[id]||[]).filter(m=>!m.me).length;
+const unreadN=()=>{const sn=S.seen||{};return Object.keys(S.chats).filter(id=>{const d=who(id);return d&&(d.real||S.role==='carrier')&&themN(id)>(sn[id]||0)}).length};
+function seenNow(id){if(!id||id==='ch19')return;S.seen=S.seen||{};const n=themN(id);if(n>(S.seen[id]||0)){S.seen[id]=n;save()}}
+function tabBadge(){const b=document.querySelector('#app [data-tab="chat"],#app [data-ctab="chat"]');if(!b)return;let em=b.querySelector('em');const n=unreadN();if(!n){if(em)em.remove();return}if(!em){em=document.createElement('em');b.appendChild(em)}em.textContent=n}
 function tabs(){
-  const n=Object.keys(S.chats).filter(id=>{const d=who(id);return d&&d.real&&!(d.hq&&!S.chats[id].length)}).length;
+  const n=unreadN();
   return `<nav class="tabs" aria-label="Main">${['matches','chat','jobs','me'].map(t=>`<button class="tab ${S.tab===t||(t==='me'&&S.tab==='trial')?'on':''}" data-tab="${t}">${svg(P[t])}${{matches:'MATCHES',chat:'CB CHAT',jobs:'TEAM JOBS',me:'MY RIG'}[t]}${t==='chat'&&n?`<em>${n}</em>`:''}</button>`).join('')}</nav>`;
 }
 
@@ -590,7 +598,7 @@ chat:()=>{
     const hqRow=car?'':`<button class="card" style="flex-direction:row;align-items:center;text-align:left;color:inherit;font:inherit;cursor:pointer;border-left:4px solid var(--org)" data-ch19><div class="av" style="width:52px;height:52px;font-size:18px">19</div><div style="flex:1"><div class="lbl">Channel 19 · All drivers</div><div class="mute sm">${last19?esc((last19.sender===ME?'You':last19.name||'Driver')+': '+last19.body):'Open chat for every driver. Say hey.'}</div></div></button>`;
     return `<div class="pg">${plate('CB Chat')}${hqRow}${ids.length?ids.map(id=>{const d=who(id),last=S.chats[id].slice(-1)[0];return `<button class="card" style="flex-direction:row;align-items:center;text-align:left;color:inherit;font:inherit;cursor:pointer" data-msg="${id}">${av(d,52)}<div style="flex:1"><div class="lbl">${d.name}</div><div class="mute sm">${last?esc(last.t):'Break the ice'}</div></div></button>`}).join(''):`<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">${car?'Radio silence.':'Private chats'}</div><p class="mute">${car?'No conversations yet. Open a driver who applied and tap Message to start one.':'No private chats yet. Open a driver in Matches and tap Message to talk one-on-one.'}</p>${car?'<button class="btn" data-ctab="apps">See who applied</button>':'<button class="btn" data-tab="matches">Find a driver to message</button>'}</div>`}</div>`;
   }
-  const d=who(S.with),m=S.chats[S.with],sub=d.hq?'The Shotgun Sitter team · real people':d.role==='carrier'?(d.verified?'Checked carrier':'Carrier'):car?'Driver':fit(d).score+'% match';
+  seenNow(S.with);const d=who(S.with),m=S.chats[S.with],sub=d.hq?'The Shotgun Sitter team · real people':d.role==='carrier'?(d.verified?'Checked carrier':'Carrier'):car?'Driver':fit(d).score+'% match';
   return `<div class="pg" style="padding-bottom:12px">
   <div style="display:flex;align-items:center;gap:12px"><button class="pill" style="padding:0 12px" data-chatlist aria-label="All chats">${svg(P.back,22)}</button>${av(d,46)}<div style="flex:1"><div class="lbl">${esc(d.name)}</div><div class="sm" style="color:var(--org);font-weight:700">${sub}</div></div>${d.hq?"":`<button class="pill" style="padding:0 12px;flex:none" data-report="${d.id}">Report</button><button class="pill" style="padding:0 12px;flex:none" data-block="${d.id}">Block</button>`}</div>
   ${car||d.hq?'':`<div class="toggle ${S.driving?'on':''}" data-drive role="switch" aria-checked="${S.driving}" tabindex="0"><span style="display:flex;gap:10px;align-items:center">${svg(P.truck,24)}I'm rolling</span><span class="sw"></span></div>`}
@@ -663,8 +671,8 @@ jobs:()=>{
   ${JL.err?`<div class="err">${esc(JL.err)}</div>`:''}
   ${(()=>{const t=myTeam();if(!t)return '';const o=who(tOther(t));return INV.filter(v=>v.trial_id===t.id&&!MYAPPS[v.job_id]).map(v=>{const j=JB.find(x=>x.id===v.job_id);if(!j)return '';const i=j.info||{},c=PEOPLE[j.carrier_id];return `<div class="card" style="border-left:4px solid var(--org)"><div style="font-size:19px;font-weight:700">${esc(c.name)} invited your team to apply</div>${route(i.a||j.title,i.b||'')}<span class="mute sm">You and ${esc(first(o))} would apply together.</span><div class="row"><button class="btn ghost" data-invdel="${v.id}">Dismiss</button><button class="btn" data-invapply="${j.id}" ${JA.busy?'disabled':''}>Apply as a team</button></div></div>`}).join('')})()}
   ${JL.loaded&&!JB.length?'<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">No team jobs yet.</div><p class="mute">Carriers post team jobs here once we have checked their company. Check back soon.</p></div>':''}
-  ${(()=>{if(S.jobPick&&JB.some(x=>x.id===S.jobPick)){JL.pick=S.jobPick;S.jobPick=null;save()}const pk=JL.pick;return pk?[...JB.filter(x=>x.id===pk),...JB.filter(x=>x.id!==pk)]:JB})().map(j=>{const i=j.info||{},c=PEOPLE[j.carrier_id],ap=MYAPPS[j.id],why=jobFit(i),pk=JL.pick===j.id;
-   return `<div class="card"${pk?' style="border-left:4px solid var(--org)"':''}>${pk?'<div class="lbl" style="color:var(--org)">Shared with you</div>':''}
+  ${(()=>{if(S.jobPick&&JB.some(x=>x.id===S.jobPick)){JL.pick=S.jobPick;JL.why=S.jobWhy||'';S.jobPick=null;S.jobWhy=null;save()}const pk=JL.pick;return pk?[...JB.filter(x=>x.id===pk),...JB.filter(x=>x.id!==pk)]:JB})().map(j=>{const i=j.info||{},c=PEOPLE[j.carrier_id],ap=MYAPPS[j.id],why=jobFit(i),pk=JL.pick===j.id;
+   return `<div class="card"${pk?' style="border-left:4px solid var(--org)"':''}>${pk?`<div class="lbl" style="color:var(--org)">${esc(JL.why||'Shared with you')}</div>`:''}
    <div style="display:flex;gap:12px;align-items:center">${coLogo(c.name)}<div style="flex:1"><div style="font:700 20px Oswald;text-transform:uppercase">${esc(c.name)}</div><div class="mute sm">${esc(c.home||'')}</div><span class="tag g" style="margin:4px 0 0">${svg(P.check,14,'#4ade80',3)}Checked carrier</span>${topTag(j.carrier_id)}</div><button class="pill" style="padding:0 12px;flex:none;align-self:flex-start;min-height:44px;font-size:14px" data-report="${j.carrier_id}" aria-label="Report ${esc(c.name)}">Report</button></div>
    ${route(i.a||j.title,i.b||'')}
    ${jobTags(i)}
@@ -695,23 +703,24 @@ me:()=>`<div class="pg">
 auth:()=>`<div class="pg">
   ${backBtn(`data-go="${BACKV}"`,'Back')}
   ${plate(AU.mode==='in'?'Log in':'Make your account',AU.mode==='in'?'WELCOME BACK':AU.role==='carrier'?'CARRIERS':'DRIVERS')}
+  ${AU.mode==='in'?'':'<button class="alink" data-authmode style="align-self:center;margin:-6px 0 -4px;font-size:17px">Already have an account? <b>Log in</b></button>'}
   ${AU.why?`<div class="card" style="border-left:4px solid var(--org);font-weight:700">${esc(AU.why)}</div>`:''}
   <form data-authform style="display:flex;flex-direction:column;gap:inherit" novalidate>
   ${AU.mode!=='in'&&AU.role!=='carrier'?`<label class="fl"><span class="lbl">CB handle</span><span class="hint">What other drivers see</span><input data-a="handle" maxlength="20" placeholder="e.g. Night Owl" value="${esc(AU.handle!=null?AU.handle:(S.me.handle||''))}" autocapitalize="words" autocorrect="off" spellcheck="false"></label>
   <label class="fl"><span class="lbl">Real name</span><span class="hint">Private until you both say yes</span><input data-a="real" placeholder="First & last" autocomplete="name" autocapitalize="words" autocorrect="off" spellcheck="false" value="${esc(AU.real!=null?AU.real:(S.me.name||''))}"></label>`:''}
   <label class="fl"><span class="lbl">Email</span><input type="email" data-a="email" value="${esc(AU.email||'')}" placeholder="you@example.com" autocomplete="username" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-  <label class="fl"><span class="lbl">Password</span><input type="password" data-a="pw" value="${esc(AU.pw||'')}" autocomplete="${AU.mode==='in'?'current-password':'new-password'}" placeholder="${AU.mode==='in'?'Your password':'At least 8 characters'}"></label>
+  <label class="fl"><span class="lbl">Password</span>${pwBox(AU.mode==='in'?'current-password':'new-password',AU.mode==='in'?'Your password':'At least 8 characters')}</label>
   ${AU.mode==='in'?'':`<label class="agree"><input type="checkbox" data-agree ${AU.agree?'checked':''}><span>I agree to the <a href="terms.html" target="_blank">Terms</a> and <a href="privacy.html" target="_blank">Privacy Policy</a>.<span class="hint" style="display:block;margin-top:4px">No harassment, threats, hate or scams. Accounts that break this get removed.</span></span></label>`}
   ${AU.err?`<div class="aerr" role="alert">${esc(AU.err)}</div>`:''}
   ${AU.note?`<div class="card" style="border-left:4px solid var(--ok);font-weight:700">${esc(AU.note)}</div>`:''}
   ${AU.resend?'<button type="button" class="btn ghost" data-resend>Send the confirm email again</button>':''}
   <button type="submit" class="btn" ${AU.busy?'disabled':''}>${AU.busy?'One sec…':AU.mode==='in'?'Log in':'Create account'}</button></form>
   ${AU.mode==='in'?'<button class="alink" data-forgot>Forgot password?</button>':''}
-  <button class="alink" data-authmode>${AU.mode==='in'?'New here? <b>Make an account</b>':'Already have an account? <b>Log in</b>'}</button>
+  ${AU.mode==='in'?'<button class="alink" data-authmode>New here? <b>Make an account</b></button>':''}
   ${AU.role==='carrier'?`<p class="mute sm" style="text-align:center;margin:0">${hireLine()?hireLine()+'<br>':''}${FEE_LINE}</p>`:'<p class="mute sm" style="text-align:center;margin:0">No fee to join or match.<br>'+PSP_NOTE+'</p>'}</div>`,
 newpw:()=>`<div class="pg">
   ${plate('New password','SHOTGUN SITTER')}
-  <label class="fl"><span class="lbl">New password</span><input type="password" data-a="pw" value="${esc(AU.pw||'')}" autocomplete="new-password" placeholder="At least 8 characters"></label>
+  <label class="fl"><span class="lbl">New password</span>${pwBox('new-password','At least 8 characters')}</label>
   ${AU.err?`<div class="aerr" role="alert">${esc(AU.err)}</div>`:''}
   <button class="btn" data-setpw ${AU.busy?'disabled':''}>${AU.busy?'One sec…':'Save new password'}</button></div>`,
 
@@ -814,7 +823,7 @@ const ASTAT={sent:'Applied',viewed:'Seen by carrier',interview:'Interview',hired
 const dcard=id=>{const p=PEOPLE[id];if(!p)return '';const x=dInfo(p);return `<div style="display:flex;gap:12px;align-items:center">${av(p,48)}<div style="flex:1"><div style="font-weight:700">${esc(p.name)}</div><div class="mute sm">${esc(p.home||'Home city not set')} · ${esc(x.cdl)}</div><div class="mute sm">${x.prefs.map(esc).join(' · ')}</div>${RVW[id]!==undefined?revLine(id):''}</div></div><div>${badges(p)}${p.psp?`<button class="pill" style="padding:0 14px" data-psp="${id}">Open PSP report</button>`:''}</div>`};
 const statTag=s=>`<span class="tag ${s==='hired'?'g':s==='declined'?'':'y'}">${ASTAT[s]||s}</span>`;
 function shakeCard(a){const st=runState(a),day=Math.min(14,sDay(a)),by=a.split_by&&PEOPLE[a.split_by]?first(PEOPLE[a.split_by]):a.split_by===ME?'You':'A driver',fee='$'+Math.round((a.fee_cents||0)/100);
-  const feeLine=a.fee_status==='free'?'<b style="color:var(--ink)">No fee on this one: Founding Carrier deal.</b>':a.fee_status==='charged'?`Placement fee of ${fee} charged. Receipt sent by email.`:a.fee_status==='waived'?'<b style="color:var(--ink)">No placement fee.</b>':a.fee_status==='failed'?`<b style="color:var(--bad)">The ${fee} fee didn't go through.</b> Update your card on My Co.`:'';
+  const feeLine=a.fee_status==='free'?'<b style="color:var(--ink)">No fee on this one: Founding Carrier deal.</b>':a.fee_status==='charged'?`Placement fee of ${fee} charged. Receipt sent by email.`:a.fee_status==='waived'?'<b style="color:var(--ink)">No placement fee.</b>':a.fee_status==='failed'?`<b style="color:var(--bad)">The ${fee} fee didn't go through.</b> Update your card on Company.`:'';
   const oo=S.co.kind==='oo',mine=a.split_by===ME;
   if(a.shake==='split'&&a.split_state==='pending')return `<div class="card" style="border-left:4px solid #e8c547;gap:6px"><b>Split reported</b><span class="mute sm">${mine&&!oo?"You reported that this team didn't start or quit. We're checking with both drivers.":`${esc(by)} reported a split. We're checking with the other side.`} If they agree (or don't answer in 7 days), no fee is due.</span>${!mine?`<div class="row"><button class="btn ghost" data-sans="0" data-id="${a.id}">${oo?"No, we're still running":"No, they're still driving for us"}</button><button class="btn" data-sans="1" data-id="${a.id}">${oo?'Yes, we split':'Yes, they split'}</button></div>`:''}</div>`;
   if(a.shake==='split'&&a.split_state==='disputed')return `<div class="card" style="border-left:4px solid var(--bad);gap:6px"><b>Split disputed</b><span class="mute sm">${mine&&!oo?"The drivers say they're still driving for you":"The other side says they're still driving together"}, so the ${fee} placement fee stands after day 14.</span></div>`;
@@ -856,7 +865,7 @@ function jobFit(i){const why=[],me=S.me,end=S.cdl?A(S.cdl.end):[];
     if(i.gear===1&&has(me.trans))why.push([me.trans===0,me.trans===0?'Manual truck: you drive stick':"Their truck is a manual (stick), and you said you can't drive one"])}
   return why}
 const partners=()=>{const t=myTeam();return t&&who(tOther(t))?[tOther(t)]:[]};
-const ctabs=()=>{const n=Object.keys(S.chats).filter(id=>{const d=who(id);return d&&!(d.hq&&!S.chats[id].length)}).length;return `<nav class="tabs" aria-label="Carrier">${[['jobs','jobs',S.co.kind==='oo'?'MY SEAT':'JOBS'],['apps','matches','APPLIED'],['teams','star','TEAMS'],['chat','chat','CB CHAT'],['co','truck','MY CO']].filter(x=>!(x[0]==='teams'&&S.co.kind==='oo')).map(([t,ic,l])=>`<button class="tab ${S.ctab===t&&S.v==='capp'?'on':''}" data-ctab="${t}">${svg(P[ic])}${l}${t==='chat'&&n?`<em>${n}</em>`:''}</button>`).join('')}</nav>`};
+const ctabs=()=>{const n=unreadN();return `<nav class="tabs" aria-label="Carrier">${[['jobs','jobs',S.co.kind==='oo'?'MY SEAT':'JOBS'],['apps','matches','APPLIED'],['teams','star','TEAMS'],['chat','chat','CB CHAT'],['co','truck','COMPANY']].filter(x=>!(x[0]==='teams'&&S.co.kind==='oo')).map(([t,ic,l])=>`<button class="tab ${S.ctab===t&&S.v==='capp'?'on':''}" data-ctab="${t}">${svg(P[ic])}${l}${t==='chat'&&n?`<em>${n}</em>`:''}</button>`).join('')}</nav>`};
 const CD={};let CP={},CF='';
 const goPost=()=>{if(S.cver!==1){toast(S.cver==='rev'?"You can post once we finish checking your company.":S.cver==='code'?CODE_MSG:'Verify your company first. Then you can post jobs.');return S.cver==='rev'?draw():go('cverify')}const c=coDef(S.co);CP={oo:c.kind==='oo',pt:'mi',a:'',b:'',pay:'',bonus:'',freight:A(c.freight)[0]||0,hm:c.hm,trucks:c.kind==='oo'?0:c.trucks,pets:c.pets,haz:c.haz,end:A(c.end).slice(),minYrs:c.minYrs,rec:c.rec,team:c.team,smoke:c.smoke,music:c.music,sleep:c.sleep,gear:c.gear,d:''};go('cpost')};
 function csErr(){const e={};if((S.co.name||'').trim().length<2)e.name=S.co.kind==='oo'?'Enter your business name':'Enter your company name';if(!(S.co.city||'').trim())e.city=S.co.kind==='oo'?'Enter your home base city':'Enter your home terminal city';return e}
@@ -872,7 +881,7 @@ const coBanner=()=>S.cver===1?'':S.cver==='rev'?note("We're checking your compan
 
 Object.assign(V,{
 csetup:()=>{const c=S.co,e=CD.stried?csErr():{};return `<div class="pg">
-  ${S.co.saved?backBtn('data-ctab="co"','My Co'):backBtn('data-go="welcome"','Back')}
+  ${S.co.saved?backBtn('data-ctab="co"','Company'):backBtn('data-go="welcome"','Back')}
   ${S.co.saved?'':`<div class="steps"><i class="on">${c.kind==='oo'?'01 BUSINESS':'01 COMPANY'}</i><b></b><i>02 VERIFY</i><b></b><i>03 HIRE</i></div>`}
   ${plate(c.kind==='oo'?'Your business':'Your company',S.co.saved?'EDIT':'CARRIER · STEP 1')}
   <div class="fl"><span class="lbl">What are you?</span><div class="row"><button class="pill ${c.kind!=='oo'?'on':''}" data-cokind="co">Company hiring teams</button><button class="pill ${c.kind==='oo'?'on':''}" data-cokind="oo">Owner-operator · my own truck</button></div></div>
@@ -976,7 +985,7 @@ cteams:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);
 cchat:()=>V.chat(),
 
 cco:()=>{const c=S.co;return `<div class="pg">
-  ${plate('My Co','YOUR COMPANY')}
+  ${plate('Company','YOUR ACCOUNT')}
   <div class="card rig" style="align-items:center;text-align:center"><i class="bolt" style="left:12px"></i><i class="bolt" style="right:12px"></i>${coLogo(c.name||'Co',84)}<div class="handle">${esc(c.name||'My company')}</div><span class="city">${svg(P.pin,16)}${esc(c.city||'Terminal not set')}</span>
   ${S.cfounding?'<span class="tag" style="border-color:var(--org);color:var(--org)">★ Founding Carrier · '+(c.kind==='oo'?'first co-driver free':'first team free')+'</span>':''}${topTag(ME)}${S.cver===1?`<span class="tag g">${svg(P.check,14,'#4ade80',3)}Checked carrier${c.dot?' · USDOT '+esc(c.dot):''}</span>`:S.cver==='rev'?'<span class="tag y">Company in review</span>':S.cver==='code'?'<span class="tag y">Check your company email</span>':'<span class="tag y">Not checked yet</span>'}</div>
   ${c.kind==='oo'?'<div class="card" style="border-left:4px solid var(--org)"><b>Owner-operator</b><span class="mute sm">You post co-driver seats for your own truck. When you hire, your co-driver needs the same paperwork as any carrier\'s driver: MVR, drug test, Clearinghouse query and a qualification file.</span></div>':''}
@@ -1039,7 +1048,8 @@ $('app').addEventListener('click',e=>{
   if('authmode' in ds){syncAU();AU={mode:AU.mode==='in'?'up':'in',email:AU.email,role:AU.role,handle:AU.handle,real:AU.real};return draw()}
   if('forgot' in ds)return forgotPw();
   if('resend' in ds)return resendConfirm();
-  if('setpw' in ds)return setNewPw();
+  if('pweye' in ds)return pwToggle(b);
+  if('setpw' in ds){pwHide();return setNewPw()}
   if('sendcontact' in ds)return sendContact();
   if(ds.adm)return admAct(ds.adm,ds.id);
   if('logout' in ds)return logOut();
@@ -1128,11 +1138,12 @@ $('app').addEventListener('click',e=>{
 $('app').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&'drive' in e.target.dataset){e.preventDefault();e.target.click()}});
 $('app').addEventListener('input',e=>{const t0=e.target;if(t0.id==='hd'||t0.id==='nm'||t0.id==='ct'){S.me[{hd:'handle',nm:'name',ct:'city'}[t0.id]]=t0.value;save();return}if(t0.dataset.a){AU[t0.dataset.a]=t0.value;return}if(t0.dataset.rp){RP[t0.dataset.rp]=t0.value;return}if(t0.dataset.ct){CT.t=t0.value;return}if('cc' in t0.dataset){CD.code=t0.value.replace(/\D/g,'').slice(0,6);if(t0.value!==CD.code)t0.value=CD.code;return}if(t0.dataset.c){S.co[t0.dataset.c]=t0.type==='checkbox'?t0.checked:t0.value;save();return}if(t0.dataset.p){CP[t0.dataset.p]=t0.value;return}if(t0.dataset.rw){(TRF[t0.dataset.rw]=TRF[t0.dataset.rw]||{}).w=t0.value;return}const f=e.target.dataset.f;if(!f)return;D[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(D.tried&&S.v==='vcdl'){const er=cdlErr();document.querySelectorAll('[data-e]').forEach(el=>el.textContent=er[el.dataset.e]||'')}});
 $('app').addEventListener('change',e=>{const t=e.target;if('pspfile' in t.dataset&&t.files&&t.files[0])return pspUpload(t.files[0]);if('phfile' in t.dataset&&t.files&&t.files[0])return photoUp(t.files[0]);if(t.dataset.c==='auth')return draw();if(t.dataset.f==='agree'){D.agree=t.checked;return draw()}if('agree' in t.dataset){syncAU();AU.agree=t.checked;return draw()}});
-$('app').addEventListener('submit',e=>{e.preventDefault();if(e.target.dataset&&'authform' in e.target.dataset)return doAuth();sendMsg($('txt').value)});
+$('app').addEventListener('submit',e=>{e.preventDefault();if(e.target.dataset&&'authform' in e.target.dataset){pwHide();return doAuth()}sendMsg($('txt').value)});
 /* ---------- Supabase: real accounts, profiles, matches, chat ---------- */
 const clean=x=>String(x==null?'':x).replace(/<[^>]*>/g,'').replace(/[<>&"'`]/g,'').trim().slice(0,40);
 const f1=x=>{const v=A(x==null?0:x)[0];return typeof v==='number'?v:0};
-const friendly=m=>/invalid login/i.test(m)?'Wrong email or password. Tap "Forgot password?" below to set a new one.':/already registered/i.test(m)?'That email already has an account. Tap "Log in" below.':/rate limit/i.test(m)?'Too many tries. Wait a minute and try again.':/not confirmed/i.test(m)?'Confirm your email first: tap the link we emailed you. Check Spam too.':/fetch|network/i.test(m)?'No connection. Check your signal and try again.':m;
+/* sign-in errors in plain words; where says which screen asked (reset, resend, newpw) */
+const friendly=(m,where)=>/invalid login/i.test(m)?'Wrong email or password. Check the email for typos, or tap "Forgot password?" below to set a new one.':/already registered/i.test(m)?'That email already has an account. Tap "Log in" at the top.':/only request this after|security purposes|rate limit|too many/i.test(m)?(where==='reset'?'We already emailed you a link to set a new password. Check your inbox and Spam. You can ask for another one in a minute.':where==='resend'?'We just emailed you. Check your inbox and Spam. You can ask again in a minute.':'Too many tries. Wait a minute and try again.'):/not confirmed/i.test(m)?'Confirm your email first: tap the link we emailed you. Check Spam too.':/fetch|network|failed to fetch|load failed/i.test(m)?'No connection. Check your signal and try again.':/different from the old/i.test(m)?'Pick a password you haven\'t used here before.':/weak|easy to guess|pwned|leaked/i.test(m)?'That password is too easy to guess. Try a longer one.':/session missing|expired|invalid.*(token|link)|token.*(expired|invalid)/i.test(m)?'That link expired. Go back, tap "Forgot password?" and use the newest email.':/invalid format|validate email/i.test(m)?'That email address doesn\'t look right. Check it for typos.':/signups? not allowed/i.test(m)?'New accounts are paused right now. Try again later.':/database error|saving new user/i.test(m)?'That handle or email is already in use. Try another handle, or log in.':'That didn\'t work. Try again in a minute.';
 const HRE=/^[A-Za-z0-9][A-Za-z0-9 _.'-]{1,19}$/;
 async function setupNext(){
   S.me.peeve=noContact($('pv').value);S.me.handle=$('hd').value.trim().replace(/\s+/g,' ');S.me.name=$('nm').value.trim();S.me.city=$('ct').value.trim();save();
@@ -1154,21 +1165,27 @@ async function switchRole(role){
 function carrierStart(){if(!sb)return toast('No connection. Check your signal and try again.');if(!ME){AU={mode:'up',role:'carrier'};return go('auth')}
   if(S.role!=='carrier')return switchRole('carrier');
   S.ctab='jobs';return go(S.co.saved?'capp':'csetup')}
+function pwBox(ac,ph){return `<div class="pwbox"><input type="${AU.show?'text':'password'}" data-a="pw" value="${esc(AU.pw||'')}" autocomplete="${ac}" placeholder="${ph}" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="pweye" data-pweye aria-label="${AU.show?'Hide password':'Show password'}">${AU.show?'Hide':'Show'}</button></div>`}
+let PWFOC=false;
+function pwHide(){AU.show=false;document.querySelectorAll('#app .pwbox input').forEach(i=>{i.type='password'});document.querySelectorAll('#app [data-pweye]').forEach(b=>{b.textContent='Show';b.setAttribute('aria-label','Show password')})}
+function pwToggle(b){AU.show=!AU.show;const i=b.parentNode.querySelector('input');if(i){i.type=AU.show?'text':'password';if(PWFOC){i.focus();const n=i.value.length;try{i.setSelectionRange(n,n)}catch(e){}}}b.textContent=AU.show?'Hide':'Show';b.setAttribute('aria-label',AU.show?'Hide password':'Show password')}
+document.addEventListener('pointerdown',e=>{const t=e.target.closest&&e.target.closest('[data-pweye],#app button[type=submit],#app [data-setpw]');if(!t)return;if('pweye' in t.dataset){PWFOC=!!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches('.pwbox input'))}else pwHide()},true);
 function syncAU(){document.querySelectorAll('#app [data-a]').forEach(i=>{AU[i.dataset.a]=i.value});const c=document.querySelector('#app [data-agree]');if(c)AU.agree=c.checked}
 function authErr(m){AU.busy=0;AU.err=m;draw();requestAnimationFrame(()=>{const e=document.querySelector('.aerr');if(e)e.scrollIntoView({block:'center',behavior:'smooth'})})}
 const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 async function forgotPw(){syncAU();AU.err='';AU.note='';const email=(AU.email||'').trim();
   if(!emailOk(email))return authErr('Type your email above first, then tap "Forgot password?"');
-  AU.busy=1;draw();let r;try{r=await sb.auth.resetPasswordForEmail(email,{redirectTo:NATIVE?SITE:location.origin})}catch(e){r={error:{message:'network'}}}
-  AU.busy=0;if(r&&r.error)return authErr(friendly(r.error.message||'Something went wrong'));
-  AU.note='If '+email+' has an account, we just emailed a link to set a new password. Check Spam if you don\'t see it.';draw()}
+  if(AU.resetTo===email&&Date.now()-(AU.resetAt||0)<60000){AU.note='We already emailed a link to '+email+'. Check your inbox and Spam. You can ask for another one in a minute.';return draw()}
+  AU.resetAt=Date.now();AU.busy=1;draw();let r;try{r=await sb.auth.resetPasswordForEmail(email,{redirectTo:NATIVE?SITE:location.origin})}catch(e){r={error:{message:'network'}}}
+  AU.busy=0;if(r&&r.error)return authErr(friendly(r.error.message||'','reset'));
+  AU.resetTo=email;AU.note='Check your email. If '+email+' has an account, we just sent a link to set a new password. Check Spam if you don\'t see it.';draw()}
 async function resendConfirm(){syncAU();const email=(AU.email||'').trim();if(!emailOk(email))return authErr('Type your email above first');
   AU.busy=1;draw();let r;try{r=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:NATIVE?SITE:location.origin}})}catch(e){r={error:{message:'network'}}}
-  AU.busy=0;AU.err='';if(r&&r.error)return authErr(friendly(r.error.message||'Something went wrong'));
+  AU.busy=0;AU.err='';if(r&&r.error)return authErr(friendly(r.error.message||'','resend'));
   AU.resend=0;AU.note='Sent again to '+email+'. Tap the link in it, then log in here. Check Spam too.';draw()}
 async function setNewPw(){syncAU();const pw=AU.pw||'';if(pw.length<8)return authErr('Password needs at least 8 characters');
   AU.busy=1;AU.err='';draw();let r;try{r=await sb.auth.updateUser({password:pw})}catch(e){r={error:{message:'network'}}}
-  if(r&&r.error)return authErr(friendly(r.error.message||'Something went wrong'));
+  if(r&&r.error)return authErr(friendly(r.error.message||'','newpw'));
   AU={mode:'in'};RECOVER=false;try{history.replaceState(null,'',location.pathname)}catch(e){}
   toast('New password saved');const {data}=await sb.auth.getSession();if(data&&data.session)return afterLogin(data.session.user.id,true);go('welcome')}
 async function doAuth(){
@@ -1179,14 +1196,14 @@ async function doAuth(){
   if(drvUp){hd=(AU.handle!=null?AU.handle:(S.me.handle||'')).trim().replace(/\s+/g,' ');rn=(AU.real!=null?AU.real:(S.me.name||'')).trim();
     if(!HRE.test(hd))return authErr('Pick a CB handle: 2 to 20 letters or numbers')
     if(rn.length<2)return authErr('Add your real name. It stays private until you both say yes.')
-    try{const {data:ok}=await sb.rpc('handle_free',{h:hd});if(ok===false)return authErr('That handle is taken. Try another.')}catch(e){}
+    try{const {data:ok}=await sb.rpc('handle_free',{h:hd});if(ok===false)return authErr('That handle is taken. If it\'s yours, tap Log in at the top. If not, try another.')}catch(e){}
     S.me.handle=hd;S.me.name=rn;save()}
   if(AU.mode!=='in'&&!AU.agree)return authErr('Check the box to agree to the Terms')
   AU.busy=1;draw();let r;
   try{r=AU.mode==='in'?await sb.auth.signInWithPassword({email,password:pw}):await sb.auth.signUp({email,password:pw,options:{data:drvUp?{role:'driver',handle:hd,name:rn}:{role:AU.role==='carrier'?'carrier':'driver'},emailRedirectTo:NATIVE?SITE:location.origin}})}
   catch(e){r={error:{message:'network'}}}
   AU.busy=0;
-  if(r.error){const m=r.error.message||'';if(/not confirmed/i.test(m))AU.resend=1;return authErr(friendly(m||'Something went wrong'))}
+  if(r.error){const m=r.error.message||'';if(/not confirmed/i.test(m))AU.resend=1;return authErr(friendly(m,AU.mode==='in'?'login':'signup'))}
   if(!r.data.session&&AU.mode!=='in'){const s2=await sb.auth.signInWithPassword({email,password:pw}).catch(()=>({}));if(s2&&s2.data&&s2.data.session)r=s2}
   if(!r.data.session&&AU.mode!=='in'&&r.data.user&&Array.isArray(r.data.user.identities)&&!r.data.user.identities.length){AU={mode:'in',email,role:AU.role};return authErr('That email already has an account. Log in below, or tap "Forgot password?" to set a new one.')}
   if(!r.data.session){AU={mode:'in',email,role:AU.role,resend:1,note:'Almost done. We emailed a link to '+email+'. Tap it to confirm, then come back here and log in. Check Spam if you don\'t see it.'};return draw()}
@@ -1210,7 +1227,7 @@ async function afterLogin(uid,nav){
     cvSet(p);save();
     if(linked)toast("Email confirmed. You're logged in.");
     if(nav||['auth','welcome','reset'].includes(S.v)){S.ctab='jobs';go(S.co.saved?'capp':'csetup')}else{if(!CVIEWS.includes(S.v)&&!['contact','admin','report','welcome'].includes(S.v)){S.v='capp'}draw()}
-    CL.loaded=0;RT.loaded=0;loadCarrier();loadChats();listen();pushInit();
+    CL.loaded=0;RT.loaded=0;loadCarrier();loadChats();listen();pushInit();if(PUSHGO)setTimeout(pushGo,350);
     if(/card=(done|cancel)/.test(location.search)){const ok=/card=done/.test(location.search);try{history.replaceState(null,'',location.pathname)}catch(e){}S.ctab='co';go('capp');if(ok)cardCheck();else{S.cardPending=0;save();toast('No card saved.')}}
     return}
   if(p){const a=p.answers||{};
@@ -1222,7 +1239,7 @@ async function afterLogin(uid,nav){
   const setupDone=!!(p&&p.name&&(p.handle||S.me.handle)&&((p.answers&&p.answers.me&&Object.keys(p.answers.me).length)||S.answered));
   if(nav||['auth','welcome','reset'].includes(S.v)){S.tab=S.jobPick&&setupDone?'jobs':'matches';go(setupDone?'app':'setup')}else{if(CVIEWS.includes(S.v))S.v='app';draw()}
   if(linked&&!setupDone)toast("Email confirmed. You're logged in. Finish About you to see your matches.");else if(linked)toast("Email confirmed. You're logged in.");
-  JL.loaded=0;loadDrivers();loadPasses();loadChats();C19.loaded=0;loadC19();listen();loadTrial();pushInit();
+  JL.loaded=0;loadDrivers();loadPasses();loadChats();C19.loaded=0;loadC19();listen();loadTrial();pushInit();if(PUSHGO)setTimeout(pushGo,350);
   if(/idcheck=done/.test(location.search)){try{history.replaceState(null,'',location.pathname)}catch(e){}go('verify');idStatus()}
 }
 async function pushProfile(){
@@ -1279,7 +1296,7 @@ async function loadHQ(){
   HQ=id;PEOPLE[id]={id,real:1,hq:1,role:'hq',name:'Shotgun Sitter HQ',home:'',verified:0};if((S.v==='app'&&S.tab==='chat')||(S.v==='capp'&&S.ctab==='chat'))draw()}catch(e){}
 }
 async function loadChats(){
-  if(!ME)return;const {data:cs}=await sb.from('conversations').select('id,user_a,user_b');if(!cs||!cs.length)return;
+  if(!ME)return;const {data:cs}=await sb.from('conversations').select('id,user_a,user_b');if(!cs||!cs.length){PUSHWAIT=null;return}
   const by={};for(const c of cs){const o=c.user_a===ME?c.user_b:c.user_a;CH[o]=c.id;by[c.id]=o}
   const unk=Object.values(by).filter(o=>!who(o));if(unk.length){const {data:ps}=await sb.from('profiles').select('id,role,handle,company,city,cdl_status,carrier_status,answers').in('id',unk);for(const x of ps||[])addPerson(x)}
   const {data:ms}=await sb.from('messages').select('conversation_id,sender,body,created_at').in('conversation_id',cs.map(c=>c.id)).order('created_at').limit(2000);
@@ -1287,7 +1304,8 @@ async function loadChats(){
   for(const o of Object.values(by))S.chats[o]=[];
   for(const m of (ms||[]))S.chats[by[m.conversation_id]].push({me:m.sender===ME?1:0,t:m.body});
   for(const o of Object.values(by))if((!S.chats[o].length&&S.with!==o)||!who(o))delete S.chats[o];
-  save();if((S.v==='app'&&S.tab==='chat')||(S.v==='capp'&&S.ctab==='chat'))draw();
+  if(!S.seenInit){S.seen={};for(const o of Object.keys(S.chats))S.seen[o]=themN(o);S.seenInit=1}
+  save();tabBadge();if(PUSHWAIT){const f=PUSHWAIT.from;PUSHWAIT=null;if(f&&who(f))return openMsg(f)}if((S.v==='app'&&S.tab==='chat')||(S.v==='capp'&&S.ctab==='chat'))draw();
 }
 async function openChat(id){
   const {data:cid,error}=await sb.rpc('start_chat',{other:id});
@@ -1314,7 +1332,7 @@ function listen(){
     let o=Object.keys(CH).find(k=>CH[k]===m.conversation_id);
     if(!o){loadChats();loadDrivers();return}
     (S.chats[o]=S.chats[o]||[]).push({me:0,t:m.body});save();
-    if((S.v==='app'&&S.tab==='chat')||(S.v==='capp'&&S.ctab==='chat'))draw();else{const d=who(o);toast((d?first(d):'Someone')+' sent you a message')}
+    if((S.v==='app'&&S.tab==='chat')||(S.v==='capp'&&S.ctab==='chat'))draw();else{const d=who(o);toast((d?first(d):'Someone')+' sent you a message');tabBadge()}
   }).subscribe();
 }
 async function sendCdl(){
@@ -1698,11 +1716,18 @@ async function withdrawApp(id,jid){if(!confirm('Withdraw this application?'))ret
 {const m=location.search.match(/[?&]job=([0-9a-f-]{36})(?:&|$)/i);if(m){S.jobPick=m[1];save();try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}}
 if(sb){
   if(LINKERR){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-  sb.auth.getSession().then(({data})=>{const s=data&&data.session;if(!s)BOOTED=1;if(LINKERR&&!s){AU={mode:'in',resend:1,why:/expired|invalid/i.test(LINKERR)?'That email link expired or was already used. If you already confirmed, just log in. If not, type your email and tap Send the confirm email again.':LINKERR};S.v='auth';save();draw();LINKERR=''}if(s&&RECOVER){AU={mode:'in'};S.v='newpw';return draw()}if(S.v==='newpw'){S.v='welcome';save();draw()}if(s)afterLogin(s.user.id,false);else if(CVIEWS.includes(S.v)||S.role==='carrier'){S.v='welcome';save();draw()}else draw()}).catch(()=>{});
+  sb.auth.getSession().then(({data})=>{const s=data&&data.session;if(!s)BOOTED=1;if(LINKERR&&!s){AU={mode:'in',resend:1,why:/expired|invalid/i.test(LINKERR)?'That email link expired or was already used. If you already confirmed, just log in. If not, type your email and tap Send the confirm email again.':friendly(LINKERR)};S.v='auth';save();draw();LINKERR=''}if(s&&RECOVER){AU={mode:'in'};S.v='newpw';return draw()}if(S.v==='newpw'){S.v='welcome';save();draw()}if(s)afterLogin(s.user.id,false);else if(CVIEWS.includes(S.v)||S.role==='carrier'||(!LAUNCHLINK&&S.v===BOOTV&&['auth','contact'].includes(S.v))){S.v='welcome';save();draw()}else draw()}).catch(()=>{});
   sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')ME=null;if(ev==='PASSWORD_RECOVERY'&&S.v!=='newpw'){RECOVER=true;AU={mode:'in'};S.v='newpw';draw()}if(ev==='USER_UPDATED'&&S.cver==='code'&&!CD.busy)setTimeout(sendCode,300)});
 }
 /* open on the home screen: every fresh launch, and after 30+ minutes in the background.
-   Sign-up and verification steps are left alone so nobody loses their place mid-form. */
+   Signed out, a fresh launch always opens on the first page (what was typed in sign-up is kept),
+   unless an email link opened the app. Signed in, verification steps are left alone so nobody loses their place. */
+const SIGNED_IN=(()=>{try{return Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k))}catch(e){return true}})();
+function bootView(){
+  if(LINKIN||LINKERR||RECOVER)return;
+  if(!SIGNED_IN){if(S.v!=='welcome'){S.v='welcome';save()}return}
+  if(['contact','cpost','newpw'].includes(S.v)){S.v=S.role==='carrier'?'capp':'app';save()}}
+const LAUNCHLINK=!!(LINKIN||LINKERR||RECOVER);bootView();const BOOTV=S.v;
 function goHome(){
   const inApp=['app','capp','profile','report','admin'];
   if(!inApp.includes(S.v))return false;
@@ -1714,7 +1739,7 @@ let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){hiddenAt=Date.now();return}
   if(ME&&S.role==='carrier'&&!S.card&&cardWait())cardCheck();
-  if(hiddenAt&&Date.now()-hiddenAt>30*60*1000&&goHome()){draw();window.scrollTo(0,0)}
+  if(hiddenAt&&Date.now()-hiddenAt>30*60*1000&&!PUSHGO&&!PUSHWAIT&&Date.now()-PUSHAT>5000&&goHome()){draw();window.scrollTo(0,0)}
   hiddenAt=0;
 });
 draw();
