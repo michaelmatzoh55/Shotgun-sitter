@@ -720,7 +720,7 @@ auth:()=>`<div class="pg">
   <button type="submit" class="btn" ${AU.busy?'disabled':''}>${AU.busy?'One sec…':AU.mode==='in'?'Log in':'Create account'}</button></form>
   ${AU.mode==='in'?'<button class="alink" data-forgot>Forgot password?</button>':''}
   ${AU.mode==='in'?'<button class="alink" data-authmode>New here? <b>Make an account</b></button>':''}
-  ${AU.role==='carrier'?`<p class="mute sm" style="text-align:center;margin:0">${hireLine()?hireLine()+'<br>':''}${FEE_LINE}</p>`:'<p class="mute sm" style="text-align:center;margin:0">No fee to join or match.<br>'+PSP_NOTE+'</p>'}</div>`,
+  ${AU.mode==='in'?'':AU.role==='carrier'?`<p class="mute sm" style="text-align:center;margin:0">${hireLine()?hireLine()+'<br>':''}${FEE_LINE}</p>`:'<p class="mute sm" style="text-align:center;margin:0">No fee to join or match.<br>'+PSP_NOTE+'</p>'}</div>`,
 newpw:()=>`<div class="pg">
   ${plate('New password','SHOTGUN SITTER')}
   <label class="fl"><span class="lbl">New password</span>${pwBox('new-password','At least 8 characters')}</label>
