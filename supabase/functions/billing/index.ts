@@ -9,7 +9,10 @@ const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const KEY = Deno.env.get("STRIPE_SECRET_KEY") || "";
-const SITE = "https://shotgun-sitter.vercel.app";
+// Send people back to the address they came from (new or old web address); the iPhone app goes to the new one.
+const SITE = "https://shotgunsitter.com";
+const SITES = [SITE, "https://www.shotgunsitter.com", "https://shotgun-sitter.vercel.app"];
+const siteFor = (req: Request) => { const o = req.headers.get("origin") || ""; return SITES.includes(o) ? o : SITE; };
 const stripe = async (path: string, form?: Record<string, string>, idem?: string) => {
   const h: Record<string, string> = { Authorization: "Bearer " + KEY, "Content-Type": "application/x-www-form-urlencoded" };
   if (idem) h["Idempotency-Key"] = idem;
@@ -82,7 +85,7 @@ Deno.serve(async (req) => {
     if (body.action === "card") {
       const s = await stripe("checkout/sessions", {
         mode: "setup", customer: cust, currency: "usd", "payment_method_types[]": "card",
-        success_url: SITE + "/?card=done", cancel_url: SITE + "/?card=cancel",
+        success_url: siteFor(req) + "/?card=done", cancel_url: siteFor(req) + "/?card=cancel",
       });
       return json({ url: s.url });
     }
