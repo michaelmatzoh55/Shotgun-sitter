@@ -30,7 +30,7 @@ function chain(table){const f=[];let single=false,op='select';
 const sess={user:{id:UID,email:AS==='carrier'?'carrier@example.com':'driver@example.com'}};
 const rpcs={me_private:{name:AS==='carrier'?'Gulf Coast Haulers':'Demo Driver'},app_counts:{drivers:41,carriers:6,new_week:9,founding_left:59},hire_founding_left:7,
  start_chat:AS==='carrier'?'c2':'c1',real_names:[],photo_list:[],badge_stats:[],ready_teams:[{trial_id:'t9',a:'d1',b:'d3'}],handle_free:true,trial_plan:null,split_flags:[]};
-const fake={auth:{getSession:async()=>({data:{session:sess}}),getUser:async()=>({data:{user:sess.user}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({}),signInWithPassword:async()=>({data:{session:sess}}),signUp:async()=>({data:{}}),resend:async()=>({}),resetPasswordForEmail:async()=>({}),updateUser:async()=>({})},
+const fake={auth:{getSession:async()=>({data:{session:new URLSearchParams(location.search).get('out')?null:sess}}),getUser:async()=>({data:{user:sess.user}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({}),signInWithPassword:async()=>({data:{session:sess}}),signUp:async()=>({data:{}}),resend:async()=>({}),resetPasswordForEmail:async()=>({}),updateUser:async()=>({})},
  from:t=>chain(t),rpc:async(n)=>({data:n in rpcs?rpcs[n]:null,error:null}),
  channel:()=>{const c={on:()=>c,subscribe:()=>c,send:async()=>({})};return c},removeChannel(){},
  functions:{invoke:async()=>({data:null,error:{message:'qa'}})},
