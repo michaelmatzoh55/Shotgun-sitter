@@ -103,7 +103,7 @@ Deno.serve(async (req) => {
       if (!c) return json({ ok: true, sent: 0 });
       const to = c.user_a === me ? c.user_b : c.user_a;
       if (!to || (await blocked(me, to)) || !(await once(`msg:${m.id}`))) return json({ ok: true, sent: 0 });
-      return json({ ok: true, sent: await pushTo([to], first(meP), cut(m.body || "", 140), { kind: "msg", from: me }) });
+      return json({ ok: true, sent: await pushTo([to], cut(`New message from ${first(meP)}`, 60), cut(m.body || "", 140), { kind: "msg", from: me }) });
     }
 
     if (kind === "apply" || kind === "status") {
