@@ -16,7 +16,7 @@ const first = (p: { name?: string | null; company?: string | null; handle?: stri
 let apnsJwt = "", apnsAt = 0;
 async function appleToken(): Promise<string | null> {
   const pem = Deno.env.get("APNS_KEY"), kid = Deno.env.get("APNS_KEY_ID"), iss = Deno.env.get("APNS_TEAM_ID");
-  if (!pem || !kid || !iss) return null;
+  if (!pem || !kid || !iss) { console.log("apns secrets missing", JSON.stringify({ APNS_KEY: !!pem, APNS_KEY_ID: !!kid, APNS_TEAM_ID: !!iss })); return null; }
   if (apnsJwt && Date.now() - apnsAt < 50 * 60 * 1000) return apnsJwt;
   const b64 = pem.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
   const key = await crypto.subtle.importKey("pkcs8", Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)), { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
@@ -32,6 +32,7 @@ async function pushTo(userIds: string[], title: string, text: string, data: Reco
   const tok = await appleToken();
   if (!tok || !userIds.length) return 0;
   const { data: rows } = await db.from("push_tokens").select("token").in("user_id", userIds);
+  console.log("apns phones found", (rows || []).length);
   const topic = Deno.env.get("APNS_TOPIC") || "com.shotgunsitter.app";
   const payload = JSON.stringify({ aps: { alert: { title, body: text }, sound: "default" }, ...data });
   let sent = 0;
@@ -43,8 +44,9 @@ async function pushTo(userIds: string[], title: string, text: string, data: Reco
         method: "POST", body: payload,
         headers: { authorization: `bearer ${tok}`, "apns-topic": topic, "apns-push-type": "alert", "apns-priority": "10" },
       });
-      if (r.ok) { sent++; gone = false; break; }
+      if (r.ok) { console.log("apns", host, r.status, "accepted"); sent++; gone = false; break; }
       const why = (await r.json().catch(() => ({}))).reason || "";
+      if (why === "BadDeviceToken" || r.status === 410 || why === "Unregistered") console.log("apns", host, r.status, why);
       if (r.status === 410 || why === "Unregistered") { gone = true; break; }
       if (why === "BadDeviceToken") { gone = true; continue; } // maybe a sandbox token: try the sandbox next
       console.log("apns", host, r.status, why);
