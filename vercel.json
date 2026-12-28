@@ -2,7 +2,24 @@
   "headers": [
     {
       "source": "/.well-known/apple-app-site-association",
-      "headers": [{ "key": "Content-Type", "value": "application/json" }]
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/login",
+      "destination": "/?login",
+      "permanent": false
+    },
+    {
+      "source": "/login/",
+      "destination": "/?login",
+      "permanent": false
     }
   ]
 }
