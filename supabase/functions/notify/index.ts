@@ -1,8 +1,8 @@
 // Sends Shotgun Sitter iPhone alerts through Apple (APNs).
 // The app calls this right after it sends a message, applies to a job, a carrier answers an application,
 // a Shakedown Run changes (invite, accept, lock in, part ways), or a carrier invites a ready team to a job.
-// It checks the caller really did that, sends each alert once, and does nothing until the Apple key secrets are set:
-//   APNS_KEY (the .p8 file's text), APNS_KEY_ID, APNS_TEAM_ID, and optionally APNS_TOPIC (defaults to com.shotgunsitter.app).
+// It checks the caller really did that and sends each alert once. Apple key: APNS_KEY (the alerts key .p8 file's text);
+// key ID and team ID are below. Optionally APNS_TOPIC (defaults to com.shotgunsitter.app).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
@@ -13,16 +13,33 @@ const cut = (t: string, n: number) => (t.length > n ? t.slice(0, n - 1) + "…" 
 const first = (p: { name?: string | null; company?: string | null; handle?: string | null } | null) => (p?.company?.trim() || p?.handle?.trim() || "A driver");
 
 // ---- Apple token (ES256 JWT), reused for 50 minutes ----
-let apnsJwt = "", apnsAt = 0;
+// Uses the "Shotgun Sitter alerts" key (an Apple Push Notifications key, not an App Store Connect key).
+// The key file's text lives in the APNS_KEY secret; its ID and the team ID are written here (not secrets).
+// Logs only whether the key read cleanly and Apple's answers, never a key, token or message text.
+const ALERT_KEY_ID = "Y273MW6K4T", TEAM_ID = "8F3MUYPB57";
+let apnsJwt = "", apnsAt = 0, apnsKey: CryptoKey | null = null;
+async function parseP8(raw: string | undefined): Promise<CryptoKey | null> {
+  if (!raw) return null;
+  const b64 = raw.replace(/\\n/g, "\n").replace(/-----[^-]*-----/g, "").replace(/(BEGIN|END)\s*(EC\s*)?PRIVATE\s*KEY/gi, "").replace(/[^A-Za-z0-9+/=]/g, "");
+  if (b64.length < 100) return null;
+  try {
+    const bytes = Uint8Array.from(atob(b64.replace(/=+$/, "") + "=".repeat((4 - (b64.replace(/=+$/, "").length % 4)) % 4)), (c) => c.charCodeAt(0));
+    return await crypto.subtle.importKey("pkcs8", bytes, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  } catch { return null; }
+}
+async function loadKey(): Promise<boolean> {
+  if (apnsKey) return true;
+  const raw = Deno.env.get("APNS_KEY");
+  apnsKey = await parseP8(raw);
+  console.log("apns setup", JSON.stringify({ APNS_KEY: !raw ? "missing" : apnsKey ? "ok" : "not a key", keyId: ALERT_KEY_ID, teamId: TEAM_ID }));
+  return !!apnsKey;
+}
 async function appleToken(): Promise<string | null> {
-  const pem = Deno.env.get("APNS_KEY"), kid = Deno.env.get("APNS_KEY_ID"), iss = Deno.env.get("APNS_TEAM_ID");
-  if (!pem || !kid || !iss) return null;
+  if (!(await loadKey())) return null;
   if (apnsJwt && Date.now() - apnsAt < 50 * 60 * 1000) return apnsJwt;
-  const b64 = pem.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
-  const key = await crypto.subtle.importKey("pkcs8", Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)), { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
   const enc = (o: unknown) => btoa(JSON.stringify(o)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
-  const body = enc({ alg: "ES256", kid }) + "." + enc({ iss, iat: Math.floor(Date.now() / 1000) });
-  const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(body)));
+  const body = enc({ alg: "ES256", kid: ALERT_KEY_ID }) + "." + enc({ iss: TEAM_ID, iat: Math.floor(Date.now() / 1000) });
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, apnsKey!, new TextEncoder().encode(body)));
   apnsJwt = body + "." + btoa(String.fromCharCode(...sig)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
   apnsAt = Date.now();
   return apnsJwt;
@@ -30,8 +47,10 @@ async function appleToken(): Promise<string | null> {
 
 async function pushTo(userIds: string[], title: string, text: string, data: Record<string, string>) {
   const tok = await appleToken();
-  if (!tok || !userIds.length) return 0;
+  if (!tok) { console.log("apns not sent: no usable key"); return 0; }
+  if (!userIds.length) return 0;
   const { data: rows } = await db.from("push_tokens").select("token").in("user_id", userIds);
+  console.log("apns phones found", (rows || []).length);
   const topic = Deno.env.get("APNS_TOPIC") || "com.shotgunsitter.app";
   const payload = JSON.stringify({ aps: { alert: { title, body: text }, sound: "default" }, ...data });
   let sent = 0;
@@ -43,8 +62,9 @@ async function pushTo(userIds: string[], title: string, text: string, data: Reco
         method: "POST", body: payload,
         headers: { authorization: `bearer ${tok}`, "apns-topic": topic, "apns-push-type": "alert", "apns-priority": "10" },
       });
-      if (r.ok) { sent++; gone = false; break; }
+      if (r.ok) { console.log("apns", host, r.status, "accepted"); sent++; gone = false; break; }
       const why = (await r.json().catch(() => ({}))).reason || "";
+      if (why === "BadDeviceToken" || r.status === 410 || why === "Unregistered") console.log("apns", host, r.status, why);
       if (r.status === 410 || why === "Unregistered") { gone = true; break; }
       if (why === "BadDeviceToken") { gone = true; continue; } // maybe a sandbox token: try the sandbox next
       console.log("apns", host, r.status, why);
