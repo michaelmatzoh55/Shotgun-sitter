@@ -229,16 +229,16 @@ let sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}
 /* inside the iPhone app (Capacitor): email links and Terms/Privacy go to the website */
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),SITE='https://shotgun-sitter.vercel.app';
 /* message alerts (iPhone app only). The server only sends once Apple's key is added to Supabase. */
-const PLUG=n=>NATIVE&&CAP.Plugins?CAP.Plugins[n]:null;let PUSHTOK=null,PUSHON=false,PUSHST='',PUSHGO=null,PUSHSAVED=false,PUSHFORCE=0;
+const PLUG=n=>NATIVE&&CAP.Plugins?CAP.Plugins[n]:null;let PUSHTOK=null,PUSHON=false,PUSHST='',PUSHGO=null,PUSHSAVED=false,PUSHFORCE=0,PUSHWAIT=null,PUSHAT=0;
 function notify(kind,id){try{if(sb&&ME&&id!=null)sb.functions.invoke('notify',{body:{kind,id}}).catch(()=>{})}catch(e){}}
 let LNON=false;function localInit(){const L=PLUG('LocalNotifications');if(!L||LNON||!ME)return;LNON=true;
-  L.addListener('localNotificationActionPerformed',a=>{PUSHGO=(a&&a.notification&&a.notification.extra)||{kind:'trial'};pushGo()})}
+  L.addListener('localNotificationActionPerformed',a=>{PUSHGO=(a&&a.notification&&a.notification.extra)||{kind:'trial'};PUSHAT=Date.now();setTimeout(pushGo,350)})}
 async function pushInit(){localInit();const P=PLUG('PushNotifications');if(!P||!ME)return;
   if(!PUSHON){PUSHON=true;
     P.addListener('registration',async t=>{PUSHTOK=t.value;if(!ME)return;let {error}=await sb.rpc('save_push_token',{t:t.value});if(error)({error}=await sb.rpc('save_push_token',{t:t.value}));
       PUSHSAVED=!error;if(PUSHFORCE){PUSHFORCE=0;toast(error?"Alerts didn't save. Check your signal, then tap Turn on alerts again.":'Alerts are on for this phone')}draw()});
     P.addListener('registrationError',()=>{PUSHSAVED=false;if(PUSHFORCE){PUSHFORCE=0;toast("This phone couldn't sign up for alerts. Try again in a minute.")}draw()});
-    P.addListener('pushNotificationActionPerformed',a=>{PUSHGO=(a&&a.notification&&a.notification.data)||{};pushGo()})}
+    P.addListener('pushNotificationActionPerformed',a=>{PUSHGO=(a&&a.notification&&a.notification.data)||{};PUSHAT=Date.now();setTimeout(pushGo,350)})}
   try{const r=await P.checkPermissions();PUSHST=r.receive;if(r.receive==='granted')await P.register()}catch(e){}}
 async function askPush(force){const P=PLUG('PushNotifications');if(!P||!ME)return;
   try{let r=await P.checkPermissions();PUSHST=r.receive;
@@ -265,10 +265,12 @@ async function rmdToggle(){const L=PLUG('LocalNotifications');if(!L)return;
   try{let r=await L.checkPermissions();if(r.display==='denied')return toast('Turn on notifications in iPhone Settings, then Shotgun Sitter, then Notifications');
     if(r.display!=='granted')r=await L.requestPermissions();if(r.display!=='granted')return toast('Reminders need notifications turned on');}catch(e){return}
   S.rmdOn=1;save();await rmdSync();buzz();toast('Reminder set for 8 AM each morning');draw()}
-function pushGo(){const g=PUSHGO;if(!g||!ME)return;PUSHGO=null;
-  if(g.kind==='msg'&&g.from){if(who(g.from))return openMsg(g.from);if(S.role==='carrier'){S.ctab='chat';go('capp')}else{S.tab='chat';go('app')}return}
-  if(S.role==='carrier'){S.ctab=g.kind==='apply'?'apps':'jobs';return go('capp')}
+/* tapping an alert opens what it's about: the chat, the job, the application list or the team screen */
+function pushGo(){const g=PUSHGO;if(!g||!ME)return;PUSHGO=null;PUSHAT=Date.now();const car=S.role==='carrier';
+  if(g.kind==='msg'&&g.from){if(who(g.from))return openMsg(g.from);PUSHWAIT=g;S.with=null;if(car){S.ctab='chat';go('capp')}else{S.tab='chat';go('app')}loadChats();return}
+  if(car){if(g.kind==='apply'){CF=g.job||'';S.ctab='apps'}else S.ctab='jobs';return go('capp')}
   if(g.kind==='trial'){S.tab='trial';TR.busy=0;loadTrial();return go('app')}
+  if(g.job){S.jobPick=g.job;JL.pick=null;S.jobWhy=g.kind==='invite'?'Invite for your team':g.kind==='applied'?"You're on this application":'Update on your application'}
   S.tab='jobs';JL.loaded=0;go('app')}
 const alertRow=()=>!NATIVE||!ME?'':PUSHST==='granted'&&PUSHSAVED?`<p class="mute sm" style="text-align:center;margin:0">Alerts are on for messages and applications.</p>`:`<button class="btn ghost" data-pushon>${PUSHST==='denied'?'Alerts are off: how to turn on':'Turn on alerts'}</button>`;
 if(NATIVE)document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(!a)return;const h=a.getAttribute('href')||'';if(/^[a-z]+:/i.test(h))return;e.preventDefault();window.open(SITE+'/'+h.replace(/^\.?\//,''),'_blank')},true);
@@ -664,8 +666,8 @@ jobs:()=>{
   ${JL.err?`<div class="err">${esc(JL.err)}</div>`:''}
   ${(()=>{const t=myTeam();if(!t)return '';const o=who(tOther(t));return INV.filter(v=>v.trial_id===t.id&&!MYAPPS[v.job_id]).map(v=>{const j=JB.find(x=>x.id===v.job_id);if(!j)return '';const i=j.info||{},c=PEOPLE[j.carrier_id];return `<div class="card" style="border-left:4px solid var(--org)"><div style="font-size:19px;font-weight:700">${esc(c.name)} invited your team to apply</div>${route(i.a||j.title,i.b||'')}<span class="mute sm">You and ${esc(first(o))} would apply together.</span><div class="row"><button class="btn ghost" data-invdel="${v.id}">Dismiss</button><button class="btn" data-invapply="${j.id}" ${JA.busy?'disabled':''}>Apply as a team</button></div></div>`}).join('')})()}
   ${JL.loaded&&!JB.length?'<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">No team jobs yet.</div><p class="mute">Carriers post team jobs here once we have checked their company. Check back soon.</p></div>':''}
-  ${(()=>{if(S.jobPick&&JB.some(x=>x.id===S.jobPick)){JL.pick=S.jobPick;S.jobPick=null;save()}const pk=JL.pick;return pk?[...JB.filter(x=>x.id===pk),...JB.filter(x=>x.id!==pk)]:JB})().map(j=>{const i=j.info||{},c=PEOPLE[j.carrier_id],ap=MYAPPS[j.id],why=jobFit(i),pk=JL.pick===j.id;
-   return `<div class="card"${pk?' style="border-left:4px solid var(--org)"':''}>${pk?'<div class="lbl" style="color:var(--org)">Shared with you</div>':''}
+  ${(()=>{if(S.jobPick&&JB.some(x=>x.id===S.jobPick)){JL.pick=S.jobPick;JL.why=S.jobWhy||'';S.jobPick=null;S.jobWhy=null;save()}const pk=JL.pick;return pk?[...JB.filter(x=>x.id===pk),...JB.filter(x=>x.id!==pk)]:JB})().map(j=>{const i=j.info||{},c=PEOPLE[j.carrier_id],ap=MYAPPS[j.id],why=jobFit(i),pk=JL.pick===j.id;
+   return `<div class="card"${pk?' style="border-left:4px solid var(--org)"':''}>${pk?`<div class="lbl" style="color:var(--org)">${esc(JL.why||'Shared with you')}</div>`:''}
    <div style="display:flex;gap:12px;align-items:center">${coLogo(c.name)}<div style="flex:1"><div style="font:700 20px Oswald;text-transform:uppercase">${esc(c.name)}</div><div class="mute sm">${esc(c.home||'')}</div><span class="tag g" style="margin:4px 0 0">${svg(P.check,14,'#4ade80',3)}Checked carrier</span>${topTag(j.carrier_id)}</div><button class="pill" style="padding:0 12px;flex:none;align-self:flex-start;min-height:44px;font-size:14px" data-report="${j.carrier_id}" aria-label="Report ${esc(c.name)}">Report</button></div>
    ${route(i.a||j.title,i.b||'')}
    ${jobTags(i)}
@@ -1220,7 +1222,7 @@ async function afterLogin(uid,nav){
     cvSet(p);save();
     if(linked)toast("Email confirmed. You're logged in.");
     if(nav||['auth','welcome','reset'].includes(S.v)){S.ctab='jobs';go(S.co.saved?'capp':'csetup')}else{if(!CVIEWS.includes(S.v)&&!['contact','admin','report','welcome'].includes(S.v)){S.v='capp'}draw()}
-    CL.loaded=0;RT.loaded=0;loadCarrier();loadChats();listen();pushInit();
+    CL.loaded=0;RT.loaded=0;loadCarrier();loadChats();listen();pushInit();if(PUSHGO)setTimeout(pushGo,350);
     if(/card=(done|cancel)/.test(location.search)){const ok=/card=done/.test(location.search);try{history.replaceState(null,'',location.pathname)}catch(e){}S.ctab='co';go('capp');if(ok)cardCheck();else{S.cardPending=0;save();toast('No card saved.')}}
     return}
   if(p){const a=p.answers||{};
@@ -1232,7 +1234,7 @@ async function afterLogin(uid,nav){
   const setupDone=!!(p&&p.name&&(p.handle||S.me.handle)&&((p.answers&&p.answers.me&&Object.keys(p.answers.me).length)||S.answered));
   if(nav||['auth','welcome','reset'].includes(S.v)){S.tab=S.jobPick&&setupDone?'jobs':'matches';go(setupDone?'app':'setup')}else{if(CVIEWS.includes(S.v))S.v='app';draw()}
   if(linked&&!setupDone)toast("Email confirmed. You're logged in. Finish About you to see your matches.");else if(linked)toast("Email confirmed. You're logged in.");
-  JL.loaded=0;loadDrivers();loadPasses();loadChats();C19.loaded=0;loadC19();listen();loadTrial();pushInit();
+  JL.loaded=0;loadDrivers();loadPasses();loadChats();C19.loaded=0;loadC19();listen();loadTrial();pushInit();if(PUSHGO)setTimeout(pushGo,350);
   if(/idcheck=done/.test(location.search)){try{history.replaceState(null,'',location.pathname)}catch(e){}go('verify');idStatus()}
 }
 async function pushProfile(){
@@ -1289,7 +1291,7 @@ async function loadHQ(){
   HQ=id;PEOPLE[id]={id,real:1,hq:1,role:'hq',name:'Shotgun Sitter HQ',home:'',verified:0};if((S.v==='app'&&S.tab==='chat')||(S.v==='capp'&&S.ctab==='chat'))draw()}catch(e){}
 }
 async function loadChats(){
-  if(!ME)return;const {data:cs}=await sb.from('conversations').select('id,user_a,user_b');if(!cs||!cs.length)return;
+  if(!ME)return;const {data:cs}=await sb.from('conversations').select('id,user_a,user_b');if(!cs||!cs.length){PUSHWAIT=null;return}
   const by={};for(const c of cs){const o=c.user_a===ME?c.user_b:c.user_a;CH[o]=c.id;by[c.id]=o}
   const unk=Object.values(by).filter(o=>!who(o));if(unk.length){const {data:ps}=await sb.from('profiles').select('id,role,handle,company,city,cdl_status,carrier_status,answers').in('id',unk);for(const x of ps||[])addPerson(x)}
   const {data:ms}=await sb.from('messages').select('conversation_id,sender,body,created_at').in('conversation_id',cs.map(c=>c.id)).order('created_at').limit(2000);
@@ -1297,7 +1299,7 @@ async function loadChats(){
   for(const o of Object.values(by))S.chats[o]=[];
   for(const m of (ms||[]))S.chats[by[m.conversation_id]].push({me:m.sender===ME?1:0,t:m.body});
   for(const o of Object.values(by))if((!S.chats[o].length&&S.with!==o)||!who(o))delete S.chats[o];
-  save();if((S.v==='app'&&S.tab==='chat')||(S.v==='capp'&&S.ctab==='chat'))draw();
+  save();if(PUSHWAIT){const f=PUSHWAIT.from;PUSHWAIT=null;if(f&&who(f))return openMsg(f)}if((S.v==='app'&&S.tab==='chat')||(S.v==='capp'&&S.ctab==='chat'))draw();
 }
 async function openChat(id){
   const {data:cid,error}=await sb.rpc('start_chat',{other:id});
@@ -1731,7 +1733,7 @@ let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){hiddenAt=Date.now();return}
   if(ME&&S.role==='carrier'&&!S.card&&cardWait())cardCheck();
-  if(hiddenAt&&Date.now()-hiddenAt>30*60*1000&&goHome()){draw();window.scrollTo(0,0)}
+  if(hiddenAt&&Date.now()-hiddenAt>30*60*1000&&!PUSHGO&&!PUSHWAIT&&Date.now()-PUSHAT>5000&&goHome()){draw();window.scrollTo(0,0)}
   hiddenAt=0;
 });
 draw();
