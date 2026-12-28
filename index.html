@@ -395,8 +395,13 @@ function gauge(score){
   <div style="font:700 30px/1 Oswald;color:${col}">${score}%</div><div class="mute" style="font:600 11px Oswald;letter-spacing:2px">MATCH</div></div>`;
 }
 
+/* CB Chat badge: how many chats have messages you haven't opened yet */
+const themN=id=>(S.chats[id]||[]).filter(m=>!m.me).length;
+const unreadN=()=>{const sn=S.seen||{};return Object.keys(S.chats).filter(id=>{const d=who(id);return d&&(d.real||S.role==='carrier')&&themN(id)>(sn[id]||0)}).length};
+function seenNow(id){if(!id||id==='ch19')return;S.seen=S.seen||{};const n=themN(id);if(n>(S.seen[id]||0)){S.seen[id]=n;save()}}
+function tabBadge(){const b=document.querySelector('#app [data-tab="chat"],#app [data-ctab="chat"]');if(!b)return;let em=b.querySelector('em');const n=unreadN();if(!n){if(em)em.remove();return}if(!em){em=document.createElement('em');b.appendChild(em)}em.textContent=n}
 function tabs(){
-  const n=Object.keys(S.chats).filter(id=>{const d=who(id);return d&&d.real&&!(d.hq&&!S.chats[id].length)}).length;
+  const n=unreadN();
   return `<nav class="tabs" aria-label="Main">${['matches','chat','jobs','me'].map(t=>`<button class="tab ${S.tab===t||(t==='me'&&S.tab==='trial')?'on':''}" data-tab="${t}">${svg(P[t])}${{matches:'MATCHES',chat:'CB CHAT',jobs:'TEAM JOBS',me:'MY RIG'}[t]}${t==='chat'&&n?`<em>${n}</em>`:''}</button>`).join('')}</nav>`;
 }
 
@@ -593,7 +598,7 @@ chat:()=>{
     const hqRow=car?'':`<button class="card" style="flex-direction:row;align-items:center;text-align:left;color:inherit;font:inherit;cursor:pointer;border-left:4px solid var(--org)" data-ch19><div class="av" style="width:52px;height:52px;font-size:18px">19</div><div style="flex:1"><div class="lbl">Channel 19 · All drivers</div><div class="mute sm">${last19?esc((last19.sender===ME?'You':last19.name||'Driver')+': '+last19.body):'Open chat for every driver. Say hey.'}</div></div></button>`;
     return `<div class="pg">${plate('CB Chat')}${hqRow}${ids.length?ids.map(id=>{const d=who(id),last=S.chats[id].slice(-1)[0];return `<button class="card" style="flex-direction:row;align-items:center;text-align:left;color:inherit;font:inherit;cursor:pointer" data-msg="${id}">${av(d,52)}<div style="flex:1"><div class="lbl">${d.name}</div><div class="mute sm">${last?esc(last.t):'Break the ice'}</div></div></button>`}).join(''):`<div class="card empty"><div style="font:700 24px Oswald;text-transform:uppercase">${car?'Radio silence.':'Private chats'}</div><p class="mute">${car?'No conversations yet. Open a driver who applied and tap Message to start one.':'No private chats yet. Open a driver in Matches and tap Message to talk one-on-one.'}</p>${car?'<button class="btn" data-ctab="apps">See who applied</button>':'<button class="btn" data-tab="matches">Find a driver to message</button>'}</div>`}</div>`;
   }
-  const d=who(S.with),m=S.chats[S.with],sub=d.hq?'The Shotgun Sitter team · real people':d.role==='carrier'?(d.verified?'Checked carrier':'Carrier'):car?'Driver':fit(d).score+'% match';
+  seenNow(S.with);const d=who(S.with),m=S.chats[S.with],sub=d.hq?'The Shotgun Sitter team · real people':d.role==='carrier'?(d.verified?'Checked carrier':'Carrier'):car?'Driver':fit(d).score+'% match';
   return `<div class="pg" style="padding-bottom:12px">
   <div style="display:flex;align-items:center;gap:12px"><button class="pill" style="padding:0 12px" data-chatlist aria-label="All chats">${svg(P.back,22)}</button>${av(d,46)}<div style="flex:1"><div class="lbl">${esc(d.name)}</div><div class="sm" style="color:var(--org);font-weight:700">${sub}</div></div>${d.hq?"":`<button class="pill" style="padding:0 12px;flex:none" data-report="${d.id}">Report</button><button class="pill" style="padding:0 12px;flex:none" data-block="${d.id}">Block</button>`}</div>
   ${car||d.hq?'':`<div class="toggle ${S.driving?'on':''}" data-drive role="switch" aria-checked="${S.driving}" tabindex="0"><span style="display:flex;gap:10px;align-items:center">${svg(P.truck,24)}I'm rolling</span><span class="sw"></span></div>`}
@@ -860,7 +865,7 @@ function jobFit(i){const why=[],me=S.me,end=S.cdl?A(S.cdl.end):[];
     if(i.gear===1&&has(me.trans))why.push([me.trans===0,me.trans===0?'Manual truck: you drive stick':"Their truck is a manual (stick), and you said you can't drive one"])}
   return why}
 const partners=()=>{const t=myTeam();return t&&who(tOther(t))?[tOther(t)]:[]};
-const ctabs=()=>{const n=Object.keys(S.chats).filter(id=>{const d=who(id);return d&&!(d.hq&&!S.chats[id].length)}).length;return `<nav class="tabs" aria-label="Carrier">${[['jobs','jobs',S.co.kind==='oo'?'MY SEAT':'JOBS'],['apps','matches','APPLIED'],['teams','star','TEAMS'],['chat','chat','CB CHAT'],['co','truck','COMPANY']].filter(x=>!(x[0]==='teams'&&S.co.kind==='oo')).map(([t,ic,l])=>`<button class="tab ${S.ctab===t&&S.v==='capp'?'on':''}" data-ctab="${t}">${svg(P[ic])}${l}${t==='chat'&&n?`<em>${n}</em>`:''}</button>`).join('')}</nav>`};
+const ctabs=()=>{const n=unreadN();return `<nav class="tabs" aria-label="Carrier">${[['jobs','jobs',S.co.kind==='oo'?'MY SEAT':'JOBS'],['apps','matches','APPLIED'],['teams','star','TEAMS'],['chat','chat','CB CHAT'],['co','truck','COMPANY']].filter(x=>!(x[0]==='teams'&&S.co.kind==='oo')).map(([t,ic,l])=>`<button class="tab ${S.ctab===t&&S.v==='capp'?'on':''}" data-ctab="${t}">${svg(P[ic])}${l}${t==='chat'&&n?`<em>${n}</em>`:''}</button>`).join('')}</nav>`};
 const CD={};let CP={},CF='';
 const goPost=()=>{if(S.cver!==1){toast(S.cver==='rev'?"You can post once we finish checking your company.":S.cver==='code'?CODE_MSG:'Verify your company first. Then you can post jobs.');return S.cver==='rev'?draw():go('cverify')}const c=coDef(S.co);CP={oo:c.kind==='oo',pt:'mi',a:'',b:'',pay:'',bonus:'',freight:A(c.freight)[0]||0,hm:c.hm,trucks:c.kind==='oo'?0:c.trucks,pets:c.pets,haz:c.haz,end:A(c.end).slice(),minYrs:c.minYrs,rec:c.rec,team:c.team,smoke:c.smoke,music:c.music,sleep:c.sleep,gear:c.gear,d:''};go('cpost')};
 function csErr(){const e={};if((S.co.name||'').trim().length<2)e.name=S.co.kind==='oo'?'Enter your business name':'Enter your company name';if(!(S.co.city||'').trim())e.city=S.co.kind==='oo'?'Enter your home base city':'Enter your home terminal city';return e}
@@ -1299,7 +1304,8 @@ async function loadChats(){
   for(const o of Object.values(by))S.chats[o]=[];
   for(const m of (ms||[]))S.chats[by[m.conversation_id]].push({me:m.sender===ME?1:0,t:m.body});
   for(const o of Object.values(by))if((!S.chats[o].length&&S.with!==o)||!who(o))delete S.chats[o];
-  save();if(PUSHWAIT){const f=PUSHWAIT.from;PUSHWAIT=null;if(f&&who(f))return openMsg(f)}if((S.v==='app'&&S.tab==='chat')||(S.v==='capp'&&S.ctab==='chat'))draw();
+  if(!S.seenInit){S.seen={};for(const o of Object.keys(S.chats))S.seen[o]=themN(o);S.seenInit=1}
+  save();tabBadge();if(PUSHWAIT){const f=PUSHWAIT.from;PUSHWAIT=null;if(f&&who(f))return openMsg(f)}if((S.v==='app'&&S.tab==='chat')||(S.v==='capp'&&S.ctab==='chat'))draw();
 }
 async function openChat(id){
   const {data:cid,error}=await sb.rpc('start_chat',{other:id});
@@ -1326,7 +1332,7 @@ function listen(){
     let o=Object.keys(CH).find(k=>CH[k]===m.conversation_id);
     if(!o){loadChats();loadDrivers();return}
     (S.chats[o]=S.chats[o]||[]).push({me:0,t:m.body});save();
-    if((S.v==='app'&&S.tab==='chat')||(S.v==='capp'&&S.ctab==='chat'))draw();else{const d=who(o);toast((d?first(d):'Someone')+' sent you a message')}
+    if((S.v==='app'&&S.tab==='chat')||(S.v==='capp'&&S.ctab==='chat'))draw();else{const d=who(o);toast((d?first(d):'Someone')+' sent you a message');tabBadge()}
   }).subscribe();
 }
 async function sendCdl(){
