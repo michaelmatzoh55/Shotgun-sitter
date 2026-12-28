@@ -1,8 +1,8 @@
 // Sends Shotgun Sitter iPhone alerts through Apple (APNs).
 // The app calls this right after it sends a message, applies to a job, a carrier answers an application,
 // a Shakedown Run changes (invite, accept, lock in, part ways), or a carrier invites a ready team to a job.
-// It checks the caller really did that and sends each alert once. Apple key: APNS_KEY (the .p8 file's text),
-// APNS_KEY_ID and APNS_TEAM_ID (both fall back to this app's own IDs), optionally APNS_TOPIC (defaults to com.shotgunsitter.app).
+// It checks the caller really did that and sends each alert once. Apple key: APNS_KEY (the alerts key .p8 file's text);
+// key ID and team ID are below. Optionally APNS_TOPIC (defaults to com.shotgunsitter.app).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
@@ -13,10 +13,11 @@ const cut = (t: string, n: number) => (t.length > n ? t.slice(0, n - 1) + "…" 
 const first = (p: { name?: string | null; company?: string | null; handle?: string | null } | null) => (p?.company?.trim() || p?.handle?.trim() || "A driver");
 
 // ---- Apple token (ES256 JWT), reused for 50 minutes ----
-// Reads the Apple key forgivingly: APNS_KEY first, then a secret saved under the key's own ID by mistake.
-// Logs only which names were used and whether they worked, never a key, token or message text.
-const KEY_ID_DEFAULT = "6V93H6LL68", TEAM_ID_DEFAULT = "8F3MUYPB57";
-let apnsJwt = "", apnsAt = 0, apnsKey: CryptoKey | null = null, apnsKid = "", apnsIss = "";
+// Uses the "Shotgun Sitter alerts" key (an Apple Push Notifications key, not an App Store Connect key).
+// The key file's text lives in the APNS_KEY secret; its ID and the team ID are written here (not secrets).
+// Logs only whether the key read cleanly and Apple's answers, never a key, token or message text.
+const ALERT_KEY_ID = "__ALERT_KEY_ID__", TEAM_ID = "8F3MUYPB57";
+let apnsJwt = "", apnsAt = 0, apnsKey: CryptoKey | null = null;
 async function parseP8(raw: string | undefined): Promise<CryptoKey | null> {
   if (!raw) return null;
   const b64 = raw.replace(/\\n/g, "\n").replace(/-----[^-]*-----/g, "").replace(/(BEGIN|END)\s*(EC\s*)?PRIVATE\s*KEY/gi, "").replace(/[^A-Za-z0-9+/=]/g, "");
@@ -28,27 +29,16 @@ async function parseP8(raw: string | undefined): Promise<CryptoKey | null> {
 }
 async function loadKey(): Promise<boolean> {
   if (apnsKey) return true;
-  const seen: Record<string, string> = {};
-  for (const name of ["APNS_KEY", KEY_ID_DEFAULT]) {
-    const raw = Deno.env.get(name);
-    if (!raw) { seen[name] = "missing"; continue; }
-    const k = await parseP8(raw);
-    seen[name] = k ? "ok" : "not a key";
-    if (k) { apnsKey = k; break; }
-  }
-  const kidS = (Deno.env.get("APNS_KEY_ID") || "").trim(), issS = (Deno.env.get("APNS_TEAM_ID") || "").trim();
-  // A Key ID pasted into the Team ID box (or the other way round) is ignored.
-  const kidOk = /^[A-Z0-9]{10}$/i.test(kidS) && kidS.toUpperCase() !== TEAM_ID_DEFAULT, issOk = /^[A-Z0-9]{10}$/i.test(issS) && issS.toUpperCase() !== KEY_ID_DEFAULT && issS.toUpperCase() !== kidS.toUpperCase();
-  apnsKid = kidOk ? kidS.toUpperCase() : KEY_ID_DEFAULT;
-  apnsIss = issOk ? issS.toUpperCase() : TEAM_ID_DEFAULT;
-  console.log("apns setup", JSON.stringify({ key: seen, keyId: kidOk ? "APNS_KEY_ID" : "default", teamId: issOk ? "APNS_TEAM_ID" : "default" }));
+  const raw = Deno.env.get("APNS_KEY");
+  apnsKey = await parseP8(raw);
+  console.log("apns setup", JSON.stringify({ APNS_KEY: !raw ? "missing" : apnsKey ? "ok" : "not a key", keyId: ALERT_KEY_ID, teamId: TEAM_ID }));
   return !!apnsKey;
 }
 async function appleToken(): Promise<string | null> {
   if (!(await loadKey())) return null;
   if (apnsJwt && Date.now() - apnsAt < 50 * 60 * 1000) return apnsJwt;
   const enc = (o: unknown) => btoa(JSON.stringify(o)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
-  const body = enc({ alg: "ES256", kid: apnsKid }) + "." + enc({ iss: apnsIss, iat: Math.floor(Date.now() / 1000) });
+  const body = enc({ alg: "ES256", kid: ALERT_KEY_ID }) + "." + enc({ iss: TEAM_ID, iat: Math.floor(Date.now() / 1000) });
   const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, apnsKey!, new TextEncoder().encode(body)));
   apnsJwt = body + "." + btoa(String.fromCharCode(...sig)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
   apnsAt = Date.now();
