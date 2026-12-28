@@ -1,0 +1,29 @@
+# Fills the App Store listing's text from appstore/listing.md and picks a build. It never submits for review.
+name: App Store text
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Build number to pick (leave as newest)
+        default: newest
+        required: false
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ASC_KEY: ${{ secrets.ASC_KEY }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || vars.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || vars.ASC_ISSUER_ID }}
+      BUNDLE_ID: com.shotgunsitter.app
+      BUILD: ${{ inputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fill the App Store text
+        run: |
+          ASC_KEY_ID=$(printf '%s' "$ASC_KEY_ID" | tr -d '[:space:]'); ASC_ISSUER_ID=$(printf '%s' "$ASC_ISSUER_ID" | tr -d '[:space:]')
+          echo "ASC_KEY_ID=$ASC_KEY_ID" >> $GITHUB_ENV; echo "ASC_ISSUER_ID=$ASC_ISSUER_ID" >> $GITHUB_ENV
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s\n' "$ASC_KEY" > "$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8"
+          pip3 install -q pyjwt cryptography
+          ASC_KEY_ID=$ASC_KEY_ID ASC_ISSUER_ID=$ASC_ISSUER_ID python3 scripts/asc_text.py

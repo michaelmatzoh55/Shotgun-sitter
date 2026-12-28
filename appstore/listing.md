@@ -1,6 +1,6 @@
 # Shotgun Sitter: App Store Connect answers (draft, nothing sent)
 
-Copy each part into App Store Connect. Every line here matches what the app does today (checked Dec 26, 2026).
+Copy each part into App Store Connect. Every line here matches what the app does today (checked Dec 28, 2026). The "App Store text" button on GitHub (Actions > App Store text > Run workflow) fills the subtitle, category, promotional text, description, keywords, support and privacy addresses from this file. It never submits.
 Never type a password into this file. Passwords go only in App Store Connect, typed by the owner.
 
 ## App information
@@ -38,6 +38,9 @@ Lock in with a co-driver and you become a ready team that carriers can invite to
 
 SHAKEDOWN RUN
 Once a carrier hires you as a team, you get a 14-day Shakedown Run. If it isn't working, either driver can split before day 14. After running together, you each leave a review.
+
+ALERTS ON YOUR PHONE
+Get an alert the moment someone messages you, answers your application or asks you to team up. Tap it to go straight to what it's about. Share a job with a partner right from the app.
 
 TEAM JOBS FROM CHECKED CARRIERS
 Carriers post team jobs after their USDOT number, operating authority and insurance are checked against FMCSA records. Owner-operators can post a co-driver seat too. Apply alone or with your partner.
@@ -94,7 +97,7 @@ OTHER
 ---
 
 ### Before you paste (owner only, don't paste this part)
-- **Paste these notes only after a real alert has arrived on your iPhone** (the alert test in appstore/alert-test.md). Step 1 claims alerts work, so it must be true first.
+- Alerts were tested on a real iPhone on Dec 28, 2026 (alert arrived on a locked phone; tapping it opened the chat), so step 1 is true.
 - Confirm the demo driver email above is the one you signed up as a driver. (The database marks shotgunsitterapp+driver@gmail.com and michaelmatzoh55+driver@gmail.com as the two demo accounts.)
 - Log in to both demo accounts once on your phone: the demo carrier should show "Checked carrier" and have one open team job, or step 2 above won't match.
 - In **App Review Information > Sign-in required**, type the demo driver email and password yourself. In the review notes box, replace the "Passwords:" line with both passwords yourself, in App Store Connect only.
