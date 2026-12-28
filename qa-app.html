@@ -1719,16 +1719,17 @@ async function withdrawApp(id,jid){if(!confirm('Withdraw this application?'))ret
 {const m=location.search.match(/[?&]job=([0-9a-f-]{36})(?:&|$)/i);if(m){S.jobPick=m[1];save();try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}}
 if(sb){
   if(LINKERR){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-  sb.auth.getSession().then(({data})=>{const s=data&&data.session;if(!s)BOOTED=1;if(LINKERR&&!s){AU={mode:'in',resend:1,why:/expired|invalid/i.test(LINKERR)?'That email link expired or was already used. If you already confirmed, just log in. If not, type your email and tap Send the confirm email again.':friendly(LINKERR)};S.v='auth';save();draw();LINKERR=''}if(s&&RECOVER){AU={mode:'in'};S.v='newpw';return draw()}if(S.v==='newpw'){S.v='welcome';save();draw()}if(s)afterLogin(s.user.id,false);else if(CVIEWS.includes(S.v)||S.role==='carrier'||(!LAUNCHLINK&&S.v===BOOTV&&['auth','contact'].includes(S.v))){S.v='welcome';save();draw()}else draw()}).catch(()=>{});
+  sb.auth.getSession().then(({data})=>{const s=data&&data.session;if(!s)BOOTED=1;if(LINKERR&&!s){AU={mode:'in',resend:1,why:/expired|invalid/i.test(LINKERR)?'That email link expired or was already used. If you already confirmed, just log in. If not, type your email and tap Send the confirm email again.':friendly(LINKERR)};S.v='auth';save();draw();LINKERR=''}if(s&&RECOVER){AU={mode:'in'};S.v='newpw';return draw()}if(S.v==='newpw'){S.v='welcome';save();draw()}if(s)afterLogin(s.user.id,false);else if(CVIEWS.includes(S.v)||S.role==='carrier'||(!LAUNCHLINK&&!LOGINLINK&&S.v===BOOTV&&['auth','contact'].includes(S.v))){S.v='welcome';save();draw()}else draw()}).catch(()=>{});
   sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')ME=null;if(ev==='PASSWORD_RECOVERY'&&S.v!=='newpw'){RECOVER=true;AU={mode:'in'};S.v='newpw';draw()}if(ev==='USER_UPDATED'&&S.cver==='code'&&!CD.busy)setTimeout(sendCode,300)});
 }
 /* open on the home screen: every fresh launch, and after 30+ minutes in the background.
    Signed out, a fresh launch always opens on the first page (what was typed in sign-up is kept),
    unless an email link opened the app. Signed in, verification steps are left alone so nobody loses their place. */
 const SIGNED_IN=(()=>{try{return Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k))}catch(e){return true}})();
+let LOGINLINK=false;
 function bootView(){
   if(LINKIN||LINKERR||RECOVER)return;
-  if(!SIGNED_IN&&(/^\/login\/?$/.test(location.pathname)||/(^|[?&])login\b/.test(location.search.slice(1)))){AU={mode:'in'};S.v='auth';save();return}
+  if(!SIGNED_IN&&(/^\/login\/?$/.test(location.pathname)||/(^|[?&])login\b/.test(location.search.slice(1)))){AU={mode:'in'};S.v='auth';LOGINLINK=true;save();return}
   if(!SIGNED_IN){if(S.v!=='welcome'){S.v='welcome';save()}return}
   if(['contact','cpost','newpw'].includes(S.v)){S.v=S.role==='carrier'?'capp':'app';save()}}
 const LAUNCHLINK=!!(LINKIN||LINKERR||RECOVER);bootView();const BOOTV=S.v;
