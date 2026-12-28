@@ -1176,11 +1176,11 @@ const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 async function forgotPw(){syncAU();AU.err='';AU.note='';const email=(AU.email||'').trim();
   if(!emailOk(email))return authErr('Type your email above first, then tap "Forgot password?"');
   if(AU.resetTo===email&&Date.now()-(AU.resetAt||0)<60000){AU.note='We already emailed a link to '+email+'. Check your inbox and Spam. You can ask for another one in a minute.';return draw()}
-  AU.resetAt=Date.now();AU.busy=1;draw();let r;try{r=await sb.auth.resetPasswordForEmail(email,{redirectTo:NATIVE?SITE:location.origin})}catch(e){r={error:{message:'network'}}}
+  AU.resetAt=Date.now();AU.busy=1;draw();let r;try{r=await sb.auth.resetPasswordForEmail(email,{redirectTo:(NATIVE?SITE:location.origin)+'/'})}catch(e){r={error:{message:'network'}}}
   AU.busy=0;if(r&&r.error)return authErr(friendly(r.error.message||'','reset'));
   AU.resetTo=email;AU.note='Check your email. If '+email+' has an account, we just sent a link to set a new password. Check Spam if you don\'t see it.';draw()}
 async function resendConfirm(){syncAU();const email=(AU.email||'').trim();if(!emailOk(email))return authErr('Type your email above first');
-  AU.busy=1;draw();let r;try{r=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:NATIVE?SITE:location.origin}})}catch(e){r={error:{message:'network'}}}
+  AU.busy=1;draw();let r;try{r=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:(NATIVE?SITE:location.origin)+'/'}})}catch(e){r={error:{message:'network'}}}
   AU.busy=0;AU.err='';if(r&&r.error)return authErr(friendly(r.error.message||'','resend'));
   AU.resend=0;AU.note='Sent again to '+email+'. Tap the link in it, then log in here. Check Spam too.';draw()}
 async function setNewPw(){syncAU();const pw=AU.pw||'';if(pw.length<8)return authErr('Password needs at least 8 characters');
@@ -1200,7 +1200,7 @@ async function doAuth(){
     S.me.handle=hd;S.me.name=rn;save()}
   if(AU.mode!=='in'&&!AU.agree)return authErr('Check the box to agree to the Terms')
   AU.busy=1;draw();let r;
-  try{r=AU.mode==='in'?await sb.auth.signInWithPassword({email,password:pw}):await sb.auth.signUp({email,password:pw,options:{data:drvUp?{role:'driver',handle:hd,name:rn}:{role:AU.role==='carrier'?'carrier':'driver'},emailRedirectTo:NATIVE?SITE:location.origin}})}
+  try{r=AU.mode==='in'?await sb.auth.signInWithPassword({email,password:pw}):await sb.auth.signUp({email,password:pw,options:{data:drvUp?{role:'driver',handle:hd,name:rn}:{role:AU.role==='carrier'?'carrier':'driver'},emailRedirectTo:(NATIVE?SITE:location.origin)+'/'}})}
   catch(e){r={error:{message:'network'}}}
   AU.busy=0;
   if(r.error){const m=r.error.message||'';if(/not confirmed/i.test(m))AU.resend=1;return authErr(friendly(m,AU.mode==='in'?'login':'signup'))}

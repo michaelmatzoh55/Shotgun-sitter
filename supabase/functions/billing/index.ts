@@ -11,7 +11,7 @@ const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: 
 const KEY = Deno.env.get("STRIPE_SECRET_KEY") || "";
 // Send people back to the address they came from (new or old web address); the iPhone app goes to the new one.
 const SITE = "https://shotgunsitter.com";
-const SITES = [SITE, "https://www.shotgunsitter.com", "https://shotgun-sitter.vercel.app"];
+const SITES = [SITE, "https://shotgun-sitter.vercel.app"];
 const siteFor = (req: Request) => { const o = req.headers.get("origin") || ""; return SITES.includes(o) ? o : SITE; };
 const stripe = async (path: string, form?: Record<string, string>, idem?: string) => {
   const h: Record<string, string> = { Authorization: "Bearer " + KEY, "Content-Type": "application/x-www-form-urlencoded" };
