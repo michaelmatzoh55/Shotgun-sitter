@@ -20,7 +20,7 @@ const T={
 if(new URLSearchParams(location.search).get('run'))T.applications.unshift({id:'a9',job_id:'j1',driver_a:'qa-driver',driver_b:'d1',status:'hired',created_at:ago(110),hired_at:ago(4*24+3),shake:null,split_by:null,split_state:null,split_at:null,fee_status:'pending',fee_cents:99900,rehire:false});
 const UID=AS==='carrier'?'qa-co':'qa-driver';
 function chain(table){const f=[];let single=false,op='select';
- const rows=()=>{let r=(T[table]||[]).slice();for(const [k,c,v] of f){if(k==='eq')r=r.filter(x=>x[c]===v||(x[c]===undefined&&!['id','carrier_id','role'].includes(c)));else if(k==='neq')r=r.filter(x=>x[c]!==v);else if(k==='in')r=r.filter(x=>(v||[]).includes(x[c]))}return r};
+ const rows=()=>{let r=(T[table]||[]).slice();if(table==='conversations')r=r.filter(x=>x.user_a===UID||x.user_b===UID);for(const [k,c,v] of f){if(k==='eq')r=r.filter(x=>x[c]===v||(x[c]===undefined&&!['id','carrier_id','role'].includes(c)));else if(k==='neq')r=r.filter(x=>x[c]!==v);else if(k==='in')r=r.filter(x=>(v||[]).includes(x[c]))}return r};
  const res=()=>{if(op!=='select')return {data:single?{id:'new',status:'sent'}:[{id:'new'}],error:null};const r=rows();return {data:single?(r[0]||null):r,error:null,count:r.length}};
  const p=new Proxy(function(){},{get(_,k){if(k==='then')return (a,b)=>Promise.resolve(res()).then(a,b);
    if(k==='maybeSingle'||k==='single')return ()=>{single=true;return p};
