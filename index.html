@@ -162,6 +162,9 @@ html:has(.pg.home),html:has(.pg.home) body{overflow:hidden}
 .pg.home .brand{top:max(18px,calc(env(safe-area-inset-top) + 10px))}
 .pg.home h1{font-size:clamp(21px,6.2vw,26.5px);white-space:nowrap}
 .pg.home .perk{font-size:17px}.pg.home .perk i{width:34px;height:34px;background:#ff6a131f;border-color:#ff6a1399}.pg.home .sub{color:#dfe3e7;margin:0;font-size:18px}.pg.home .foot{color:#eef0f2;font-size:12.5px;text-align:center;margin:0;line-height:1.45}.pg.home .one{white-space:nowrap;font-size:clamp(11px,3.2vw,13px)}
+.orsep{display:flex;align-items:center;gap:10px;color:#eef0f2;font:700 15px Barlow,sans-serif;margin:4px 0 -2px}.orsep::before,.orsep::after{content:'';flex:1;height:1px;background:#4a525b}
+.btn.loginbtn{background:#15181b;border:2px solid var(--org);color:var(--org);box-shadow:0 4px 0 #0b0c0e}
+.haveacct{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 14px;border-radius:5px;background:#1b1f23;border:1px solid var(--line);color:#eef0f2;font:700 16px Barlow,sans-serif}.haveacct .btn{width:auto;flex:none;min-height:44px;padding:0 22px;font-size:17px}
 .pg.home .btn{min-height:52px;font-size:18.5px}.pg.home .btn svg{width:22px;height:22px}.pg.home .btn.mini{min-height:44px;font-size:16px;letter-spacing:.5px;box-shadow:inset 0 1px 0 #ffffff25,0 3px 0 #0b0c0e}
 
 </style>
@@ -485,11 +488,11 @@ welcome:()=>`<div class="pg home">${SCENE}
     <div class="perk"><i>${svg(P.check,24,'#ff6a13')}</i><span>Block or report anyone, anytime</span></div>
     <div class="perk"><i>${svg(P.road,24,'#ff6a13')}</i><span>14-day Shakedown Run once you're hired</span></div>
   </div>
-  ${ME?'':'<div class="lbl" style="justify-content:center;color:#eef0f2;margin:2px 0 -4px;font-size:16.5px">Pick one to sign up</div>'}
+  ${ME?'':'<div class="lbl" style="justify-content:center;color:#eef0f2;margin:2px 0 -4px;font-size:16.5px">New here? Sign up as</div>'}
   <button class="btn" data-driver>${svg('<circle cx="12" cy="7" r="4" fill="#160800"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5z" fill="#160800"/>',24,'#160800')} I'm a driver</button>
-  <button class="btn ghost" data-carrier>${svg(P.truck,30,'currentColor',2)} I'm hiring</button>
+  <button class="btn ghost" data-carrier>${svg(P.truck,30,'currentColor',2)} ${ME?"I'm hiring":"I'm hiring drivers"}</button>
   ${ME&&S.role!=='carrier'||!hireLine()?'':`<p class="foot one" style="margin-top:-2px">${hireLine(1)}</p>`}
-  ${ME?'':'<button class="alink" style="min-height:36px;align-self:center;color:#eef0f2;margin:-6px 0;padding:6px;font-size:14px" data-login>Already have an account? <b>Log in</b></button>'}
+  ${ME?'':'<div class="orsep"><span>Already have an account?</span></div><button class="btn loginbtn" data-login>Log in</button>'}
   <p class="foot">${ME?`Logged in as a ${S.role==='carrier'?'carrier':'driver'}${MYEMAIL?' ('+esc(MYEMAIL)+')':''} · <a href="#" data-logout style="color:var(--org);display:inline-block;padding:12px 4px">Log out</a>`:'<span class="one">'+countLine()+'</span><span class="one" style="display:block;margin-top:5px">Optional FMCSA safety report: $10, paid to FMCSA.</span>'}</p></div>`,
 
 setup:()=>`<div class="pg">
@@ -703,7 +706,7 @@ me:()=>`<div class="pg">
 auth:()=>`<div class="pg">
   ${backBtn(`data-go="${BACKV}"`,'Back')}
   ${plate(AU.mode==='in'?'Log in':'Make your account',AU.mode==='in'?'WELCOME BACK':AU.role==='carrier'?'CARRIERS':'DRIVERS')}
-  ${AU.mode==='in'?'':'<button class="alink" data-authmode style="align-self:center;margin:-6px 0 -4px;font-size:17px">Already have an account? <b>Log in</b></button>'}
+  ${AU.mode==='in'?'<p class="sub" style="margin:-4px 0 0;text-align:center;color:#dfe3e7">Just your email and password.</p>':'<div class="haveacct"><span>Already have an account?</span><button class="btn loginbtn mini" data-authmode>Log in</button></div>'}
   ${AU.why?`<div class="card" style="border-left:4px solid var(--org);font-weight:700">${esc(AU.why)}</div>`:''}
   <form data-authform style="display:flex;flex-direction:column;gap:inherit" novalidate>
   ${AU.mode!=='in'&&AU.role!=='carrier'?`<label class="fl"><span class="lbl">CB handle</span><span class="hint">What other drivers see</span><input data-a="handle" maxlength="20" placeholder="e.g. Night Owl" value="${esc(AU.handle!=null?AU.handle:(S.me.handle||''))}" autocapitalize="words" autocorrect="off" spellcheck="false"></label>
@@ -717,7 +720,7 @@ auth:()=>`<div class="pg">
   <button type="submit" class="btn" ${AU.busy?'disabled':''}>${AU.busy?'One sec…':AU.mode==='in'?'Log in':'Create account'}</button></form>
   ${AU.mode==='in'?'<button class="alink" data-forgot>Forgot password?</button>':''}
   ${AU.mode==='in'?'<button class="alink" data-authmode>New here? <b>Make an account</b></button>':''}
-  ${AU.role==='carrier'?`<p class="mute sm" style="text-align:center;margin:0">${hireLine()?hireLine()+'<br>':''}${FEE_LINE}</p>`:'<p class="mute sm" style="text-align:center;margin:0">No fee to join or match.<br>'+PSP_NOTE+'</p>'}</div>`,
+  ${AU.mode==='in'?'':AU.role==='carrier'?`<p class="mute sm" style="text-align:center;margin:0">${hireLine()?hireLine()+'<br>':''}${FEE_LINE}</p>`:'<p class="mute sm" style="text-align:center;margin:0">No fee to join or match.<br>'+PSP_NOTE+'</p>'}</div>`,
 newpw:()=>`<div class="pg">
   ${plate('New password','SHOTGUN SITTER')}
   <label class="fl"><span class="lbl">New password</span>${pwBox('new-password','At least 8 characters')}</label>
@@ -1716,15 +1719,17 @@ async function withdrawApp(id,jid){if(!confirm('Withdraw this application?'))ret
 {const m=location.search.match(/[?&]job=([0-9a-f-]{36})(?:&|$)/i);if(m){S.jobPick=m[1];save();try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}}
 if(sb){
   if(LINKERR){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-  sb.auth.getSession().then(({data})=>{const s=data&&data.session;if(!s)BOOTED=1;if(LINKERR&&!s){AU={mode:'in',resend:1,why:/expired|invalid/i.test(LINKERR)?'That email link expired or was already used. If you already confirmed, just log in. If not, type your email and tap Send the confirm email again.':friendly(LINKERR)};S.v='auth';save();draw();LINKERR=''}if(s&&RECOVER){AU={mode:'in'};S.v='newpw';return draw()}if(S.v==='newpw'){S.v='welcome';save();draw()}if(s)afterLogin(s.user.id,false);else if(CVIEWS.includes(S.v)||S.role==='carrier'||(!LAUNCHLINK&&S.v===BOOTV&&['auth','contact'].includes(S.v))){S.v='welcome';save();draw()}else draw()}).catch(()=>{});
+  sb.auth.getSession().then(({data})=>{const s=data&&data.session;if(!s)BOOTED=1;if(LINKERR&&!s){AU={mode:'in',resend:1,why:/expired|invalid/i.test(LINKERR)?'That email link expired or was already used. If you already confirmed, just log in. If not, type your email and tap Send the confirm email again.':friendly(LINKERR)};S.v='auth';save();draw();LINKERR=''}if(s&&RECOVER){AU={mode:'in'};S.v='newpw';return draw()}if(S.v==='newpw'){S.v='welcome';save();draw()}if(s)afterLogin(s.user.id,false);else if(CVIEWS.includes(S.v)||S.role==='carrier'||(!LAUNCHLINK&&!LOGINLINK&&S.v===BOOTV&&['auth','contact'].includes(S.v))){S.v='welcome';save();draw()}else draw()}).catch(()=>{});
   sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')ME=null;if(ev==='PASSWORD_RECOVERY'&&S.v!=='newpw'){RECOVER=true;AU={mode:'in'};S.v='newpw';draw()}if(ev==='USER_UPDATED'&&S.cver==='code'&&!CD.busy)setTimeout(sendCode,300)});
 }
 /* open on the home screen: every fresh launch, and after 30+ minutes in the background.
    Signed out, a fresh launch always opens on the first page (what was typed in sign-up is kept),
    unless an email link opened the app. Signed in, verification steps are left alone so nobody loses their place. */
 const SIGNED_IN=(()=>{try{return Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k))}catch(e){return true}})();
+let LOGINLINK=false;
 function bootView(){
   if(LINKIN||LINKERR||RECOVER)return;
+  if(!SIGNED_IN&&(/^\/login\/?$/.test(location.pathname)||/(^|[?&])login\b/.test(location.search.slice(1)))){AU={mode:'in'};S.v='auth';LOGINLINK=true;save();return}
   if(!SIGNED_IN){if(S.v!=='welcome'){S.v='welcome';save()}return}
   if(['contact','cpost','newpw'].includes(S.v)){S.v=S.role==='carrier'?'capp':'app';save()}}
 const LAUNCHLINK=!!(LINKIN||LINKERR||RECOVER);bootView();const BOOTV=S.v;
