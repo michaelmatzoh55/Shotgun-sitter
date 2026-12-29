@@ -50,6 +50,12 @@ No fee to join or match. Sharing your FMCSA safety report (PSP) is optional; FMC
 ## Keywords (100 max)
 team driver,co-driver,trucker,CDL,truck driver,team trucking,OTR,carrier,trucking jobs,partner
 
+## TestFlight description
+Shotgun Sitter matches truck drivers who want to run as a team in one truck, and helps them find carriers hiring teams. Match on what matters in the cab, chat on CB Chat, and team up. Thanks for testing it early.
+
+## TestFlight what to test
+Make your driver profile and look at your matches. Message another driver. Turn on alerts and see if a message buzzes your phone. Log out, log back in, and say yes to Face ID, then log out again and get back in with just a look. Tell us anything confusing or broken.
+
 ## App Review notes (paste everything between the two --- lines)
 ---
 Shotgun Sitter matches truck drivers who want to drive as a team in one truck, and lets checked carriers post team jobs. Truckers spend days on the road away from a computer, so the main thing the iPhone app adds is alerts: a driver hears right away when someone messages them, answers their application or invites them to team up, without keeping a website open. The app also shares a job straight to a text, gives a light tap on key actions, and uses the camera for a profile photo.

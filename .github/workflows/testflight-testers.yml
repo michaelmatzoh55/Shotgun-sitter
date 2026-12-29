@@ -1,0 +1,35 @@
+# Gets TestFlight ready for truckers: Truckers group with a public link, test information, newest build.
+# It sends the build to Apple's beta review only if you pick "yes" below. It never submits for App Store review.
+name: TestFlight for truckers
+on:
+  workflow_dispatch:
+    inputs:
+      send_to_beta_review:
+        description: "Send it to Apple's beta review now? (Truckers can join only after Apple approves it.)"
+        type: choice
+        options: ["no", "yes"]
+        default: "no"
+      build:
+        description: Build number (leave as newest)
+        default: newest
+        required: false
+jobs:
+  testers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ASC_KEY: ${{ secrets.ASC_KEY }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || vars.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || vars.ASC_ISSUER_ID }}
+      BUNDLE_ID: com.shotgunsitter.app
+      BUILD: ${{ inputs.build }}
+      SEND_TO_BETA_REVIEW: ${{ inputs.send_to_beta_review }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get TestFlight ready
+        run: |
+          ASC_KEY_ID=$(printf '%s' "$ASC_KEY_ID" | tr -d '[:space:]'); ASC_ISSUER_ID=$(printf '%s' "$ASC_ISSUER_ID" | tr -d '[:space:]')
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s\n' "$ASC_KEY" > "$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8"
+          pip3 install -q pyjwt cryptography
+          ASC_KEY_ID=$ASC_KEY_ID ASC_ISSUER_ID=$ASC_ISSUER_ID python3 scripts/asc_testflight.py

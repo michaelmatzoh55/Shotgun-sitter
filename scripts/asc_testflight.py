@@ -1,10 +1,16 @@
-# Sets up TestFlight for the account holder: an internal tester group with every build, the account holder in it,
-# and a list of builds and whether TestFlight can show them. It never submits anything for review.
-import json, os, sys, time, urllib.error, urllib.parse, urllib.request, jwt
+# Gets TestFlight ready for outside testers (truckers): makes the "Truckers" group with a public join link,
+# fills the beta test information, copies the contact and demo sign-in from the App Store review page
+# (inside Apple; nothing secret is printed), and adds the newest finished build to the group.
+# It sends the build to Apple's beta review ONLY when SEND_TO_BETA_REVIEW is "yes". It never submits for App Store review.
+import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request, jwt
 KID, ISS = ''.join(os.environ['ASC_KEY_ID'].split()), ''.join(os.environ['ASC_ISSUER_ID'].split())
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import asc_key; KEY = asc_key.load(KID)
-BUNDLE, GROUP = os.environ.get('BUNDLE_ID', 'com.shotgunsitter.app'), 'Shotgun Sitter testers'
-def call(method, path, body=None, ok_fail=False, **q):
+BUNDLE = os.environ.get('BUNDLE_ID', 'com.shotgunsitter.app')
+WANT_BUILD = (os.environ.get('BUILD') or 'newest').strip()
+SEND = (os.environ.get('SEND_TO_BETA_REVIEW') or 'no').strip().lower().startswith('yes')
+GROUP = 'Truckers'
+
+def call(method, path, body=None, ok404=False, ok409=False, **q):
     tok = jwt.encode({'iss': ISS, 'iat': int(time.time()), 'exp': int(time.time()) + 600, 'aud': 'appstoreconnect-v1'},
                      KEY, algorithm='ES256', headers={'kid': KID, 'typ': 'JWT'})
     url = 'https://api.appstoreconnect.apple.com' + path + ('?' + urllib.parse.urlencode(q) if q else '')
@@ -14,109 +20,109 @@ def call(method, path, body=None, ok_fail=False, **q):
         with urllib.request.urlopen(req) as r:
             t = r.read(); return json.loads(t) if t else {}
     except urllib.error.HTTPError as e:
+        if ok404 and e.code == 404: return None
+        if ok409 and e.code == 409: return {}
         msg = e.read().decode()[:800]
-        if ok_fail: return {'_error': e.code, '_msg': msg}
+        msg = re.sub(r'("demoAccount(Name|Password)"\s*:\s*)"[^"]*"', r'\1"(hidden)"', msg)
         sys.exit(f'Apple said no ({e.code}) on {method} {path}: {msg}')
+
+s = open('appstore/listing.md', encoding='utf-8').read()
+def section(head):
+    if head not in s: sys.exit('listing.md has no section ' + head)
+    return s.split(head, 1)[1].split('\n## ', 1)[0].strip()
+DESC = section('## TestFlight description')
+WHAT = section('## TestFlight what to test')
+m = re.search(r'\*\*Support and review contact email:\*\*\s*(\S+)', s)
+FEEDBACK = m.group(1) if m else ''
+m = re.search(r'\*\*Privacy policy URL[^*]*:\*\*\s*(\S+)', s)
+PRIVACY = m.group(1) if m else 'https://shotgunsitter.com/privacy.html'
+if len(DESC) > 4000 or len(WHAT) > 4000: sys.exit('TestFlight text is too long (4000 max). Nothing was changed.')
+
 app = [a for a in call('GET', '/v1/apps', **{'filter[bundleId]': BUNDLE})['data'] if a['attributes']['bundleId'] == BUNDLE]
 if not app: sys.exit('No App Store Connect app found for ' + BUNDLE)
 app = app[0]['id']
-# 1. Builds
-print('== Builds')
-builds = call('GET', '/v1/builds', **{'filter[app]': app, 'sort': '-uploadedDate', 'limit': '10', 'include': 'buildBetaDetail'})
-det = {d['id']: d['attributes'] for d in builds.get('included', []) if d['type'] == 'buildBetaDetails'}
-for b in builds['data']:
-    a = b['attributes']; d = det.get((b['relationships'].get('buildBetaDetail', {}).get('data') or {}).get('id'), {})
-    print(f"Build {a['version']}: processing {a.get('processingState')}, TestFlight {d.get('internalBuildState')}, "
-          f"expired {a.get('expired')}, encryption question {'answered' if a.get('usesNonExemptEncryption') is not None else 'NOT answered'}")
-if not builds['data']: print('No builds uploaded yet.')
-# 1b. Trucker testing (outside testers): app info, what to test, and a group with a public invite link.
-# Nothing here asks Apple to review anything; that is a separate step the owner takes.
-SITE = 'https://shotgunsitter.com'
-def soft(method, path, body=None, **q):
-    r = call(method, path, body, ok_fail=True, **q)
-    if '_error' in r: print(f"  Apple said no ({r['_error']}) on {path}: {r['_msg'][:300]}")
-    return r
-print('== Trucker testing setup')
-info = {'description': 'Shotgun Sitter helps truck drivers find a team partner and helps carriers hire teams. '
-                       'Make a profile, set your deal breakers, browse matches and message each other.',
-        'feedbackEmail': 'shotgunsitterapp@gmail.com', 'marketingUrl': SITE, 'privacyPolicyUrl': SITE + '/privacy.html'}
-loc = soft('GET', f'/v1/apps/{app}/betaAppLocalizations', limit='20')
-en = [x for x in loc.get('data', []) if x['attributes'].get('locale') == 'en-US']
-if en:
-    soft('PATCH', f"/v1/betaAppLocalizations/{en[0]['id']}", {'data': {'type': 'betaAppLocalizations', 'id': en[0]['id'], 'attributes': info}})
-elif '_error' not in loc:
-    soft('POST', '/v1/betaAppLocalizations', {'data': {'type': 'betaAppLocalizations', 'attributes': dict(info, locale='en-US'),
+
+# ---- beta test information (description, feedback email, privacy address) ----
+locs = call('GET', f'/v1/apps/{app}/betaAppLocalizations')['data']
+loc = next((l for l in locs if l['attributes']['locale'].startswith('en')), None)
+attrs = {'description': DESC, 'feedbackEmail': FEEDBACK, 'privacyPolicyUrl': PRIVACY}
+if loc:
+    call('PATCH', f"/v1/betaAppLocalizations/{loc['id']}", {'data': {'type': 'betaAppLocalizations', 'id': loc['id'], 'attributes': attrs}})
+else:
+    call('POST', '/v1/betaAppLocalizations', {'data': {'type': 'betaAppLocalizations', 'attributes': dict(attrs, locale='en-US'),
          'relationships': {'app': {'data': {'type': 'apps', 'id': app}}}}})
-print('  App description, feedback email and privacy page set.')
-rd = soft('GET', f'/v1/apps/{app}/betaAppReviewDetail')
-if rd.get('data'):
-    if rd['data']['attributes'].get('contactEmail'): soft('PATCH', f"/v1/betaAppReviewDetails/{rd['data']['id']}", {'data': {'type': 'betaAppReviewDetails', 'id': rd['data']['id'], 'attributes': {
-        'notes': 'Sign up is free with any email address. Confirm the email link, then pick Driver or I am hiring to see the matching screens.'}}})
-    a = rd['data']['attributes']
-    left = [n for n, k in (('contact name', 'contactFirstName'), ('contact phone', 'contactPhone'), ('contact email', 'contactEmail')) if not a.get(k)]
-    print('  Notes for Apple: ' + ('set.' if a.get('contactEmail') else 'waiting on contact info.') + (' Still needed in App Store Connect (TestFlight, Test Information): ' + ', '.join(left) + '.' if left else ''))
-if builds['data']:
-    b0 = builds['data'][0]
-    wt = ('Please try: sign up with your email, confirm it, make your profile and deal breakers, browse matches, '
-          'send a message, and turn on alerts. Tell us anything confusing or broken using the feedback button or shotgunsitterapp@gmail.com.')
-    bl = soft('GET', f"/v1/builds/{b0['id']}/betaBuildLocalizations", limit='20')
-    ben = [x for x in bl.get('data', []) if x['attributes'].get('locale') == 'en-US']
-    if ben:
-        soft('PATCH', f"/v1/betaBuildLocalizations/{ben[0]['id']}", {'data': {'type': 'betaBuildLocalizations', 'id': ben[0]['id'], 'attributes': {'whatsNew': wt}}})
-    elif '_error' not in bl:
-        soft('POST', '/v1/betaBuildLocalizations', {'data': {'type': 'betaBuildLocalizations', 'attributes': {'locale': 'en-US', 'whatsNew': wt},
-             'relationships': {'build': {'data': {'type': 'builds', 'id': b0['id']}}}}})
-    print(f"  What to test sent for build {b0['attributes']['version']} (see any Apple message above).")
-EXT = 'Truckers'
-eg = call('GET', f'/v1/apps/{app}/betaGroups', limit='50')['data']
-x = next((g for g in eg if not g['attributes'].get('isInternalGroup') and g['attributes']['name'] == EXT), None)
-if not x:
-    r = soft('POST', '/v1/betaGroups', {'data': {'type': 'betaGroups', 'attributes': {'name': EXT, 'publicLinkEnabled': True},
-             'relationships': {'app': {'data': {'type': 'apps', 'id': app}}}}})
-    x = r.get('data')
-elif not x['attributes'].get('publicLinkEnabled'):
-    x = soft('PATCH', f"/v1/betaGroups/{x['id']}", {'data': {'type': 'betaGroups', 'id': x['id'], 'attributes': {'publicLinkEnabled': True}}}).get('data') or x
-if x:
-    print(f"  Outside tester group '{EXT}' ready. Public invite link: {x['attributes'].get('publicLink') or 'shows after the first build is added'}")
-    print('  The link starts working once Apple approves a build for this group (that step is yours, in App Store Connect).')
-# 2. Who to add
-email, first, last = os.environ.get('TESTER_EMAIL', '').strip(), 'App', 'Owner'
-users = call('GET', '/v1/users', ok_fail=True, limit='50')
-if '_error' not in users:
-    holder = [u for u in users['data'] if 'ACCOUNT_HOLDER' in (u['attributes'].get('roles') or [])]
-    pick = [u for u in users['data'] if email and u['attributes'].get('username', '').lower() == email.lower()] or holder
-    if pick:
-        u = pick[0]['attributes']; email = email or u.get('username'); first, last = u.get('firstName') or first, u.get('lastName') or last
-elif not email:
-    sys.exit('This App Store Connect key cannot read your team list. Run again and type your Apple ID email in the box.')
-if not email: sys.exit('Could not find the account holder. Run again and type your Apple ID email in the box.')
-print('== Tester:', email[:2] + '***' + email[email.find('@'):])
-# 3. Group
+print('Beta test information: filled (feedback email', FEEDBACK + ')')
+
+# ---- contact and demo sign-in for the beta reviewer, copied from the App Store review page ----
+vers = call('GET', f'/v1/apps/{app}/appStoreVersions', **{'filter[platform]': 'IOS', 'limit': '5'})['data']
+src = None
+for v in vers:
+    r = call('GET', f"/v1/appStoreVersions/{v['id']}/appStoreReviewDetail", ok404=True)
+    if r and r.get('data'): src = r['data']['attributes']; break
+if not src: sys.exit('The App Store review page has no contact or sign-in yet. Fill it first.')
+keep = ('contactFirstName', 'contactLastName', 'contactPhone', 'contactEmail', 'demoAccountName', 'demoAccountPassword', 'demoAccountRequired', 'notes')
+copy = {k: src.get(k) for k in keep if src.get(k) not in (None, '')}
+copy['demoAccountRequired'] = bool(src.get('demoAccountRequired', True))
+det = call('GET', f'/v1/apps/{app}/betaAppReviewDetail')['data']
+call('PATCH', f"/v1/betaAppReviewDetails/{det['id']}", {'data': {'type': 'betaAppReviewDetails', 'id': det['id'], 'attributes': copy}})
+print('Beta reviewer contact:', 'copied' if copy.get('contactEmail') else 'MISSING',
+      '| demo sign-in:', 'copied (not shown)' if copy.get('demoAccountName') and copy.get('demoAccountPassword') else 'MISSING',
+      '| notes:', 'copied' if copy.get('notes') else 'none')
+
+# ---- the Truckers group with a public link ----
 groups = call('GET', f'/v1/apps/{app}/betaGroups', limit='50')['data']
-g = next((x for x in groups if x['attributes'].get('isInternalGroup') and x['attributes']['name'] == GROUP), None) \
-    or next((x for x in groups if x['attributes'].get('isInternalGroup')), None)
-if g:
-    print('Using internal group', g['attributes']['name'])
-    if not g['attributes'].get('hasAccessToAllBuilds'):
-        call('PATCH', f"/v1/betaGroups/{g['id']}", {'data': {'type': 'betaGroups', 'id': g['id'], 'attributes': {'hasAccessToAllBuilds': True}}})
-        print('Turned on access to all builds')
+grp = next((g for g in groups if g['attributes']['name'] == GROUP and not g['attributes'].get('isInternalGroup')), None)
+gattrs = {'publicLinkEnabled': True, 'publicLinkLimitEnabled': True, 'publicLinkLimit': 200, 'feedbackEnabled': True}
+if not grp:
+    grp = call('POST', '/v1/betaGroups', {'data': {'type': 'betaGroups', 'attributes': dict(gattrs, name=GROUP),
+               'relationships': {'app': {'data': {'type': 'apps', 'id': app}}}}})['data']
+    print('Group made:', GROUP)
 else:
-    g = call('POST', '/v1/betaGroups', {'data': {'type': 'betaGroups', 'attributes': {'name': GROUP, 'isInternalGroup': True, 'hasAccessToAllBuilds': True},
-             'relationships': {'app': {'data': {'type': 'apps', 'id': app}}}}})['data']
-    print('Made internal group', GROUP)
-# 4. Tester in group
-have = call('GET', f"/v1/betaGroups/{g['id']}/betaTesters", limit='200')['data']
-if any((t['attributes'].get('email') or '').lower() == email.lower() for t in have):
-    print('You are already in the group.')
-else:
-    found = call('GET', '/v1/betaTesters', **{'filter[email]': email, 'limit': '5'})['data']
-    if found:
-        r = call('POST', f"/v1/betaGroups/{g['id']}/relationships/betaTesters", {'data': [{'type': 'betaTesters', 'id': found[0]['id']}]}, ok_fail=True)
-        if '_error' in r:
-            print('Apple would not add you yet (' + str(r['_error']) + '). This usually clears once Apple finishes processing the first build. Run this again in about 20 minutes.')
-            sys.exit(0)
+    call('PATCH', f"/v1/betaGroups/{grp['id']}", {'data': {'type': 'betaGroups', 'id': grp['id'], 'attributes': gattrs}})
+    print('Group already there:', GROUP)
+
+# ---- newest finished build (waits up to 15 minutes for Apple to finish processing) ----
+pick = None
+for i in range(30):
+    builds = call('GET', '/v1/builds', **{'filter[app]': app, 'sort': '-uploadedDate', 'limit': '10'})['data']
+    if WANT_BUILD == 'newest':
+        newest = builds[0] if builds else None
+        if newest and newest['attributes'].get('processingState') == 'PROCESSING':
+            print('Build', newest['attributes']['version'], 'is still processing at Apple, waiting...'); time.sleep(30); continue
+        ready = [b for b in builds if b['attributes'].get('processingState') == 'VALID' and not b['attributes'].get('expired')]
+        pick = ready[0] if ready else None
     else:
-        call('POST', '/v1/betaTesters', {'data': {'type': 'betaTesters', 'attributes': {'email': email, 'firstName': first, 'lastName': last},
-             'relationships': {'betaGroups': {'data': [{'type': 'betaGroups', 'id': g['id']}]}}}})
-    print('Added you to the group. Apple emails a TestFlight invite to that address.')
-print('Done. Nothing was submitted for review.')
+        pick = next((b for b in builds if b['attributes']['version'] == WANT_BUILD and b['attributes'].get('processingState') == 'VALID'), None)
+    break
+if not pick: sys.exit('No finished build yet. Press this button again in a few minutes. Group and test information are saved.')
+bid, bnum = pick['id'], pick['attributes']['version']
+print('Build:', bnum)
+
+# What to Test for this build
+bl = call('GET', f'/v1/builds/{bid}/betaBuildLocalizations')['data']
+b0 = next((l for l in bl if l['attributes']['locale'].startswith('en')), None)
+if b0:
+    call('PATCH', f"/v1/betaBuildLocalizations/{b0['id']}", {'data': {'type': 'betaBuildLocalizations', 'id': b0['id'], 'attributes': {'whatsNew': WHAT}}})
+else:
+    call('POST', '/v1/betaBuildLocalizations', {'data': {'type': 'betaBuildLocalizations', 'attributes': {'locale': 'en-US', 'whatsNew': WHAT},
+         'relationships': {'build': {'data': {'type': 'builds', 'id': bid}}}}})
+call('POST', f"/v1/betaGroups/{grp['id']}/relationships/builds", {'data': [{'type': 'builds', 'id': bid}]}, ok409=True)
+print('Build', bnum, 'added to', GROUP)
+
+# ---- beta review state, and the optional send ----
+st = call('GET', f'/v1/builds/{bid}/buildBetaDetail')['data']['attributes']
+state = st.get('externalBuildState')
+print('Beta review state for build', bnum + ':', state)
+if SEND:
+    if state == 'READY_FOR_BETA_SUBMISSION':
+        call('POST', '/v1/betaAppReviewSubmissions', {'data': {'type': 'betaAppReviewSubmissions',
+             'relationships': {'build': {'data': {'type': 'builds', 'id': bid}}}}})
+        print('SENT build', bnum, "to Apple's beta review. Truckers can join once Apple approves it.")
+    else:
+        print('Not sent: this build is', state, '(already sent, approved, or not ready).')
+else:
+    print("NOT sent to Apple's beta review (that choice was left on no).")
+
+g = call('GET', f"/v1/betaGroups/{grp['id']}")['data']['attributes']
+print('\nPublic join link for truckers:', g.get('publicLink') or '(Apple shows it after the first approval)')
+print('It works once Apple approves the build for testing. Nothing was submitted for App Store review.')
