@@ -285,7 +285,7 @@ function pushGo(){const g=PUSHGO;if(!g||!ME)return;PUSHGO=null;PUSHAT=Date.now()
   if(g.kind==='trial'){S.tab='trial';TR.busy=0;loadTrial();return go('app')}
   if(g.job){S.jobPick=g.job;JL.pick=null;S.jobWhy=g.kind==='invite'?'Invite for your team':g.kind==='applied'?"You're on this application":'Update on your application'}
   S.tab='jobs';JL.loaded=0;go('app')}
-const bioRow=()=>!FL||!ME||!BIO.avail?'':`<div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;gap:12px"><div style="min-width:0"><div class="lbl">${bioName()} login</div><span class="sm" style="color:#dfe3e7">${BIO.saved?'On for this iPhone':'Off'}</span></div>${BIO.saved?'<button class="pill" style="padding:0 18px;flex:none" data-biooff>Turn off</button>':'<button class="pill" style="padding:0 18px;flex:none" data-bioon>Turn on</button>'}</div>`,alertRow=()=>!NATIVE||!ME?'':PUSHST==='granted'&&PUSHSAVED?`<p class="mute sm" style="text-align:center;margin:0">Alerts are on for messages and applications.</p>`:`<button class="btn ghost" data-pushon>${PUSHST==='denied'?'Alerts are off: how to turn on':'Turn on alerts'}</button>`;
+const bioRow=()=>!FL||!ME||!BIO.avail?'':`<div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;gap:12px"><div style="min-width:0"><div class="lbl">${bioName()} login</div><span class="sm" style="color:#dfe3e7">${BIO.saved?'On for this iPhone':'Off'}</span></div>${BIO.saved?'<button class="pill" style="padding:0 18px;flex:none" data-biooff>Turn off</button>':'<button class="pill on" style="padding:0 18px;flex:none" data-bioon>Turn on</button>'}</div>`,alertRow=()=>!NATIVE||!ME?'':PUSHST==='granted'&&PUSHSAVED?`<p class="mute sm" style="text-align:center;margin:0">Alerts are on for messages and applications.</p>`:`<button class="btn ghost" data-pushon>${PUSHST==='denied'?'Alerts are off: how to turn on':'Turn on alerts'}</button>`;
 if(NATIVE)document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(!a)return;const h=a.getAttribute('href')||'';if(/^[a-z]+:/i.test(h))return;e.preventDefault();window.open(SITE+'/'+h.replace(/^\.?\//,''),'_blank')},true);
 let ME=null,AU={mode:'up'},RP={},CT={},ADM={};const CH={};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -502,7 +502,7 @@ welcome:()=>`<div class="pg home">${SCENE}${ME?'':'<button class="toplogin" data
   <button class="btn" data-driver>${svg('<circle cx="12" cy="7" r="4" fill="#160800"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5z" fill="#160800"/>',24,'#160800')} I'm a driver</button>
   <button class="btn ghost" data-carrier>${svg(P.truck,30,'currentColor',2)} ${ME?"I'm hiring":"I'm hiring drivers"}</button>
   ${ME&&S.role!=='carrier'||!hireLine()?'':`<p class="foot one" style="margin-top:-2px">${hireLine(1)}</p>`}
-  ${ME?'':'<div class="orsep"><span>Already have an account?</span></div><button class="btn loginbtn" data-login>Log in</button>'}
+  ${ME?'':'<div class="orsep"><span>Already have an account?</span></div><button class="btn loginbtn" data-login>'+(FL&&BIO.saved?'Log in with '+bioName():'Log in')+'</button>'}
   <p class="foot">${ME?`Logged in as a ${S.role==='carrier'?'carrier':'driver'}${MYEMAIL?' ('+esc(MYEMAIL)+')':''} · <a href="#" data-logout style="color:var(--org);display:inline-block;padding:12px 4px">Log out</a>`:'<span class="one">'+countLine()+'</span><span class="one" style="display:block;margin-top:5px">Optional FMCSA safety report: $10, paid to FMCSA.</span>'}</p></div>`,
 
 setup:()=>`<div class="pg">
@@ -720,7 +720,7 @@ bioon:()=>`<div class="pg">
   <label class="fl"><span class="lbl">Password</span>${pwBox('current-password','Your password')}</label>
   ${AU.err?`<div class="aerr" role="alert">${esc(AU.err)}</div>`:''}
   <button class="btn" data-biosave ${AU.busy?'disabled':''}>${AU.busy?'One sec…':'Turn on '+bioName()}</button>
-  <p class="mute sm" style="text-align:center;margin:0">Your password stays locked on this iPhone. It's never sent anywhere new.</p></div>`,
+  <p class="mute sm" style="text-align:center;margin:0">Your password stays locked on this iPhone.</p></div>`,
 auth:()=>`<div class="pg">
   ${backBtn(`data-go="${BACKV}"`,'Back')}
   ${plate(AU.mode==='in'?'Log in':'Make your account',AU.mode==='in'?'WELCOME BACK':AU.role==='carrier'?'CARRIERS':'DRIVERS')}
