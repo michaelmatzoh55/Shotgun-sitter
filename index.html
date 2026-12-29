@@ -162,6 +162,8 @@ html:has(.pg.home),html:has(.pg.home) body{overflow:hidden}
 .pg.home .brand{top:max(18px,calc(env(safe-area-inset-top) + 10px))}
 .pg.home h1{font-size:clamp(21px,6.2vw,26.5px);white-space:nowrap}
 .pg.home .perk{font-size:17px}.pg.home .perk i{width:34px;height:34px;background:#ff6a131f;border-color:#ff6a1399}.pg.home .sub{color:#dfe3e7;margin:0;font-size:18px}.pg.home .foot{color:#eef0f2;font-size:12.5px;text-align:center;margin:0;line-height:1.45}.pg.home .one{white-space:nowrap;font-size:clamp(11px,3.2vw,13px)}
+.toplogin{display:none}
+@media (max-height:700px){.pg.home{position:relative}.toplogin{display:block;position:absolute;z-index:6;right:14px;top:max(14px,calc(env(safe-area-inset-top) + 6px));min-height:44px;padding:0 18px;border-radius:5px;background:#15181bdd;border:2px solid var(--org);color:var(--org);font:700 16px Oswald,sans-serif;text-transform:uppercase;letter-spacing:1px;cursor:pointer}.pg.home .orsep,.pg.home .loginbtn{display:none}}
 .orsep{display:flex;align-items:center;gap:10px;color:#eef0f2;font:700 15px Barlow,sans-serif;margin:4px 0 -2px}.orsep::before,.orsep::after{content:'';flex:1;height:1px;background:#4a525b}
 .btn.loginbtn{background:#15181b;border:2px solid var(--org);color:var(--org);box-shadow:0 4px 0 #0b0c0e}
 .haveacct{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 14px;border-radius:5px;background:#1b1f23;border:1px solid var(--line);color:#eef0f2;font:700 16px Barlow,sans-serif}.haveacct .btn{width:auto;flex:none;min-height:44px;padding:0 22px;font-size:17px}
@@ -302,7 +304,7 @@ async function loadPhotos(ids){ids=[...new Set(ids)].filter(x=>x&&!String(x).sta
     const need=Object.entries(got).filter(([id,pa])=>PH[id]!==pa);if(!need.length)return;
     const {data:su}=await sb.storage.from('avatars').createSignedUrls(need.map(x=>x[1]),86400);
     (su||[]).forEach((u,i)=>{if(u&&u.signedUrl){PH[need[i][0]]=need[i][1];PHU[need[i][0]]=u.signedUrl}});draw()}catch(e){}}
-const av=(d,s=64)=>`<div class="av ${d.verified?'v':''}" style="width:${s}px;height:${s}px;font-size:${s*.36}px">${phImg(d.id)}${d.name[0]||'?'}${(d.name.split(' ')[1]||'')[0]||''}${d.verified?`<span class="vb">${svg(P.check,14,'#160800',3.4)}</span>`:''}</div>`;
+const av=(d,s=64)=>`<div class="av ${d.verified?'v':''}" style="width:${s}px;height:${s}px;font-size:${s*.36}px">${phImg(d.id)}${d.name[0]||'?'}${(d.name.split(' ')[1]||'')[0]||''}${d.verified?(s<56?`<span class="vb" style="width:17px;height:17px;right:-6px;bottom:-6px">${svg(P.check,10,'#160800',3.6)}</span>`:`<span class="vb">${svg(P.check,14,'#160800',3.4)}</span>`):''}</div>`;
 const meAv=(s=64)=>`<div class="av v" style="width:${s}px;height:${s}px;font-size:${s*.36}px">${phImg(ME)}${esc((S.me.handle||S.me.name||'You')[0].toUpperCase())}</div>`;
 
 function fit(d){
@@ -480,7 +482,7 @@ function countLine(){setTimeout(loadCounts,0);const c=CNT;if(!c)return 'No fee t
   return c.new_week>=10?`No fee to join or match. ${c.new_week} drivers joined this week`:'No fee to join or match.'}
 const FEE_LINE="Free to post jobs. You pay only when a hire works out: $999 per team, $199 per owner-operator co-driver, charged on day 15 if they're still together.";
 const V={
-welcome:()=>`<div class="pg home">${SCENE}
+welcome:()=>`<div class="pg home">${SCENE}${ME?'':'<button class="toplogin" data-login>Log in</button>'}
   <div style="display:flex;flex-direction:column;gap:6px"><h1>Twice the miles. Half the wait.</h1>
   <p class="sub">Find a co-driver who pulls their weight, matched on what matters in the cab.</p></div>
   <div style="display:grid;gap:12px;margin:4px 0">
