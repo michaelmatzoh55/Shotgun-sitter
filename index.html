@@ -724,7 +724,7 @@ bioon:()=>`<div class="pg">
 auth:()=>`<div class="pg">
   ${backBtn(`data-go="${BACKV}"`,'Back')}
   ${plate(AU.mode==='in'?'Log in':'Make your account',AU.mode==='in'?'WELCOME BACK':AU.role==='carrier'?'CARRIERS':'DRIVERS')}
-  ${AU.mode==='in'&&FL&&BIO.saved?`<button class="btn" data-biologin ${AU.busy?'disabled':''}>${AU.busy?'One sec…':'Log in with '+bioName()}</button><div class="orsep"><span>or use your password</span></div>`:''}${AU.mode==='in'&&FL&&BIO.saved?'':AU.mode==='in'?'<p class="sub" style="margin:-4px 0 0;text-align:center;color:#dfe3e7">Just your email and password.</p>':'<div class="haveacct"><span>Already have an account?</span><button class="btn loginbtn mini" data-authmode>Log in</button></div>'}
+  ${AU.mode==='in'&&FL&&BIO.saved?`<button class="btn" data-biologin ${AU.busy?'disabled':''}>${AU.busy&&AU.bio?'One sec…':'Log in with '+bioName()}</button><div class="orsep"><span>or use your password</span></div>`:''}${AU.mode==='in'&&FL&&BIO.saved?'':AU.mode==='in'?'<p class="sub" style="margin:-4px 0 0;text-align:center;color:#dfe3e7">Just your email and password.</p>':'<div class="haveacct"><span>Already have an account?</span><button class="btn loginbtn mini" data-authmode>Log in</button></div>'}
   ${AU.why?`<div class="card" style="border-left:4px solid var(--org);font-weight:700">${esc(AU.why)}</div>`:''}
   <form data-authform style="display:flex;flex-direction:column;gap:inherit" novalidate>
   ${AU.mode!=='in'&&AU.role!=='carrier'?`<label class="fl"><span class="lbl">CB handle</span><span class="hint">What other drivers see</span><input data-a="handle" maxlength="20" placeholder="e.g. Night Owl" value="${esc(AU.handle!=null?AU.handle:(S.me.handle||''))}" autocapitalize="words" autocorrect="off" spellcheck="false"></label>
@@ -735,7 +735,7 @@ auth:()=>`<div class="pg">
   ${AU.err?`<div class="aerr" role="alert">${esc(AU.err)}</div>`:''}
   ${AU.note?`<div class="card" style="border-left:4px solid var(--ok);font-weight:700">${esc(AU.note)}</div>`:''}
   ${AU.resend?'<button type="button" class="btn ghost" data-resend>Send the confirm email again</button>':''}
-  <button type="submit" class="btn${AU.mode==='in'&&FL&&BIO.saved?' ghost':''}" ${AU.busy?'disabled':''}>${AU.busy?'One sec…':AU.mode==='in'?'Log in':'Create account'}</button></form>
+  <button type="submit" class="btn${AU.mode==='in'&&FL&&BIO.saved?' ghost':''}" ${AU.busy?'disabled':''}>${AU.busy&&!AU.bio?'One sec…':AU.mode==='in'?'Log in':'Create account'}</button></form>
   ${AU.mode==='in'?'<button class="alink" data-forgot>Forgot password?</button>':''}
   ${AU.mode==='in'?'<button class="alink" data-authmode>New here? <b>Make an account</b></button>':''}
   ${AU.mode==='in'?'':AU.role==='carrier'?`<p class="mute sm" style="text-align:center;margin:0">${hireLine()?hireLine()+'<br>':''}${FEE_LINE}</p>`:'<p class="mute sm" style="text-align:center;margin:0">No fee to join or match.<br>'+PSP_NOTE+'</p>'}</div>`,
@@ -1222,13 +1222,13 @@ async function bioOffer(email,pw){
   try{await FL.save({email,password:pw});BIO.saved=true;BIO.email=email;toast(bioName()+' login is on');draw()}catch(e){if(!/cancel/i.test(bioCode(e)))toast("Couldn't turn on "+bioName())}
 }
 async function bioLogin(){
-  if(!FL||AU.busy)return;AU.err='';AU.note='';AU.busy=1;draw();let r;
-  try{r=await FL.read({reason:'Log in to Shotgun Sitter'})}catch(e){AU.busy=0;
+  if(!FL||AU.busy)return;AU.err='';AU.note='';AU.busy=1;AU.bio=1;draw();let r;
+  try{r=await FL.read({reason:'Log in to Shotgun Sitter'})}catch(e){AU.busy=0;AU.bio=0;
     if(/cancel/i.test(bioCode(e)))return draw();
     try{await FL.remove()}catch(_){}BIO.saved=false;bioSetAsked(false);
     return authErr(bioName()+' login was reset on this iPhone. Log in with your password, and you can turn it on again.')}
   let x;try{x=await sb.auth.signInWithPassword({email:r.email,password:r.password})}catch(e){x={error:{message:'network'}}}
-  AU.busy=0;
+  AU.busy=0;AU.bio=0;
   if(x.error){const m=x.error.message||'';
     if(/invalid|credentials/i.test(m)){try{await FL.remove()}catch(_){}BIO.saved=false;bioSetAsked(false);AU.email=r.email;return authErr('Your password changed since you turned on '+bioName()+'. Log in with your password, and you can turn it on again.')}
     return authErr(friendly(m,'login'))}
