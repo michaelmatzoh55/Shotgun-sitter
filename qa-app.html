@@ -971,7 +971,7 @@ capps:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);else if(CL.load
   const jobOf=id=>CJ.find(j=>j.id===id);if(CF&&!jobOf(CF))CF='';const list=CA.filter(a=>PEOPLE[a.driver_a]&&jobOf(a.job_id)&&(!CF||a.job_id===CF)),fj=CF&&jobOf(CF),fi=fj&&fj.info||{};
   if(ME&&S.cver===1&&!RT.loaded&&!RT.busy)setTimeout(loadTeams,0);
   return `<div class="pg">
-  ${plate('Applicants',CL.loaded&&!CL.err?`${list.length} APPLIED`:'')}
+  ${plate('Applicants',CL.loaded&&!CL.err?`${list.length} ${list.length===1?'APPLICATION':'APPLICATIONS'}`:'')}
   ${fj&&CJ.length>1?`<div class="card" style="flex-direction:row;align-items:center"><span style="flex:1" class="mute">Only ${esc(fi.a||fj.title)}${fi.b?' → '+esc(fi.b):''}</span><button class="pill" style="padding:0 14px;flex:none" data-capps="">Show all</button></div>`:''}
   ${CL.err?`<div class="err">${esc(CL.err)}</div>`:''}
   ${!CL.loaded&&!CL.err?spinCard('Loading…'):''}
@@ -996,7 +996,7 @@ cteams:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);
   ${RT.err?`<div class="err">${esc(RT.err)}</div>`:''}
   ${!RT.loaded&&!RT.err?spinCard('Loading teams…'):''}
   ${RT.rows.length?RT.rows.map(r=>`<div class="card">
-   <div><span class="tag g">${svg(P.check,14,'#4ade80',3)}Ready team</span><span class="mute sm">Since ${new Date(r.since).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span></div>
+   <div><span class="tag g">${svg(P.check,14,'#4ade80',3)}Ready team</span>${r.since&&!isNaN(new Date(r.since))?`<span class="mute sm">Since ${new Date(r.since).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span>`:''}</div>
    ${dcard(r.a)}${dcard(r.b)}
    <div class="col"><button class="btn ghost" data-msg="${r.a}">Message ${esc(first(PEOPLE[r.a]))}</button><button class="btn ghost" data-msg="${r.b}">Message ${esc(first(PEOPLE[r.b]))}</button></div>
    ${jobs.length?`<div class="fl"><span class="lbl">Invite to a job</span><div class="col">${jobs.map(j=>{const i=j.info||{},on=RT.inv[j.id+':'+r.trial_id];return `<button class="pill ${on?'on':''}" style="padding:0 14px" data-tinv="${j.id}" data-tid="${r.trial_id}" ${on?'disabled':''}>${on?'Invited: ':''}${esc(i.a||j.title)}${i.b?' → '+esc(i.b):''}</button>`}).join('')}</div></div>`:'<span class="mute sm">Post a job to invite teams to it.</span>'}
@@ -1711,7 +1711,7 @@ function markViewed(){const ids=CA.filter(a=>a.status==='sent'&&PEOPLE[a.driver_
   sb.from('applications').update({status:'viewed'}).in('id',ids).then(()=>{})}
 async function postJob(){
   if(S.cver!==1)return goPost();
-  CP.tried=1;if(Object.keys(cpErr()).length)return draw();
+  CP.tried=1;if(Object.keys(cpErr()).length){draw();return requestAnimationFrame(()=>{const e=document.querySelector('#app .err');if(e)e.scrollIntoView({block:'center',behavior:'smooth'})})}
   const pct=CP.oo&&CP.pt==='pct';const a=clean(CP.a),b=clean(CP.b),pay=CP.pay?(pct?String(Math.round(+CP.pay)):(+CP.pay).toFixed(2)):'',det=String(CP.d||'').replace(/[<>]/g,'').trim().slice(0,500);
   const info={kind:CP.oo?'oo':'co',pt:pct?'pct':'mi',bonus:!CP.oo&&CP.bonus?String(Math.round(+CP.bonus)):'',a,b,pay,freight:CP.freight,hm:CP.hm,trucks:CP.trucks,pets:CP.pets,end:A(CP.end||[0]),haz:A(CP.end).includes(1)?1:0,minYrs:CP.minYrs,rec:CP.rec||0,...(CP.oo?{smoke:CP.smoke,music:CP.music,sleep:CP.sleep,...(has(CP.gear)?{gear:CP.gear}:{})}:{team:has(CP.team)?CP.team:1})};
   CP.busy=1;draw();
