@@ -190,7 +190,13 @@ function truck(){
   return G;
 }
 
-function size(){if(!host)return;const w=host.clientWidth||390,h=host.clientHeight||380;R.setSize(w,h,false);composer.setSize(w,h);bloom.setSize(w,h);cam.aspect=w/h;cam.fov=w/h<1?42:34;cam.updateProjectionMatrix()}
+// Taller boxes (like the Face ID welcome page) keep the same side-to-side framing as the normal first page:
+// the extra height is added as sky above, never as more road below, so the whole truck front stays in view.
+const A0=1.29;
+function size(){if(!host)return;const w=host.clientWidth||390,h=host.clientHeight||380;R.setSize(w,h,false);composer.setSize(w,h);bloom.setSize(w,h);
+  if(w/h>=A0){cam.clearViewOffset();cam.aspect=w/h;cam.fov=34}
+  else{const hb=w/A0,F=2*h-hb;cam.aspect=w/F;cam.fov=2*Math.atan(Math.tan(17*Math.PI/180)*F/hb)*180/Math.PI;cam.setViewOffset(w,F,0,0,w,h)}
+  cam.updateProjectionMatrix()}
 
 function frame(now){
   raf=requestAnimationFrame(frame);
