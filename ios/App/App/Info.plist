@@ -44,6 +44,8 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Use Face ID to log in to Shotgun Sitter without typing your password.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Shotgun Sitter uses the camera so you can take a profile photo, or a photo of your PSP safety report to share with carriers you apply to.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
