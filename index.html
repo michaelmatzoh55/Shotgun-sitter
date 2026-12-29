@@ -234,7 +234,15 @@ let sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}
 /* inside the iPhone app (Capacitor): email links and Terms/Privacy go to the website */
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),SITE='https://shotgunsitter.com';
 /* message alerts (iPhone app only). The server only sends once Apple's key is added to Supabase. */
-const PLUG=n=>NATIVE&&CAP.Plugins?CAP.Plugins[n]:null;let PUSHTOK=null,PUSHON=false,PUSHST='',PUSHGO=null,PUSHSAVED=false,PUSHFORCE=0,PUSHWAIT=null,PUSHAT=0;
+const PLUG=n=>NATIVE&&CAP.Plugins?CAP.Plugins[n]:null;
+/* Face ID / Touch ID login (iPhone app only). The email and password stay in the iPhone's Keychain behind Face ID. */
+const FL=(()=>{if(!NATIVE||!CAP)return null;try{return (CAP.Plugins&&CAP.Plugins.FaceLogin)||(typeof CAP.registerPlugin==='function'?CAP.registerPlugin('FaceLogin'):null)}catch(e){return null}})();
+let BIO={avail:false,type:'none',saved:false,email:''},BIOTRIED=false;
+const bioName=()=>BIO.type==='touch'?'Touch ID':'Face ID';
+const bioAsked=()=>{try{return localStorage.getItem('ss-bio-asked')==='1'}catch(e){return false}};
+const bioSetAsked=v=>{try{v?localStorage.setItem('ss-bio-asked','1'):localStorage.removeItem('ss-bio-asked')}catch(e){}};
+async function bioStatus(){if(!FL)return;try{const r=await FL.status();BIO={avail:!!r.available,type:r.type||'none',saved:!!r.saved,email:r.email||''}}catch(e){}}
+const bioCode=e=>String((e&&(e.code||e.message))||'');let PUSHTOK=null,PUSHON=false,PUSHST='',PUSHGO=null,PUSHSAVED=false,PUSHFORCE=0,PUSHWAIT=null,PUSHAT=0;
 function notify(kind,id){try{if(sb&&ME&&id!=null)sb.functions.invoke('notify',{body:{kind,id}}).catch(()=>{})}catch(e){}}
 let LNON=false;function localInit(){const L=PLUG('LocalNotifications');if(!L||LNON||!ME)return;LNON=true;
   L.addListener('localNotificationActionPerformed',a=>{PUSHGO=(a&&a.notification&&a.notification.extra)||{kind:'trial'};PUSHAT=Date.now();setTimeout(pushGo,350)})}
@@ -277,7 +285,7 @@ function pushGo(){const g=PUSHGO;if(!g||!ME)return;PUSHGO=null;PUSHAT=Date.now()
   if(g.kind==='trial'){S.tab='trial';TR.busy=0;loadTrial();return go('app')}
   if(g.job){S.jobPick=g.job;JL.pick=null;S.jobWhy=g.kind==='invite'?'Invite for your team':g.kind==='applied'?"You're on this application":'Update on your application'}
   S.tab='jobs';JL.loaded=0;go('app')}
-const alertRow=()=>!NATIVE||!ME?'':PUSHST==='granted'&&PUSHSAVED?`<p class="mute sm" style="text-align:center;margin:0">Alerts are on for messages and applications.</p>`:`<button class="btn ghost" data-pushon>${PUSHST==='denied'?'Alerts are off: how to turn on':'Turn on alerts'}</button>`;
+const bioRow=()=>!FL||!ME||!BIO.avail?'':`<div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;gap:12px"><div style="min-width:0"><div class="lbl">${bioName()} login</div><span class="sm" style="color:#dfe3e7">${BIO.saved?'On for this iPhone':'Off'}</span></div>${BIO.saved?'<button class="pill" style="padding:0 18px;flex:none" data-biooff>Turn off</button>':'<button class="pill on" style="padding:0 18px;flex:none" data-bioon>Turn on</button>'}</div>`,alertRow=()=>!NATIVE||!ME?'':PUSHST==='granted'&&PUSHSAVED?`<p class="mute sm" style="text-align:center;margin:0">Alerts are on for messages and applications.</p>`:`<button class="btn ghost" data-pushon>${PUSHST==='denied'?'Alerts are off: how to turn on':'Turn on alerts'}</button>`;
 if(NATIVE)document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[target="_blank"]');if(!a)return;const h=a.getAttribute('href')||'';if(/^[a-z]+:/i.test(h))return;e.preventDefault();window.open(SITE+'/'+h.replace(/^\.?\//,''),'_blank')},true);
 let ME=null,AU={mode:'up'},RP={},CT={},ADM={};const CH={};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -494,7 +502,7 @@ welcome:()=>`<div class="pg home">${SCENE}${ME?'':'<button class="toplogin" data
   <button class="btn" data-driver>${svg('<circle cx="12" cy="7" r="4" fill="#160800"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5z" fill="#160800"/>',24,'#160800')} I'm a driver</button>
   <button class="btn ghost" data-carrier>${svg(P.truck,30,'currentColor',2)} ${ME?"I'm hiring":"I'm hiring drivers"}</button>
   ${ME&&S.role!=='carrier'||!hireLine()?'':`<p class="foot one" style="margin-top:-2px">${hireLine(1)}</p>`}
-  ${ME?'':'<div class="orsep"><span>Already have an account?</span></div><button class="btn loginbtn" data-login>Log in</button>'}
+  ${ME?'':'<div class="orsep"><span>Already have an account?</span></div><button class="btn loginbtn" data-login>'+(FL&&BIO.saved?'Log in with '+bioName():'Log in')+'</button>'}
   <p class="foot">${ME?`Logged in as a ${S.role==='carrier'?'carrier':'driver'}${MYEMAIL?' ('+esc(MYEMAIL)+')':''} · <a href="#" data-logout style="color:var(--org);display:inline-block;padding:12px 4px">Log out</a>`:'<span class="one">'+countLine()+'</span><span class="one" style="display:block;margin-top:5px">Optional FMCSA safety report: $10, paid to FMCSA.</span>'}</p></div>`,
 
 setup:()=>`<div class="pg">
@@ -700,15 +708,23 @@ me:()=>`<div class="pg">
   <div class="row"><button class="btn ghost" data-go="setup">Edit</button><button class="btn ghost" data-vme>CDL &amp; record</button></div>
   <button class="btn ghost" data-tabgo="trial">${(()=>{const n=incoming().length,t=curTrial();const rn=TR.runs.find(a=>runState(a)==='running');return rn?`Shakedown Run · day ${Math.min(14,sDay(rn))} of 14`:n?`Team up · ${n} invite${n>1?'s':''}`:t&&t.status==='team'?'My team':t&&t.status==='active'?'Team up · meet-up':'Team up'})()}</button>
   ${S.admin?`<button class="btn" data-go="admin">Owner: reports &amp; messages</button>`:''}
-  ${alertRow()}
+  ${alertRow()}${bioRow()}
   ${ME?`<button class="btn ghost" data-go="contact">Contact us</button>`:''}
   <p class="mute sm" style="text-align:center;margin:0"><a href="terms.html" target="_blank" style="color:inherit">Terms</a> · <a href="privacy.html" target="_blank" style="color:inherit">Privacy</a></p>
   ${ME?`<button class="btn ghost" data-logout>Log out</button><button class="btn ghost" data-delacct style="color:var(--bad)">Delete my account</button>`:`<button class="btn ghost" data-login>Already have an account? Log in</button><button class="btn ghost" data-wipe style="color:var(--bad)">Delete my answers</button>`}</div>`,
 
+bioon:()=>`<div class="pg">
+  ${S.role==='carrier'?backBtn('data-ctab="co"','Company'):backBtn('data-tabgo="me"','My Rig')}
+  ${plate(bioName()+' login','THIS IPHONE ONLY')}
+  <p class="sub" style="margin:0;color:#dfe3e7">Type your password once. Next time you log in, just look at your phone.</p>
+  <label class="fl"><span class="lbl">Password</span>${pwBox('current-password','Your password')}</label>
+  ${AU.err?`<div class="aerr" role="alert">${esc(AU.err)}</div>`:''}
+  <button class="btn" data-biosave ${AU.busy?'disabled':''}>${AU.busy?'One sec…':'Turn on '+bioName()}</button>
+  <p class="mute sm" style="text-align:center;margin:0">Your password stays locked on this iPhone.</p></div>`,
 auth:()=>`<div class="pg">
   ${backBtn(`data-go="${BACKV}"`,'Back')}
   ${plate(AU.mode==='in'?'Log in':'Make your account',AU.mode==='in'?'WELCOME BACK':AU.role==='carrier'?'CARRIERS':'DRIVERS')}
-  ${AU.mode==='in'?'<p class="sub" style="margin:-4px 0 0;text-align:center;color:#dfe3e7">Just your email and password.</p>':'<div class="haveacct"><span>Already have an account?</span><button class="btn loginbtn mini" data-authmode>Log in</button></div>'}
+  ${AU.mode==='in'&&FL&&BIO.saved?`<button class="btn" data-biologin ${AU.busy?'disabled':''}>${AU.busy&&AU.bio?'One sec…':'Log in with '+bioName()}</button><div class="orsep"><span>or use your password</span></div>`:''}${AU.mode==='in'&&FL&&BIO.saved?'':AU.mode==='in'?'<p class="sub" style="margin:-4px 0 0;text-align:center;color:#dfe3e7">Just your email and password.</p>':'<div class="haveacct"><span>Already have an account?</span><button class="btn loginbtn mini" data-authmode>Log in</button></div>'}
   ${AU.why?`<div class="card" style="border-left:4px solid var(--org);font-weight:700">${esc(AU.why)}</div>`:''}
   <form data-authform style="display:flex;flex-direction:column;gap:inherit" novalidate>
   ${AU.mode!=='in'&&AU.role!=='carrier'?`<label class="fl"><span class="lbl">CB handle</span><span class="hint">What other drivers see</span><input data-a="handle" maxlength="20" placeholder="e.g. Night Owl" value="${esc(AU.handle!=null?AU.handle:(S.me.handle||''))}" autocapitalize="words" autocorrect="off" spellcheck="false"></label>
@@ -719,7 +735,7 @@ auth:()=>`<div class="pg">
   ${AU.err?`<div class="aerr" role="alert">${esc(AU.err)}</div>`:''}
   ${AU.note?`<div class="card" style="border-left:4px solid var(--ok);font-weight:700">${esc(AU.note)}</div>`:''}
   ${AU.resend?'<button type="button" class="btn ghost" data-resend>Send the confirm email again</button>':''}
-  <button type="submit" class="btn" ${AU.busy?'disabled':''}>${AU.busy?'One sec…':AU.mode==='in'?'Log in':'Create account'}</button></form>
+  <button type="submit" class="btn${AU.mode==='in'&&FL&&BIO.saved?' ghost':''}" ${AU.busy?'disabled':''}>${AU.busy&&!AU.bio?'One sec…':AU.mode==='in'?'Log in':'Create account'}</button></form>
   ${AU.mode==='in'?'<button class="alink" data-forgot>Forgot password?</button>':''}
   ${AU.mode==='in'?'<button class="alink" data-authmode>New here? <b>Make an account</b></button>':''}
   ${AU.mode==='in'?'':AU.role==='carrier'?`<p class="mute sm" style="text-align:center;margin:0">${hireLine()?hireLine()+'<br>':''}${FEE_LINE}</p>`:'<p class="mute sm" style="text-align:center;margin:0">No fee to join or match.<br>'+PSP_NOTE+'</p>'}</div>`,
@@ -955,7 +971,7 @@ capps:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);else if(CL.load
   const jobOf=id=>CJ.find(j=>j.id===id);if(CF&&!jobOf(CF))CF='';const list=CA.filter(a=>PEOPLE[a.driver_a]&&jobOf(a.job_id)&&(!CF||a.job_id===CF)),fj=CF&&jobOf(CF),fi=fj&&fj.info||{};
   if(ME&&S.cver===1&&!RT.loaded&&!RT.busy)setTimeout(loadTeams,0);
   return `<div class="pg">
-  ${plate('Applicants',CL.loaded&&!CL.err?`${list.length} APPLIED`:'')}
+  ${plate('Applicants',CL.loaded&&!CL.err?`${list.length} ${list.length===1?'APPLICATION':'APPLICATIONS'}`:'')}
   ${fj&&CJ.length>1?`<div class="card" style="flex-direction:row;align-items:center"><span style="flex:1" class="mute">Only ${esc(fi.a||fj.title)}${fi.b?' → '+esc(fi.b):''}</span><button class="pill" style="padding:0 14px;flex:none" data-capps="">Show all</button></div>`:''}
   ${CL.err?`<div class="err">${esc(CL.err)}</div>`:''}
   ${!CL.loaded&&!CL.err?spinCard('Loading…'):''}
@@ -980,7 +996,7 @@ cteams:()=>{if(ME&&!CL.loaded&&!CL.busy)setTimeout(loadCarrier,0);
   ${RT.err?`<div class="err">${esc(RT.err)}</div>`:''}
   ${!RT.loaded&&!RT.err?spinCard('Loading teams…'):''}
   ${RT.rows.length?RT.rows.map(r=>`<div class="card">
-   <div><span class="tag g">${svg(P.check,14,'#4ade80',3)}Ready team</span><span class="mute sm">Since ${new Date(r.since).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span></div>
+   <div><span class="tag g">${svg(P.check,14,'#4ade80',3)}Ready team</span>${r.since&&!isNaN(new Date(r.since))?`<span class="mute sm">Since ${new Date(r.since).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span>`:''}</div>
    ${dcard(r.a)}${dcard(r.b)}
    <div class="col"><button class="btn ghost" data-msg="${r.a}">Message ${esc(first(PEOPLE[r.a]))}</button><button class="btn ghost" data-msg="${r.b}">Message ${esc(first(PEOPLE[r.b]))}</button></div>
    ${jobs.length?`<div class="fl"><span class="lbl">Invite to a job</span><div class="col">${jobs.map(j=>{const i=j.info||{},on=RT.inv[j.id+':'+r.trial_id];return `<button class="pill ${on?'on':''}" style="padding:0 14px" data-tinv="${j.id}" data-tid="${r.trial_id}" ${on?'disabled':''}>${on?'Invited: ':''}${esc(i.a||j.title)}${i.b?' → '+esc(i.b):''}</button>`}).join('')}</div></div>`:'<span class="mute sm">Post a job to invite teams to it.</span>'}
@@ -999,7 +1015,7 @@ cco:()=>{const c=S.co;return `<div class="pg">
   <div class="row"><button class="btn ghost" data-go="csetup">Edit</button>${S.cver===1?'':'<button class="btn ghost" data-go="cverify">Verify</button>'}</div>
   <div class="card" style="border-left:4px solid ${S.card?'var(--ok)':'var(--org)'}"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-weight:700">Payment card</div><span class="mute sm">${S.card?`Card ending ${esc(S.card)} on file.`:(c.kind==='oo'?'Needed to hire a co-driver.':'Needed to hire a team.')} ${c.kind==='oo'?'$199 per co-driver':'$999 per team'} you hire, charged on day 15 only if ${c.kind==='oo'?"you're still running together":"they're still together"}.${S.cfounding?(c.kind==='oo'?' Your first co-driver is free.':' Your first team is free.'):''}${c.kind==='oo'?'':' No fee on a solo hire.'} ${FEE_RULE}</span></div><button class="pill ${S.card?'':'on'}" style="padding:0 14px;flex:none" data-card>${BL.busy?'Opening…':S.card?'Change':'Add card'}</button></div></div>
   ${S.admin?`<button class="btn" data-go="admin">Owner: reports &amp; messages</button>`:''}
-  ${alertRow()}
+  ${alertRow()}${bioRow()}
   <button class="btn ghost" data-go="contact">Contact us</button>
   <p class="mute sm" style="text-align:center;margin:0"><a href="terms.html" target="_blank" style="color:inherit">Terms</a> · <a href="privacy.html" target="_blank" style="color:inherit">Privacy</a></p>
   <button class="btn ghost" data-logout>Log out</button><button class="btn ghost" data-delacct style="color:var(--bad)">Delete my account</button></div>`}
@@ -1046,7 +1062,11 @@ function sendMsg(t){
 $('app').addEventListener('click',e=>{
   const b=e.target.closest('button,[data-msg],[data-drive],a[data-logout],a[data-login]');if(!b)return;const ds=b.dataset;if(b.tagName==='A')e.preventDefault();
   if('driver' in ds)return driverStart();
-  if('login' in ds){AU={mode:'in'};return go('auth')}
+  if('login' in ds){AU={mode:'in'};go('auth');if(FL&&BIO.saved&&!BIOTRIED){BIOTRIED=true;setTimeout(bioLogin,350)}return}
+  if('biologin' in ds)return bioLogin();
+  if('biooff' in ds)return bioOff();
+  if('bioon' in ds){AU={mode:'in'};return go('bioon')}
+  if('biosave' in ds)return bioTurnOn();
   if('signup' in ds){AU={mode:'up'};return go('auth')}
   if('signup' in ds)return needAcct(ds.signup);
   if('auth' in ds)return doAuth();
@@ -1193,6 +1213,38 @@ async function setNewPw(){syncAU();const pw=AU.pw||'';if(pw.length<8)return auth
   if(r&&r.error)return authErr(friendly(r.error.message||'','newpw'));
   AU={mode:'in'};RECOVER=false;try{history.replaceState(null,'',location.pathname)}catch(e){}
   toast('New password saved');const {data}=await sb.auth.getSession();if(data&&data.session)return afterLogin(data.session.user.id,true);go('welcome')}
+async function bioOffer(email,pw){
+  if(!FL||!email||!pw)return;await bioStatus();if(!BIO.avail)return;
+  if(BIO.saved&&(!BIO.email||BIO.email.toLowerCase()===email.toLowerCase()))return;
+  if(bioAsked()&&!BIO.saved)return;
+  bioSetAsked(true);
+  if(!confirm(`Use ${bioName()} to log in next time?\n\nYour password stays locked on this iPhone. You can turn it off in ${S.role==='carrier'?'Company':'My Rig'}.`))return;
+  try{await FL.save({email,password:pw});BIO.saved=true;BIO.email=email;toast(bioName()+' login is on');draw()}catch(e){if(!/cancel/i.test(bioCode(e)))toast("Couldn't turn on "+bioName())}
+}
+async function bioLogin(){
+  if(!FL||AU.busy)return;AU.err='';AU.note='';AU.busy=1;AU.bio=1;draw();let r;
+  try{r=await FL.read({reason:'Log in to Shotgun Sitter'})}catch(e){AU.busy=0;AU.bio=0;
+    if(/cancel/i.test(bioCode(e)))return draw();
+    try{await FL.remove()}catch(_){}BIO.saved=false;bioSetAsked(false);
+    return authErr(bioName()+' login was reset on this iPhone. Log in with your password, and you can turn it on again.')}
+  let x;try{x=await sb.auth.signInWithPassword({email:r.email,password:r.password})}catch(e){x={error:{message:'network'}}}
+  AU.busy=0;AU.bio=0;
+  if(x.error){const m=x.error.message||'';
+    if(/invalid|credentials/i.test(m)){try{await FL.remove()}catch(_){}BIO.saved=false;bioSetAsked(false);AU.email=r.email;return authErr('Your password changed since you turned on '+bioName()+'. Log in with your password, and you can turn it on again.')}
+    return authErr(friendly(m,'login'))}
+  AU={mode:'in'};await afterLogin(x.data.session.user.id,true);
+}
+async function bioTurnOn(){
+  syncAU();const pw=AU.pw||'';if(!MYEMAIL)return toast('Log out and log in again to turn this on.');
+  if(pw.length<1){AU.err='Type your password';return draw()}
+  AU.busy=1;AU.err='';draw();let x;
+  try{x=await sb.auth.signInWithPassword({email:MYEMAIL,password:pw})}catch(e){x={error:{message:'network'}}}
+  AU.busy=0;if(x.error){AU.err=friendly(x.error.message||'','login');return draw()}
+  try{await FL.save({email:MYEMAIL,password:pw});BIO.saved=true;BIO.email=MYEMAIL;bioSetAsked(true);AU={mode:'in'};toast(bioName()+' login is on');
+    if(S.role==='carrier'){S.ctab='co';return go('capp')}S.tab='me';return go('app')}
+  catch(e){AU.pw='';if(/cancel/i.test(bioCode(e)))return draw();AU.err="Couldn't turn on "+bioName()+'. Try again.';return draw()}
+}
+async function bioOff(){if(!FL)return;try{await FL.remove()}catch(e){}BIO.saved=false;BIO.email='';bioSetAsked(true);toast(bioName()+' login is off');draw()}
 async function doAuth(){
   syncAU();AU.err='';AU.note='';AU.resend=0;const email=(AU.email||'').trim(),pw=AU.pw||'';
   if(!emailOk(email))return authErr('Enter a real email address')
@@ -1215,6 +1267,7 @@ async function doAuth(){
   
   const wasUp=AU.mode!=='in';AU={mode:'in'};await afterLogin(r.data.session.user.id,true);
   if(wasUp&&drvUp&&S.me.handle)pushProfile();
+  if(FL)setTimeout(()=>bioOffer(email,pw),700);
 }
 let MYEMAIL='';
 async function afterLogin(uid,nav){
@@ -1476,6 +1529,7 @@ async function delAcct(){
   for(const bk of ['cdl','psp','avatars'])try{const {data:fs}=await sb.storage.from(bk).list(ME,{limit:100});if(fs&&fs.length)await sb.storage.from(bk).remove(fs.map(f=>`${ME}/${f.name}`))}catch(e){}
   const {error}=await sb.rpc('delete_my_account');
   if(error)return toast("Couldn't delete your account. Check your signal and try again.");
+  if(FL){try{await FL.remove()}catch(e){}BIO.saved=false;BIO.email='';bioSetAsked(false)}
   await logOut();toast('Your account was deleted');
 }
 /* ---------- Shakedown Run (shared), reviews, ready teams ---------- */
@@ -1657,7 +1711,7 @@ function markViewed(){const ids=CA.filter(a=>a.status==='sent'&&PEOPLE[a.driver_
   sb.from('applications').update({status:'viewed'}).in('id',ids).then(()=>{})}
 async function postJob(){
   if(S.cver!==1)return goPost();
-  CP.tried=1;if(Object.keys(cpErr()).length)return draw();
+  CP.tried=1;if(Object.keys(cpErr()).length){draw();return requestAnimationFrame(()=>{const e=document.querySelector('#app .err');if(e)e.scrollIntoView({block:'center',behavior:'smooth'})})}
   const pct=CP.oo&&CP.pt==='pct';const a=clean(CP.a),b=clean(CP.b),pay=CP.pay?(pct?String(Math.round(+CP.pay)):(+CP.pay).toFixed(2)):'',det=String(CP.d||'').replace(/[<>]/g,'').trim().slice(0,500);
   const info={kind:CP.oo?'oo':'co',pt:pct?'pct':'mi',bonus:!CP.oo&&CP.bonus?String(Math.round(+CP.bonus)):'',a,b,pay,freight:CP.freight,hm:CP.hm,trucks:CP.trucks,pets:CP.pets,end:A(CP.end||[0]),haz:A(CP.end).includes(1)?1:0,minYrs:CP.minYrs,rec:CP.rec||0,...(CP.oo?{smoke:CP.smoke,music:CP.music,sleep:CP.sleep,...(has(CP.gear)?{gear:CP.gear}:{})}:{team:has(CP.team)?CP.team:1})};
   CP.busy=1;draw();
@@ -1734,7 +1788,7 @@ function bootView(){
   if(!SIGNED_IN&&(/^\/login\/?$/.test(location.pathname)||/(^|[?&])login\b/.test(location.search.slice(1)))){AU={mode:'in'};S.v='auth';LOGINLINK=true;save();return}
   if(!SIGNED_IN){if(S.v!=='welcome'){S.v='welcome';save()}return}
   if(['contact','cpost','newpw'].includes(S.v)){S.v=S.role==='carrier'?'capp':'app';save()}}
-const LAUNCHLINK=!!(LINKIN||LINKERR||RECOVER);bootView();const BOOTV=S.v;
+const LAUNCHLINK=!!(LINKIN||LINKERR||RECOVER);bootView();const BOOTV=S.v;if(FL)bioStatus().then(()=>{if(BIO.avail)draw()});
 function goHome(){
   const inApp=['app','capp','profile','report','admin'];
   if(!inApp.includes(S.v))return false;

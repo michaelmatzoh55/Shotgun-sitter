@@ -79,6 +79,9 @@ HOW TO TEST (carrier)
 11. Jobs: post or edit a team job. Applied: see drivers who applied (apply as the demo driver first), message them, move them to interview. Teams: ready teams show here. Company: company info and payment card.
 12. Marking someone Hired asks for a payment card first. Adding a card opens Stripe's own page in Safari and charges nothing. You don't need to hire anyone to review the app.
 
+FACE ID (optional)
+After a password login, the app asks once whether to use Face ID next time. If you say yes, the email and password are stored only in this iPhone's Keychain, locked behind Face ID, and never sent anywhere. Turn it off any time in My Rig or Company. Deleting the account erases it.
+
 ACCOUNT DELETION
 In the app: drivers My Rig > Delete my account; carriers Company > Delete my account.
 
