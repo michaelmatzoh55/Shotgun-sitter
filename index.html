@@ -163,6 +163,9 @@ html:has(.pg.home),html:has(.pg.home) body{overflow:hidden}
 .pg.home h1{font-size:clamp(21px,6.2vw,26.5px);white-space:nowrap}
 .pg.home .perk{font-size:17px}.pg.home .perk i{width:34px;height:34px;background:#ff6a131f;border-color:#ff6a1399}.pg.home .sub{color:#dfe3e7;margin:0;font-size:18px}.pg.home .foot{color:#eef0f2;font-size:12.5px;text-align:center;margin:0;line-height:1.45}.pg.home .one{white-space:nowrap;font-size:clamp(11px,3.2vw,13px)}
 .toplogin{display:none}
+.btn.bio{min-height:64px;font-size:22px;display:flex;align-items:center;justify-content:center;gap:10px}
+.newrow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;color:#dfe3e7;font-weight:600}
+.newrow button{min-height:44px;padding:0 14px;border-radius:5px;background:#15181b;border:1.5px solid #4a5058;color:#eef0f2;font:700 15px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.6px;cursor:pointer}
 @media (max-height:700px){.pg.home{position:relative}.toplogin{display:block;position:absolute;z-index:6;right:14px;top:max(14px,calc(env(safe-area-inset-top) + 6px));min-height:44px;padding:0 18px;border-radius:5px;background:#15181bdd;border:2px solid var(--org);color:var(--org);font:700 16px Oswald,sans-serif;text-transform:uppercase;letter-spacing:1px;cursor:pointer}.pg.home .orsep,.pg.home .loginbtn{display:none}}
 .orsep{display:flex;align-items:center;gap:10px;color:#eef0f2;font:700 15px Barlow,sans-serif;margin:4px 0 -2px}.orsep::before,.orsep::after{content:'';flex:1;height:1px;background:#4a525b}
 .btn.loginbtn{background:#15181b;border:2px solid var(--org);color:var(--org);box-shadow:0 4px 0 #0b0c0e}
@@ -237,11 +240,14 @@ const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlat
 const PLUG=n=>NATIVE&&CAP.Plugins?CAP.Plugins[n]:null;
 /* Face ID / Touch ID login (iPhone app only). The email and password stay in the iPhone's Keychain behind Face ID. */
 const FL=(()=>{if(!NATIVE||!CAP)return null;try{return (CAP.Plugins&&CAP.Plugins.FaceLogin)||(typeof CAP.registerPlugin==='function'?CAP.registerPlugin('FaceLogin'):null)}catch(e){return null}})();
-let BIO={avail:false,type:'none',saved:false,email:''},BIOTRIED=false;
+let BIO={avail:false,type:'none',saved:false,email:''},BIOBLOCK=false,NOSESS=false;
+const BIOICON=()=>BIO.type==='touch'?svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',26,'#160800',2.4):svg('<path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2M9 9v1.5M15 9v1.5M12 9v4h-1M9.5 16a4 4 0 0 0 5 0"/>',26,'#160800',2.4);
+/* scan by itself when a logged-out person opens or comes back to the app (not right after Log out, and never twice in a row after a cancel) */
+function bioAuto(){if(!FL||!BIO.saved||ME||!NOSESS||BIOBLOCK||AU.busy||!['welcome','auth'].includes(S.v))return;BIOBLOCK=true;bioLogin()}
 const bioName=()=>BIO.type==='touch'?'Touch ID':'Face ID';
 const bioAsked=()=>{try{return localStorage.getItem('ss-bio-asked')==='1'}catch(e){return false}};
 const bioSetAsked=v=>{try{v?localStorage.setItem('ss-bio-asked','1'):localStorage.removeItem('ss-bio-asked')}catch(e){}};
-async function bioStatus(){if(!FL)return;try{const r=await FL.status();BIO={avail:!!r.available,type:r.type||'none',saved:!!r.saved,email:r.email||''}}catch(e){}}
+async function bioStatus(){if(!FL)return;try{const r=await FL.status();BIO={avail:!!r.available,type:r.type||'none',saved:!!r.saved,email:r.email||''}}catch(e){}if(!BIO.avail)BIO.saved=false}
 const bioCode=e=>String((e&&(e.code||e.message))||'');let PUSHTOK=null,PUSHON=false,PUSHST='',PUSHGO=null,PUSHSAVED=false,PUSHFORCE=0,PUSHWAIT=null,PUSHAT=0;
 function notify(kind,id){try{if(sb&&ME&&id!=null)sb.functions.invoke('notify',{body:{kind,id}}).catch(()=>{})}catch(e){}}
 let LNON=false;function localInit(){const L=PLUG('LocalNotifications');if(!L||LNON||!ME)return;LNON=true;
@@ -490,7 +496,14 @@ function countLine(){setTimeout(loadCounts,0);const c=CNT;if(!c)return 'No fee t
   return c.new_week>=10?`No fee to join or match. ${c.new_week} drivers joined this week`:'No fee to join or match.'}
 const FEE_LINE="Free to post jobs. You pay only when a hire works out: $999 per team, $199 per owner-operator co-driver, charged on day 15 if they're still together.";
 const V={
-welcome:()=>`<div class="pg home">${SCENE}${ME?'':'<button class="toplogin" data-login>Log in</button>'}
+welcome:()=>!ME&&FL&&BIO.saved?`<div class="pg home back">${SCENE}
+  <div style="display:flex;flex-direction:column;gap:6px"><h1>Welcome back.</h1>
+  <p class="sub">${BIO.type==='touch'?'Touch the button':'Look at your phone'} to log in. No password to type.</p></div>
+  <button class="btn bio" data-biologin ${AU.busy?'disabled':''}>${BIOICON()} ${AU.busy&&AU.bio?'One sec…':'Log in with '+bioName()}</button>
+  <button class="btn ghost" data-login>Use your password</button>
+  <div class="newrow"><span>New here?</span><button data-driver>I'm a driver</button><button data-carrier>I'm hiring</button></div>
+  <p class="foot"><span class="one">${countLine()}</span></p></div>`
+:`<div class="pg home">${SCENE}${ME?'':'<button class="toplogin" data-login>Log in</button>'}
   <div style="display:flex;flex-direction:column;gap:6px"><h1>Twice the miles. Half the wait.</h1>
   <p class="sub">Find a co-driver who pulls their weight, matched on what matters in the cab.</p></div>
   <div style="display:grid;gap:12px;margin:4px 0">
@@ -724,7 +737,7 @@ bioon:()=>`<div class="pg">
 auth:()=>`<div class="pg">
   ${backBtn(`data-go="${BACKV}"`,'Back')}
   ${plate(AU.mode==='in'?'Log in':'Make your account',AU.mode==='in'?'WELCOME BACK':AU.role==='carrier'?'CARRIERS':'DRIVERS')}
-  ${AU.mode==='in'&&FL&&BIO.saved?`<button class="btn" data-biologin ${AU.busy?'disabled':''}>${AU.busy&&AU.bio?'One sec…':'Log in with '+bioName()}</button><div class="orsep"><span>or use your password</span></div>`:''}${AU.mode==='in'&&FL&&BIO.saved?'':AU.mode==='in'?'<p class="sub" style="margin:-4px 0 0;text-align:center;color:#dfe3e7">Just your email and password.</p>':'<div class="haveacct"><span>Already have an account?</span><button class="btn loginbtn mini" data-authmode>Log in</button></div>'}
+  ${AU.mode==='in'&&FL&&BIO.saved?`<button class="btn bio" data-biologin ${AU.busy?'disabled':''}>${BIOICON()} ${AU.busy&&AU.bio?'One sec…':'Log in with '+bioName()}</button><div class="orsep"><span>or use your password</span></div>`:''}${AU.mode==='in'&&FL&&BIO.saved?'':AU.mode==='in'?'<p class="sub" style="margin:-4px 0 0;text-align:center;color:#dfe3e7">Just your email and password.</p>':'<div class="haveacct"><span>Already have an account?</span><button class="btn loginbtn mini" data-authmode>Log in</button></div>'}
   ${AU.why?`<div class="card" style="border-left:4px solid var(--org);font-weight:700">${esc(AU.why)}</div>`:''}
   <form data-authform style="display:flex;flex-direction:column;gap:inherit" novalidate>
   ${AU.mode!=='in'&&AU.role!=='carrier'?`<label class="fl"><span class="lbl">CB handle</span><span class="hint">What other drivers see</span><input data-a="handle" maxlength="20" placeholder="e.g. Night Owl" value="${esc(AU.handle!=null?AU.handle:(S.me.handle||''))}" autocapitalize="words" autocorrect="off" spellcheck="false"></label>
@@ -1062,7 +1075,7 @@ function sendMsg(t){
 $('app').addEventListener('click',e=>{
   const b=e.target.closest('button,[data-msg],[data-drive],a[data-logout],a[data-login]');if(!b)return;const ds=b.dataset;if(b.tagName==='A')e.preventDefault();
   if('driver' in ds)return driverStart();
-  if('login' in ds){AU={mode:'in'};go('auth');if(FL&&BIO.saved&&!BIOTRIED){BIOTRIED=true;setTimeout(bioLogin,350)}return}
+  if('login' in ds){AU={mode:'in'};return go('auth')}
   if('biologin' in ds)return bioLogin();
   if('biooff' in ds)return bioOff();
   if('bioon' in ds){AU={mode:'in'};return go('bioon')}
@@ -1218,7 +1231,7 @@ async function bioOffer(email,pw){
   if(BIO.saved&&(!BIO.email||BIO.email.toLowerCase()===email.toLowerCase()))return;
   if(bioAsked()&&!BIO.saved)return;
   bioSetAsked(true);
-  if(!confirm(`Use ${bioName()} to log in next time?\n\nYour password stays locked on this iPhone. You can turn it off in ${S.role==='carrier'?'Company':'My Rig'}.`))return;
+  if(!confirm(`Use ${bioName()} next time?\n\nThen you just ${BIO.type==='touch'?'touch the button':'look at your phone'} to log in. No password to type. You can turn it off in ${S.role==='carrier'?'Company':'My Rig'}.`))return;
   try{await FL.save({email,password:pw});BIO.saved=true;BIO.email=email;toast(bioName()+' login is on');draw()}catch(e){if(!/cancel/i.test(bioCode(e)))toast("Couldn't turn on "+bioName())}
 }
 async function bioLogin(){
@@ -1226,11 +1239,13 @@ async function bioLogin(){
   try{r=await FL.read({reason:'Log in to Shotgun Sitter'})}catch(e){AU.busy=0;AU.bio=0;
     if(/cancel/i.test(bioCode(e)))return draw();
     try{await FL.remove()}catch(_){}BIO.saved=false;bioSetAsked(false);
+    if(S.v!=='auth'){AU={mode:'in'};S.v='auth';save()}
     return authErr(bioName()+' login was reset on this iPhone. Log in with your password, and you can turn it on again.')}
   let x;try{x=await sb.auth.signInWithPassword({email:r.email,password:r.password})}catch(e){x={error:{message:'network'}}}
   AU.busy=0;AU.bio=0;
   if(x.error){const m=x.error.message||'';
-    if(/invalid|credentials/i.test(m)){try{await FL.remove()}catch(_){}BIO.saved=false;bioSetAsked(false);AU.email=r.email;return authErr('Your password changed since you turned on '+bioName()+'. Log in with your password, and you can turn it on again.')}
+    if(/invalid|credentials/i.test(m)){try{await FL.remove()}catch(_){}BIO.saved=false;bioSetAsked(false);if(S.v!=='auth'){AU={mode:'in'};S.v='auth';save()}AU.email=r.email;return authErr('Your password changed since you turned on '+bioName()+'. Log in with your password, and you can turn it on again.')}
+    if(S.v!=='auth'){AU={mode:'in'};S.v='auth';save()}
     return authErr(friendly(m,'login'))}
   AU={mode:'in'};await afterLogin(x.data.session.user.id,true);
 }
@@ -1502,7 +1517,7 @@ async function admAct(a,id){
   ADM.loaded=0;draw();
 }
 async function logOut(){
-  S.rmdOn=0;try{const L=PLUG('LocalNotifications');if(L)await L.cancel({notifications:RMD_IDS})}catch(e){}
+  BIOBLOCK=true;NOSESS=true;S.rmdOn=0;try{const L=PLUG('LocalNotifications');if(L)await L.cancel({notifications:RMD_IDS})}catch(e){}
   if(PUSHTOK&&ME){try{await sb.from('push_tokens').delete().eq('token',PUSHTOK)}catch(e){}PUSHTOK=null}PUSHSAVED=false;
   try{await sb.auth.signOut()}catch(e){}
   if(chan){sb.removeChannel(chan);chan=null}ME=null;for(const k in CH)delete CH[k];
@@ -1775,7 +1790,7 @@ async function withdrawApp(id,jid){if(!confirm('Withdraw this application?'))ret
 {const m=location.search.match(/[?&]job=([0-9a-f-]{36})(?:&|$)/i);if(m){S.jobPick=m[1];save();try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}}
 if(sb){
   if(LINKERR){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-  sb.auth.getSession().then(({data})=>{const s=data&&data.session;if(!s)BOOTED=1;if(LINKERR&&!s){AU={mode:'in',resend:1,why:/expired|invalid/i.test(LINKERR)?'That email link expired or was already used. If you already confirmed, just log in. If not, type your email and tap Send the confirm email again.':friendly(LINKERR)};S.v='auth';save();draw();LINKERR=''}if(s&&RECOVER){AU={mode:'in'};S.v='newpw';return draw()}if(S.v==='newpw'){S.v='welcome';save();draw()}if(s)afterLogin(s.user.id,false);else if(CVIEWS.includes(S.v)||S.role==='carrier'||(!LAUNCHLINK&&!LOGINLINK&&S.v===BOOTV&&['auth','contact'].includes(S.v))){S.v='welcome';save();draw()}else draw()}).catch(()=>{});
+  sb.auth.getSession().then(({data})=>{const s=data&&data.session;if(!s){BOOTED=1;NOSESS=true;setTimeout(bioAuto,250)}if(LINKERR&&!s){AU={mode:'in',resend:1,why:/expired|invalid/i.test(LINKERR)?'That email link expired or was already used. If you already confirmed, just log in. If not, type your email and tap Send the confirm email again.':friendly(LINKERR)};S.v='auth';save();draw();LINKERR=''}if(s&&RECOVER){AU={mode:'in'};S.v='newpw';return draw()}if(S.v==='newpw'){S.v='welcome';save();draw()}if(s)afterLogin(s.user.id,false);else if(CVIEWS.includes(S.v)||S.role==='carrier'||(!LAUNCHLINK&&!LOGINLINK&&S.v===BOOTV&&['auth','contact'].includes(S.v))){S.v='welcome';save();draw()}else draw()}).catch(()=>{});
   sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')ME=null;if(ev==='PASSWORD_RECOVERY'&&S.v!=='newpw'){RECOVER=true;AU={mode:'in'};S.v='newpw';draw()}if(ev==='USER_UPDATED'&&S.cver==='code'&&!CD.busy)setTimeout(sendCode,300)});
 }
 /* open on the home screen: every fresh launch, and after 30+ minutes in the background.
@@ -1788,7 +1803,7 @@ function bootView(){
   if(!SIGNED_IN&&(/^\/login\/?$/.test(location.pathname)||/(^|[?&])login\b/.test(location.search.slice(1)))){AU={mode:'in'};S.v='auth';LOGINLINK=true;save();return}
   if(!SIGNED_IN){if(S.v!=='welcome'){S.v='welcome';save()}return}
   if(['contact','cpost','newpw'].includes(S.v)){S.v=S.role==='carrier'?'capp':'app';save()}}
-const LAUNCHLINK=!!(LINKIN||LINKERR||RECOVER);bootView();const BOOTV=S.v;if(FL)bioStatus().then(()=>{if(BIO.avail)draw()});
+const LAUNCHLINK=!!(LINKIN||LINKERR||RECOVER);bootView();const BOOTV=S.v;if(FL)bioStatus().then(()=>{if(BIO.avail)draw();bioAuto()});
 function goHome(){
   const inApp=['app','capp','profile','report','admin'];
   if(!inApp.includes(S.v))return false;
@@ -1799,6 +1814,7 @@ goHome();
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){hiddenAt=Date.now();return}
+  if(!ME&&hiddenAt&&Date.now()-hiddenAt>5000&&!AU.busy){BIOBLOCK=false;setTimeout(()=>{bioStatus().then(()=>{draw();bioAuto()})},300)}
   if(ME&&S.role==='carrier'&&!S.card&&cardWait())cardCheck();
   if(hiddenAt&&Date.now()-hiddenAt>30*60*1000&&!PUSHGO&&!PUSHWAIT&&Date.now()-PUSHAT>5000&&goHome()){draw();window.scrollTo(0,0)}
   hiddenAt=0;
