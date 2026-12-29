@@ -241,7 +241,7 @@ const PLUG=n=>NATIVE&&CAP.Plugins?CAP.Plugins[n]:null;
 /* Face ID / Touch ID login (iPhone app only). The email and password stay in the iPhone's Keychain behind Face ID. */
 const FL=(()=>{if(!NATIVE||!CAP)return null;try{return (CAP.Plugins&&CAP.Plugins.FaceLogin)||(typeof CAP.registerPlugin==='function'?CAP.registerPlugin('FaceLogin'):null)}catch(e){return null}})();
 let BIO={avail:false,type:'none',saved:false,email:''},BIOBLOCK=false,NOSESS=false;
-const BIOICON=()=>BIO.type==='touch'?svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',26,'#160800',2.4):svg('<path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2M9 9v1.5M15 9v1.5M12 9v4h-1M9.5 16a4 4 0 0 0 5 0"/>',26,'#160800',2.4);
+const BIOICON=()=>BIO.type==='touch'?svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',30,'#160800',2.4):svg('<path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2M9 9v1.5M15 9v1.5M12 9v4h-1M9.5 16a4 4 0 0 0 5 0"/>',30,'#160800',2.4);
 /* scan by itself when a logged-out person opens or comes back to the app (not right after Log out, and never twice in a row after a cancel) */
 function bioAuto(){if(!FL||!BIO.saved||ME||!NOSESS||BIOBLOCK||AU.busy||!['welcome','auth'].includes(S.v))return;BIOBLOCK=true;bioLogin()}
 const bioName=()=>BIO.type==='touch'?'Touch ID':'Face ID';
@@ -498,7 +498,7 @@ const FEE_LINE="Free to post jobs. You pay only when a hire works out: $999 per 
 const V={
 welcome:()=>!ME&&FL&&BIO.saved?`<div class="pg home back">${SCENE}
   <div style="display:flex;flex-direction:column;gap:6px"><h1>Welcome back.</h1>
-  <p class="sub">${BIO.type==='touch'?'Touch the button':'Look at your phone'} to log in. No password to type.</p></div>
+  <p class="sub">${BIO.type==='touch'?'Touch the button':'Look at your phone'} to log in.</p></div>
   <button class="btn bio" data-biologin ${AU.busy?'disabled':''}>${BIOICON()} ${AU.busy&&AU.bio?'One sec…':'Log in with '+bioName()}</button>
   <button class="btn ghost" data-login>Use your password</button>
   <div class="newrow"><span>New here?</span><button data-driver>I'm a driver</button><button data-carrier>I'm hiring</button></div>
