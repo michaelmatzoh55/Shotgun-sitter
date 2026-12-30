@@ -1,6 +1,6 @@
 # Fills the App Store listing's text from appstore/listing.md: subtitle, category, promotional text, description,
 # keywords, support and privacy addresses. It can also pick the build. It prints everything it wrote.
-# It never submits anything for review and never touches age rating, privacy answers, price, contact or passwords.
+# It never submits anything for review and never touches age rating, privacy answers, price, contact or passwords. In the notes for Apple it only adds the Face ID paragraph once.
 import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request, jwt
 KID, ISS = ''.join(os.environ['ASC_KEY_ID'].split()), ''.join(os.environ['ASC_ISSUER_ID'].split())
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import asc_key; KEY = asc_key.load(KID)
@@ -80,6 +80,29 @@ if pick:
     print('Build picked:', pick['attributes']['version'], '(uploaded', pick['attributes'].get('uploadedDate', '')[:16] + ')')
 else:
     print('Build: none picked. No finished build matches', WANT_BUILD, '- choose it later on the version page.')
+
+# ---- Face ID paragraph in the notes for Apple (added once, inside Apple; the notes are never printed) ----
+FACE = ('FACE ID (optional)\nAfter a password login, the app asks once whether to use Face ID next time. If you say yes, '
+        'the email and password are stored only in this iPhone\'s Keychain, locked behind Face ID, and never sent anywhere. '
+        'Turn it off any time in My Rig or Company. Deleting the account erases it.')
+rd = call('GET', f"/v1/appStoreVersions/{ver['id']}/appStoreReviewDetail")
+rd = rd.get('data') if rd else None
+if not rd:
+    print('Notes for Apple: no review page yet, Face ID paragraph not added.')
+else:
+    old = rd['attributes'].get('notes') or ''
+    if 'FACE ID' in old:
+        print('Notes for Apple: Face ID paragraph already there.')
+    else:
+        i = old.find('ACCOUNT DELETION')
+        new = (old[:i] + FACE + '\n\n' + old[i:]) if i >= 0 else (old.rstrip() + ('\n\n' if old.strip() else '') + FACE)
+        if len(new) > 4000:
+            print('Notes for Apple: too long to add the Face ID paragraph (Apple allows 4000). Nothing changed there.')
+        else:
+            call('PATCH', f"/v1/appStoreReviewDetails/{rd['id']}", {'data': {'type': 'appStoreReviewDetails', 'id': rd['id'], 'attributes': {'notes': new}}})
+            back = call('GET', f"/v1/appStoreReviewDetails/{rd['id']}")['data']['attributes'].get('notes') or ''
+            ok = 'FACE ID' in back and all(part in back for part in (old[:i], old[i:]) if i >= 0) and (i >= 0 or old.strip() in back)
+            print('Notes for Apple: Face ID paragraph added' + ('' if ok else ' (but the read-back did not match, check the notes box)') + '. Everything else in the notes was kept.')
 
 # ---- read back and print what Apple now holds ----
 a = call('GET', f"/v1/appInfoLocalizations/{iloc['id']}")['data']['attributes']
