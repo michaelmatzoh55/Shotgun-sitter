@@ -110,6 +110,11 @@ call('POST', f"/v1/betaGroups/{grp['id']}/relationships/builds", {'data': [{'typ
 print('Build', bnum, 'added to', GROUP)
 
 # ---- beta review state, and the optional send ----
+bbd = call('GET', f'/v1/builds/{bid}/buildBetaDetail')['data']
+if SEND and not bbd['attributes'].get('autoNotifyEnabled'):
+    # so the build reaches testers by itself the moment Apple approves it (no Notify Testers press)
+    call('PATCH', f"/v1/buildBetaDetails/{bbd['id']}", {'data': {'type': 'buildBetaDetails', 'id': bbd['id'], 'attributes': {'autoNotifyEnabled': True}}})
+    print('Testers get it by themselves once Apple approves it: on')
 st = call('GET', f'/v1/builds/{bid}/buildBetaDetail')['data']['attributes']
 state = st.get('externalBuildState')
 print('Beta review state for build', bnum + ':', state)
@@ -118,6 +123,10 @@ if SEND:
         call('POST', '/v1/betaAppReviewSubmissions', {'data': {'type': 'betaAppReviewSubmissions',
              'relationships': {'build': {'data': {'type': 'builds', 'id': bid}}}}})
         print('SENT build', bnum, "to Apple's beta review. Truckers can join once Apple approves it.")
+    elif state == 'BETA_APPROVED':
+        call('POST', '/v1/buildBetaNotifications', {'data': {'type': 'buildBetaNotifications',
+             'relationships': {'build': {'data': {'type': 'builds', 'id': bid}}}}}, ok409=True)
+        print('Build', bnum, 'was already approved: released it to testers now.')
     else:
         print('Not sent: this build is', state, '(already sent, approved, or not ready).')
 else:
