@@ -110,7 +110,7 @@ OTHER
 - Confirm the demo driver email above is the one you signed up as a driver. (The database marks shotgunsitterapp+driver@gmail.com and michaelmatzoh55+driver@gmail.com as the two demo accounts.)
 - Log in to both demo accounts once on your phone: the demo carrier should show "Checked carrier" and have one open team job, or step 2 above won't match.
 - In **App Review Information > Sign-in required**, type the demo driver email and password yourself. In the review notes box, replace the "Passwords:" line with both passwords yourself, in App Store Connect only.
-- Strongly suggested: add a second demo driver with a full profile, so the reviewer can message a match and try Team up. Right now the reviewer only sees Example profiles in Matches.
+- Before you send it to Apple: remove the two check accounts (handles "QA Check A" and "QA Check B"), because the reviewer would see them in Matches. Keep a few Prolific tester profiles, or add one full demo driver, so the reviewer can message a real match instead of only Example profiles.
 
 ## Screenshots (iPhone 6.9-inch slot; current files are 1290 x 2796)
 Files in appstore/screenshots/, loaded by the "App Store screenshots" GitHub workflow (Actions > App Store screenshots > Run workflow). It only uploads the PNGs; it never submits.
